@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@layer base {
+  html { min-width: 320px; }
+  body { margin: 0; }
+  #root { min-height: 100dvh; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+}
