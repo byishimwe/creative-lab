@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { generateMatchboxTextures } from '../assets/matchboxTexture'
 import { experienceStore } from '../interaction/experienceStore'
 import { useExperienceStore } from '../interaction/useExperienceStore'
-import { BOX } from '../interaction/stageLayout'
+import { BOX, DRAWER, drawerMatch } from '../interaction/stageLayout'
 import type { MatchMotion } from '../Scene'
 
 export default function Matchbox({ x, y, motion }: { x: number; y: number; motion: MatchMotion }) {
@@ -21,20 +21,20 @@ export default function Matchbox({ x, y, motion }: { x: number; y: number; motio
   useFrame((_, delta) => {
     if (!highlight.current) return
     highlight.current.emissiveIntensity = MathUtils.damp(
-      highlight.current.emissiveIntensity, active ? 0.42 : motion.hovering ? 0.22 : 0.075, 12, delta,
+      highlight.current.emissiveIntensity, active ? 0.56 : motion.hovering ? 0.31 : 0.11, 12, delta,
     )
   })
 
   return (
     <group position={[x, y, 0]} rotation-z={BOX.angle}>
-      <mesh position={[0, 0, 0.126]} castShadow receiveShadow>
-        <boxGeometry args={[BOX.width, BOX.height, 0.028]} />
-        <meshStandardMaterial map={textures.cardboardMap} roughness={0.93} />
+      <mesh position={[0, 0, 0.118]} castShadow receiveShadow>
+        <boxGeometry args={[BOX.width, BOX.height, 0.044]} />
+        <meshStandardMaterial map={textures.cardboardMap} bumpMap={textures.cardboardMap} bumpScale={.004} roughness={0.93} />
       </mesh>
       <mesh position={[-0.055, 0, 0.141]} receiveShadow>
         <planeGeometry args={[0.345, 0.663]} />
         <meshStandardMaterial map={textures.labelMap} roughness={0.87}
-          emissive="#b09774" emissiveIntensity={0.19} emissiveMap={textures.labelMap} />
+          emissive="#b09774" emissiveIntensity={0.24} emissiveMap={textures.labelMap} />
       </mesh>
       <mesh position={[BOX.strikerX, 0, BOX.strikerZ]} receiveShadow>
         <planeGeometry args={[BOX.strikerHalfWidth * 2, BOX.strikerHalfLength * 2]} />
@@ -48,7 +48,7 @@ export default function Matchbox({ x, y, motion }: { x: number; y: number; motio
           <meshStandardMaterial map={textures.cardboardMap} color="#b69774" roughness={0.89} />
         </mesh>
       ))}
-      <group position={[0, -0.267, 0.017]}>
+      <group position={[0, DRAWER.y, DRAWER.z]}>
         <mesh receiveShadow castShadow>
           <boxGeometry args={[0.416, 0.68, 0.032]} />
           <meshStandardMaterial map={textures.cardboardMap} color="#a28769" roughness={0.9} />
@@ -63,8 +63,8 @@ export default function Matchbox({ x, y, motion }: { x: number; y: number; motio
           <boxGeometry args={[0.405, 0.023, 0.067]} />
           <meshStandardMaterial map={textures.cardboardMap} roughness={0.9} />
         </mesh>
-        {Array.from({ length: count }, (_, index) => (
-          <group key={index} position={[-0.115 + index * 0.105, -0.041 - index * 0.015, 0.045]} rotation-z={(index - 1) * 0.061}>
+        {Array.from({ length: count }, (_, index) => drawerMatch(index)).map(({ x, y, angle }) => (
+          <group key={x} position={[x, y, 0.045]} rotation-z={angle}>
             <mesh>
               <boxGeometry args={[0.026, 0.477, 0.024]} />
               <meshStandardMaterial color="#caa47c" emissive="#493323" emissiveIntensity={0.25} roughness={0.87} />

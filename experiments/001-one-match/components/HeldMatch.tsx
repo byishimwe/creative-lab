@@ -17,7 +17,7 @@ export default function HeldMatch({ motion }: { motion: MatchMotion }) {
 
   useFrame((_, delta) => {
     if (!group.current || !shaft.current || !char.current || !head.current || !flameBase.current) return
-    const { phase } = experienceStore.getState()
+    const { phase, reducedMotion } = experienceStore.getState()
     const { burn, elapsed } = experienceStore.frame
     group.current.visible = motion.active
     flameBase.current.visible = motion.active || motion.shape > 0.012
@@ -25,8 +25,14 @@ export default function HeldMatch({ motion }: { motion: MatchMotion }) {
     flameBase.current.position.copy(motion.head)
     if (!motion.active) return
 
-    const angle = phase === 'STRIKING' || phase === 'IGNITING' ? 1.11 : 0.42
-    group.current.rotation.z = MathUtils.damp(group.current.rotation.z, angle, 17, delta)
+    const tilt = MathUtils.clamp(motion.velocity.x * .055, -.28, .25)
+    const angle = phase === 'STRIKING' || phase === 'IGNITING' ? 1.11 : .42 + tilt
+    const age = motion.clock - motion.pickupAt
+    if (!reducedMotion && phase === 'HOLDING' && age < .33) {
+      group.current.rotation.z = MathUtils.lerp(motion.pickupAngle, angle, MathUtils.smoothstep(age, .03, .33))
+    } else {
+      group.current.rotation.z = MathUtils.damp(group.current.rotation.z, angle, 17, delta)
+    }
     const burnt = burn * MATCH_LENGTH * 0.83
     shaft.current.position.y = -(MATCH_LENGTH - burnt) / 2
     shaft.current.scale.y = MATCH_LENGTH - burnt

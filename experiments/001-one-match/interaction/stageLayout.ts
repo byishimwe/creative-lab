@@ -1,6 +1,6 @@
 import type { BotanicalRegionId, Point } from '../types.ts'
 
-export const PLATE = { x: 0.59, y: -0.105, size: 2.76, z: 0.012 }
+export const PLATE = { x: 0.59, y: -0.105, size: 2.76, z: 0.134 }
 export const ARTWORK_UNITS = 2048
 export const STUDIES = {
   root: { pixel: [580, 1450], radius: 0.37 },
@@ -32,10 +32,15 @@ export const BOX = { width: 0.49, height: 0.69, angle: -0.14, strikerX: 0.182, s
 export const CARRY_Z = 0.21
 export const MATCH_LENGTH = 0.5
 export const CAMERA_LEAN = 0.78
+export const DRAWER = { y: -0.267, z: 0.017 }
+
+export function drawerMatch(index: number) {
+  return { x: -.115 + index * .105, y: -.041 - index * .015, angle: (index - 1) * .061 }
+}
 
 export function stageLayout(aspect: number) {
   if (aspect < 1.19) {
-    return { x: PLATE.x, y: -0.26, height: Math.max(5.15, 3.24 / aspect), boxX: -0.42, boxY: -1.82 }
+    return { x: PLATE.x, y: -0.26, height: Math.max(5.32, 3.38 / aspect), boxX: -0.42, boxY: -1.82 }
   }
 
   const height = Math.max(3.58, 4.82 / aspect)

@@ -101,7 +101,7 @@ export function generateMatchboxTextures(): MatchboxTextures {
   lCtx.fillText('PARAFFIN IMPREGNATED · DAMP PROOF', lWidth / 2, 630)
 
   lCtx.font = '11px monospace'
-  lCtx.fillText('No. 001 — ARCHIVE BOTANICA', lWidth / 2, 690)
+  lCtx.fillText('WOODEN SAFETY MATCHES', lWidth / 2, 690)
 
   // 2. Striker Strip (256 x 1024)
   const sWidth = 256

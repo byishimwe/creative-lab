@@ -13,7 +13,7 @@ export default function SceneLighting({ motion }: { motion: MatchMotion }) {
     if (light.current) {
       light.current.position.copy(motion.head)
       light.current.position.z += 0.065
-      light.current.intensity = motion.intensity * 1.57
+      light.current.intensity = motion.intensity * 1.51 + motion.catchLight * .67
     }
     if (finale.current) {
       const { phase, reducedMotion } = experienceStore.getState()
@@ -28,7 +28,7 @@ export default function SceneLighting({ motion }: { motion: MatchMotion }) {
 
   return (
     <>
-      <hemisphereLight args={['#ffe3c4', '#211812', 0.6]} />
+      <hemisphereLight args={['#ffe3c4', '#27221a', 0.63]} />
       <directionalLight ref={key} position={[-3, 3, 5]} color="#ffdbaf" intensity={0.52} castShadow
         shadow-autoUpdate={false} shadow-needsUpdate shadow-mapSize={[512, 512]} shadow-camera-left={-4} shadow-camera-right={4}
         shadow-camera-top={4} shadow-camera-bottom={-4} shadow-bias={-0.0004} />

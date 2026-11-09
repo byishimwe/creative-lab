@@ -19,15 +19,15 @@ const flame = /* glsl */ `
 
   void main() {
     float h = (vUv.y - .055) / max(.08, uSize * .61);
-    float sway = sin(uTime * 13. + h * 11.) * .045 + sin(uTime * 22. - h * 19.) * .02;
+    float sway = sin(uTime * 13. + h * 11.) * .055 + sin(uTime * 22. - h * 19.) * .026;
     float center = (sway + uWind * .38) * pow(clamp(h, 0., 1.4), 1.6);
     float x = (vUv.x - .5) * 2. - center;
     float width = (.16 + .76 * pow(max(0., sin(clamp(h, 0., 1.) * 3.14159)), .66))
       * (1. - smoothstep(.27, 1.06, h)) * .55 * sqrt(max(.1, uSize));
-    float edge = abs(x) / max(.01, width);
+    float edge = abs(x) / max(.01, width * (1. + .10 * sin(h * 15. - uTime * 8.)));
     float envelope = smoothstep(-.045, .055, h) * (1. - smoothstep(.87, 1.03, h));
     float alpha = (1. - smoothstep(.64, 1.09, edge)) * envelope;
-    float core = (1. - smoothstep(.15, .84, edge)) * (1. - smoothstep(.26, .79, h));
+    float core = (1. - smoothstep(.15, .84, edge)) * (1. - smoothstep(.28, .80, h));
     vec3 color = mix(vec3(.97, .12, .012), vec3(1., .69, .22), 1. - smoothstep(.42, 1.02, edge));
     color = mix(color, vec3(1., .97, .79), core);
     float foot = (1. - smoothstep(.01, .14, h)) * (1. - smoothstep(.3, .95, edge));

@@ -8,7 +8,7 @@ import HeldMatch from './components/HeldMatch'
 import SceneLighting from './components/SceneLighting'
 import Atmosphere from './components/Atmosphere'
 import { experienceStore } from './interaction/experienceStore'
-import { BOX, CAMERA_LEAN, CARRY_Z, STUDY_CENTERS, STUDY_IDS, boxToWorld, onMatchbox, stageLayout, worldToBox } from './interaction/stageLayout'
+import { BOX, CAMERA_LEAN, CARRY_Z, DRAWER, STUDY_CENTERS, STUDY_IDS, boxToWorld, drawerMatch, onMatchbox, stageLayout, worldToBox } from './interaction/stageLayout'
 import { screenToTableWorld } from './interaction/pointerMapping'
 import { soundEngine } from './effects/audioManager'
 
@@ -26,7 +26,10 @@ function createMotion() {
     contact: new Vector3(),
     sparkEvent: 0,
     intensity: 0,
+    catchLight: 0,
     shape: 0,
+    pickupAt: -Infinity,
+    pickupAngle: 0,
     clock: 0,
     active: false,
     suspended: false,
@@ -201,7 +204,9 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
         keys.clear()
         soundEngine.silence()
         motion.intensity = 0
+        motion.catchLight = 0
         motion.shape = 0
+        motion.pickupAt = -Infinity
         motion.velocity.set(0, 0, 0)
         motion.hovering = false
         motion.idleFrames = 0
@@ -213,8 +218,16 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
       }
       if (state.phase !== before.phase) {
         if (state.phase === 'HOLDING' && before.phase !== 'STRIKING') {
-          motion.head.set(...boxToWorld(-0.08, -0.44, box), BOX.strikerZ)
+          const slot = drawerMatch(experienceStore.matchesInBox)
+          motion.pickupAt = motion.clock
+          motion.pickupAngle = Math.PI + BOX.angle + slot.angle
+          motion.head.set(...boxToWorld(
+            slot.x + Math.sin(slot.angle) * .233,
+            DRAWER.y + slot.y - Math.cos(slot.angle) * .233,
+            box,
+          ), DRAWER.z + .051)
           motion.target.copy(motion.head)
+          motion.target.y -= .045
           motion.contact.set(...boxToWorld(BOX.strikerX, -0.23, box), BOX.strikerZ)
           motion.hovering = false
           soundEngine.playPickup()
@@ -311,16 +324,20 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
       motion.target.z = phase === 'BURNING' ? CARRY_Z : BOX.strikerZ
       if (phase === 'STRIKING') motion.target.copy(motion.contact)
       motion.velocity.subVectors(motion.target, motion.head).multiplyScalar(reducedMotion ? 0 : 10)
-      motion.head.lerp(motion.target, 1 - Math.exp(-dt * (reducedMotion ? 75 : 24)))
+      const lifting = phase === 'HOLDING' && motion.clock - motion.pickupAt < .16
+      motion.head.lerp(motion.target, 1 - Math.exp(-dt * (reducedMotion ? 75 : lifting ? 12 : 24)))
     } else {
       motion.velocity.multiplyScalar(Math.exp(-dt * 10))
     }
 
     let intensity = 0
+    let bounce = 0
     if (phase === 'IGNITING') {
       const catchLight = MathUtils.smoothstep(elapsed, 0.035, 0.16)
-      const flare = Math.exp(-Math.pow((elapsed - 0.21) / 0.12, 2))
-      intensity = catchLight * (0.94 + (reducedMotion ? 0.23 : 0.9) * flare)
+      const flare = Math.exp(-Math.pow((elapsed - 0.18) / 0.105, 2))
+      intensity = catchLight * (0.94 + (reducedMotion ? 0.23 : 1.18) * flare)
+      // Broad reflected light falls away before the match settles.
+      bounce = (reducedMotion ? .18 : .92) * flare
     } else if (phase === 'BURNING') {
       intensity = (1 - 0.78 * MathUtils.smoothstep(burn, 0.79, 1)) *
         (reducedMotion ? 1 : 1 + 0.055 * Math.sin(motion.clock * 15) + 0.025 * Math.sin(motion.clock * 31))
@@ -328,6 +345,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
     } else if (phase === 'EXTINGUISHING') {
       intensity = 0.19 * Math.exp(-elapsed * 17)
     }
+    motion.catchLight = MathUtils.damp(motion.catchLight, bounce, phase === 'IGNITING' ? 29 : 15, dt)
     motion.intensity = MathUtils.damp(motion.intensity, intensity, 24, dt)
     motion.shape = MathUtils.damp(motion.shape, Math.min(1.42, intensity), 20, dt)
 

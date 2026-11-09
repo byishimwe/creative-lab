@@ -126,11 +126,13 @@ function bloom(pen: Pen) {
   etch(pen, 'M -116 351 C -72 260 -72 189 -57 128 C -50 84 -18 41 0 12 M -104 352 C -64 260 -63 189 -49 128 C -39 86 -16 54 9 14', 3.05)
   etch(pen, 'M -57 147 Q -34 81 31 50 Q -17 51 -54 120 M -51 121 Q -86 78 -91 38 Q -55 52 -28 65', 2.6, 0.83)
 
+  etch(pen, 'M -81 258 C -127 236 -157 199 -169 149 C -198 141 -222 112 -215 77 Q -170 87 -157 139 C -143 195 -110 223 -78 250 M -212 84 Q -187 114 -168 145 M -214 103 Q -186 116 -176 138', 2.9, .83)
+
   // Taller petals turn away from the viewer, with shorter folds in front.
   const petals = [
-    [-1.51, 227, 51, -47], [-1.1, 284, 67, -38], [-0.67, 312, 72, -6],
-    [-0.26, 289, 68, 13], [0.15, 252, 62, 33], [0.58, 243, 58, 42],
-    [0.97, 236, 49, 38], [1.38, 211, 57, 46], [1.88, 172, 44, 33],
+    [-1.65, 207, 57, -53], [-1.1, 284, 67, -38], [-0.67, 312, 72, -6],
+    [-0.26, 289, 68, 13], [0.20, 274, 60, 39], [0.58, 243, 58, 42],
+    [0.97, 236, 49, 38], [1.38, 211, 57, 46], [1.84, 151, 50, 22],
     [-2.07, 160, 42, -42], [2.44, 129, 36, 29],
   ]
 
@@ -138,7 +140,11 @@ function bloom(pen: Pen) {
     pen.save()
     pen.rotate(angle)
     const shape = new Path2D(`M 0 20 C ${-width * 0.51} ${-length * 0.18} ${-width * 1.46} ${-length * 0.55} ${curl - width * 0.45} ${-length * 0.9} Q ${curl + width * 0.07} ${-length * 1.09} ${curl + width * 0.39} ${-length * 0.95} C ${width * 1.18} ${-length * 0.71} ${width * 0.92} ${-length * 0.22} 0 20 Z`)
-    pen.globalAlpha = 0.095
+    pen.globalCompositeOperation = 'destination-out'
+    pen.globalAlpha = 0.87
+    pen.fill(shape)
+    pen.globalCompositeOperation = 'source-over'
+    pen.globalAlpha = 0.15
     pen.fill(shape)
     pen.lineWidth = 2.35
     pen.globalAlpha = 0.94
@@ -180,81 +186,65 @@ function connections(pen: Pen) {
 }
 
 function printing(pen: Pen) {
-  pen.fillStyle = '#4a3022'
-  pen.fillRect(0, 0, ARTWORK_UNITS, ARTWORK_UNITS)
-
-  const fade = pen.createRadialGradient(835, 785, 95, 1000, 1030, 1410)
-  fade.addColorStop(0, '#6f4e35')
-  fade.addColorStop(0.75, '#4d3224')
-  fade.addColorStop(1, '#251911')
-  pen.fillStyle = fade
-  pen.fillRect(0, 0, ARTWORK_UNITS, ARTWORK_UNITS)
-
   const random = generator(135)
-  for (let i = 0; i < 19000; i++) {
-    pen.fillStyle = i % 3 === 0 ? '#160d09' : '#b59164'
-    pen.globalAlpha = 0.03 + random() * 0.14
-    pen.fillRect(random() * ARTWORK_UNITS, random() * ARTWORK_UNITS, 1 + random() * 5, 1 + random() * 1.8)
+  const vellum = pen.createRadialGradient(760, 780, 100, 990, 950, 1450)
+  vellum.addColorStop(0, '#f1ddbd')
+  vellum.addColorStop(.71, '#dfc8a1')
+  vellum.addColorStop(1, '#ad885f')
+  pen.fillStyle = vellum
+  pen.fillRect(0, 0, ARTWORK_UNITS, ARTWORK_UNITS)
+
+  const gutter = pen.createLinearGradient(0, 0, 180, 0)
+  gutter.addColorStop(0, '#4a322c9b')
+  gutter.addColorStop(.34, '#8c5d434b')
+  gutter.addColorStop(1, '#795c3a00')
+  pen.fillStyle = gutter
+  pen.fillRect(0, 0, 190, ARTWORK_UNITS)
+
+  for (let i = 0; i < 25000; i++) {
+    pen.fillStyle = i % 3 === 0 ? '#483424' : '#fff1cc'
+    pen.globalAlpha = 0.03 + random() * 0.13
+    pen.fillRect(random() * ARTWORK_UNITS, random() * ARTWORK_UNITS, 1 + random() * 9, 1 + random() * 2.4)
   }
-  pen.globalAlpha = 1
-  pen.strokeStyle = '#d6ad7a'
-  pen.fillStyle = '#e4ba87'
-  etch(pen, 'M 48 48 H 2000 V 2000 H 48 Z', 1.5, 0.53)
-  etch(pen, 'M 62 62 H 1986 V 1986 H 62 Z', 4.3, 0.72)
-  etch(pen, 'M 83 263 H 1965 M 83 1790 H 1965', 2, 0.56)
-  etch(pen, 'M 1024 280 V 1765 M 100 1024 H 1948', 1, 0.16)
-
-  for (const [x, y] of [[101, 100], [1947, 100], [101, 1948], [1947, 1948]]) {
-    etch(pen, `M ${x - 10} ${y} h 20 M ${x} ${y - 10} v 20`, 2.5, 0.77)
+  for (let i = 0; i < 66; i++) {
+    const x = random() * ARTWORK_UNITS
+    const y = random() * ARTWORK_UNITS
+    pen.beginPath()
+    pen.ellipse(x, y, 1 + random() * 3, 1 + random() * 3, .25, 0, Math.PI * 2)
+    pen.fillStyle = '#735039'
+    pen.globalAlpha = .22 + random() * .22
+    pen.fill()
   }
 
-  pen.globalAlpha = 0.91
-  pen.textAlign = 'center'
-  pen.font = '26px "Courier New", monospace'
-  pen.fillText('T A B U L A   I    /    N O C T U R N A E', 1024, 121)
-  pen.font = 'italic 76px Georgia, serif'
-  pen.fillText('Herbarium noctis', 1024, 214)
+  pen.fillStyle = '#39261d'
+  pen.strokeStyle = '#604631'
+  pen.globalAlpha = .94
+  pen.font = 'italic 104px Georgia, serif'
+  pen.fillText('The Night Garden', 223, 206)
+  pen.globalAlpha = .73
+  pen.font = 'italic 43px Georgia, serif'
+  pen.fillText('Drawn in the last light.', 231, 277)
+  etch(pen, 'M 226 221 Q 596 230 1058 214', 3.2, .44)
 
-  pen.textAlign = 'left'
-  pen.font = '26px "Courier New", monospace'
-  pen.fillText('I.   RADIX', 161, 1576)
-  pen.fillText('II.  FOLIUM', 155, 458)
-  pen.fillText('III. FLOS', 1638, 453)
-  pen.font = 'italic 26px Georgia, serif'
-  pen.globalAlpha = 0.78
-  pen.fillText('Fibra sub terra', 161, 1619)
-  pen.fillText('Nervi laterales', 155, 500)
-  pen.fillText('Corolla aperta', 1638, 497)
-  etch(pen, 'M 163 1546 h 135 l 72 -95 M 156 430 h 165 l 79 64 M 1638 423 h -79 l -46 56', 1.55, 0.54)
+  pen.globalAlpha = .83
+  pen.font = 'italic 54px Georgia, serif'
+  pen.fillText('Leaves', 162, 482)
+  pen.fillText('Flowers', 1617, 449)
+  pen.fillText('Roots', 174, 1603)
+  etch(pen, 'M 162 507 Q 282 514 382 502 l 88 68 M 1618 471 q 86 13 177 5 M 176 1624 q 70 12 136 6 l 65 -73', 2.35, .53)
 
   pen.save()
-  pen.translate(1563, 1485)
-  pen.beginPath()
-  pen.arc(0, 0, 150, 0, 2 * Math.PI)
-  pen.lineWidth = 1.5
-  pen.globalAlpha = 0.45
-  pen.stroke()
-  const sections = 22
-  for (let i = 0; i < sections; i++) {
-    pen.save()
-    pen.rotate(i / sections * Math.PI * 2)
-    etch(pen, 'M -12 103 Q 3 48 0 21 Q -26 61 -12 103 Q 27 71 0 21 M 0 143 v 15', 1.55, 0.73)
-    pen.restore()
-  }
-  pen.textAlign = 'center'
-  pen.font = 'italic 28px Georgia, serif'
-  pen.fillText('Sectio transversa', 0, 195)
+  pen.translate(1441, 1560)
+  pen.rotate(-.064)
+  pen.font = 'italic 41px Georgia, serif'
+  pen.globalAlpha = .75
+  pen.fillText('Opens after dusk.', -78, 36)
+  pen.font = 'italic 34px Georgia, serif'
+  pen.fillText('Look again tomorrow.', -70, 99)
+  etch(pen, 'M -75 114 Q 110 126 288 111', 2, .42)
   pen.restore()
 
-  pen.globalAlpha = 0.77
-  pen.font = '25px "Courier New", monospace'
-  pen.fillText('001 / SPECIMEN NOCTURNA', 121, 1874)
-  pen.font = 'italic 25px Georgia, serif'
-  pen.fillText('Ex tenebris, vestigia.', 121, 1917)
-  etch(pen, 'M 1550 1895 H 1911 M 1550 1883 V 1907 M 1640 1888 V 1902 M 1730 1883 V 1907 M 1820 1888 V 1902 M 1911 1883 V 1907', 2, 0.73)
-  pen.font = '21px "Courier New", monospace'
-  pen.fillText('0', 1543, 1936)
-  pen.fillText('10 CM', 1850, 1936)
+  etch(pen, 'M 221 1847 Q 285 1840 340 1853 M 221 1864 Q 261 1859 306 1865', 2.6, .36)
 }
 
 export function generateBotanicalPlate() {

@@ -253,6 +253,16 @@ test('artwork pixels, plate UVs, world points, and offset canvas raycasting agre
       const py = rect.top + (1 - ndc.y) * rect.height / 2
       assert.equal(screenToTableWorld(px, py, rect, camera, CARRY_Z, actual), true)
       assert.ok(actual.distanceTo(new Vector3(...center, CARRY_Z)) < 1e-10)
+
+      // A visitor aims at the visible paper, below the plane the flame travels on.
+      const ink = new Vector3(...center, PLATE.z).project(camera)
+      assert.ok(Math.abs(ink.x) < 1 && Math.abs(ink.y) < 1)
+      assert.equal(screenToTableWorld(
+        rect.left + (ink.x + 1) * rect.width / 2,
+        rect.top + (1 - ink.y) * rect.height / 2,
+        rect, camera, CARRY_Z, actual,
+      ), true)
+      assert.ok(Math.hypot(actual.x - center[0], actual.y - center[1]) < STUDIES[id].radius * .1)
     }
     assert.equal(screenToTableWorld(0, 0, { ...rect, width: 0 }, camera, CARRY_Z, actual), false)
   }

@@ -4,7 +4,7 @@
   "title": "One Match",
   "type": "webgl",
   "date": "2026-11-09",
-  "description": "Strike a match, carry its fading light through a forgotten botanical study, and uncover the garden hidden in darkness.",
+  "description": "Strike a match and carry its light over an old journal to discover the garden hidden in its pages.",
   "status": "draft",
   "cover": "/covers/001-one-match.webp",
   "demoUrl": null,
@@ -19,5 +19,5 @@
     "threejs",
     "r3f"
   ],
-  "notes": "Three-match botanical study with a physical strike gesture, persistent copper engravings and synthesized sound."
+  "notes": "A stitched botanical journal, three matches, persistent copper traces and synthesized sound."
 }
