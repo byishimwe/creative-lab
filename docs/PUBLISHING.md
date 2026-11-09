@@ -42,7 +42,7 @@ This is an initial time budget, not permission to publish unfinished work. Scope
 
 `lab:record` checks the URL format and writes the links, `publishedAt` as the time of recording, and `status: published`. Verify that the URLs are publicly reachable before running it. Deployment and posting happen separately.
 
-Until both public URLs are verified, keep `status: draft` and `demoUrl`, `postUrl`, and `publishedAt` set to `null`. This is the current status of [By Firelight](../experiments/001-one-match/README.md). Its direct route, `/experiments/001-one-match/`, is built even while the production gallery omits the draft.
+Until both public URLs are verified, keep `status: draft` and `demoUrl`, `postUrl`, and `publishedAt` set to `null`. This is the current status of [By Firelight](../experiments/001-by-firelight/README.md). Its direct route, `/experiments/001-by-firelight/`, is built even while the production gallery omits the draft.
 
 ### What is counted?
 

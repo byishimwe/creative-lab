@@ -4,7 +4,7 @@ Creative Lab is a collection of standalone experiments in motion, interaction, a
 
 ## Experiment 001 · By Firelight
 
-[By Firelight](experiments/001-one-match/README.md) is a WebGL artwork about exploring a paper shadow theatre with three matches. It is the lab's first implemented experiment and remains a publication draft. Its technical slug is `001-one-match`.
+[By Firelight](experiments/001-by-firelight/README.md) is a WebGL artwork about exploring a paper shadow theatre with three matches. It is the lab's first implemented experiment and remains a publication draft. Its technical slug is `001-by-firelight`.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the gallery at [localhost:5173](http://localhost:5173/) or go directly to [By Firelight](http://localhost:5173/experiments/001-one-match/). The development gallery includes drafts. The production gallery lists published experiments, while the build still includes direct routes for drafts.
+Open the gallery at [localhost:5173](http://localhost:5173/) or go directly to [By Firelight](http://localhost:5173/experiments/001-by-firelight/). The development gallery includes drafts. The production gallery lists published experiments, while the build still includes direct routes for drafts.
 
 ## Commands
 
@@ -30,12 +30,14 @@ Open the gallery at [localhost:5173](http://localhost:5173/) or go directly to [
 | `npm run preview` | Serve the production build locally |
 | `npm run lab:record` | Record an experiment's verified public demo and post URLs |
 
-For example, `npm run lab:new -- --name "Magnetic Type" --type dom` creates a new study. Restart Vite after adding an experiment so it discovers the new HTML entry. Replace the starter composition with an original artwork before publishing.
+For example, `npm run lab:new -- --name "Magnetic Type" --type dom` creates a new study with a starter README. Restart Vite after adding an experiment so it discovers the new HTML entry. Replace the starter composition with an original artwork before publishing.
+
+Each experiment must include its own `README.md`. Use the [starter outline](templates/README.md) to document the concept, creative direction, interaction, architecture, decisions, accessibility and performance, and local development. Add a retrospective when there are concrete observations to share. `npm run lab:check` requires a non-empty README for every experiment.
 
 ## Repository layout
 
 - `src/gallery/` contains the gallery, which reads experiment metadata.
-- `experiments/` contains independent Vite HTML entries. By Firelight lives in `experiments/001-one-match/`.
+- `experiments/` contains independent Vite HTML entries. By Firelight lives in `experiments/001-by-firelight/`.
 - `templates/` contains DOM, WebGL, and hybrid starters.
 - `public/` contains static assets, including gallery covers.
 - `scripts/` and `tests/` contain project tooling and checks.

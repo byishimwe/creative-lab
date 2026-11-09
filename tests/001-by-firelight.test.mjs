@@ -3,16 +3,16 @@ import test from 'node:test'
 import { OrthographicCamera, Vector3 } from 'three'
 import {
   BURN_DURATION_SECONDS, DISCOVERY_SECONDS, ExperienceStore, scrapeDistance,
-} from '../experiments/001-one-match/interaction/experienceStore.ts'
+} from '../experiments/001-by-firelight/interaction/experienceStore.ts'
 import {
   ARTWORK, BOX, CAMERA_HEIGHT, CAMERA_LEAN, CARRY_Z, THEATRE, LANDMARKS, LANDMARK_CENTERS, LANDMARK_IDS,
   LANDMARK_PHOTO, BOX_BOUNDS, PHOTO_BOX, THEATRE_BOUNDS, boxToWorld, exploreFraming, layerY,
   parkedMatchbox, photoPixel, photoPoint, pixelToUv, projectPhotoPoint, stageLayout, uvToWorld, worldToBox, worldToUv,
-} from '../experiments/001-one-match/interaction/stageLayout.ts'
-import { CameraComposition } from '../experiments/001-one-match/interaction/cameraComposition.ts'
-import { screenToTableWorld } from '../experiments/001-one-match/interaction/pointerMapping.ts'
-import { createDiscoveryField } from '../experiments/001-one-match/interaction/discoveryField.ts'
-import { referenceLandmarkField } from '../experiments/001-one-match/interaction/referenceLandmarks.ts'
+} from '../experiments/001-by-firelight/interaction/stageLayout.ts'
+import { CameraComposition } from '../experiments/001-by-firelight/interaction/cameraComposition.ts'
+import { screenToTableWorld } from '../experiments/001-by-firelight/interaction/pointerMapping.ts'
+import { createDiscoveryField } from '../experiments/001-by-firelight/interaction/discoveryField.ts'
+import { referenceLandmarkField } from '../experiments/001-by-firelight/interaction/referenceLandmarks.ts'
 
 const away = [-8, -8]
 

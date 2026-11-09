@@ -51,13 +51,16 @@ async function main() {
     const tokens = {
       '__TITLE_HTML__': name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
       '__TITLE_JS__': JSON.stringify(name),
+      '__TITLE_MD__': name.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>#]/g, '\\$&'),
+      '__EXPERIMENT_SLUG__': folderName,
     }
+    const placeholders = new RegExp(Object.keys(tokens).join('|'), 'g')
+    const render = (path) => readFileSync(path, 'utf8').replace(placeholders, (placeholder) => tokens[placeholder])
     for (const entry of readdirSync(source, { withFileTypes: true })) {
       if (!entry.isFile()) throw new Error(`Unexpected template subdirectory: ${entry.name}`)
-      let content = readFileSync(join(source, entry.name), 'utf8')
-      for (const [placeholder, value] of Object.entries(tokens)) content = content.replaceAll(placeholder, value)
-      writeFileSync(join(temp, entry.name), content, 'utf8')
+      writeFileSync(join(temp, entry.name), render(join(source, entry.name)), 'utf8')
     }
+    writeFileSync(join(temp, 'README.md'), render(join(labRoot, 'templates', 'README.md')), 'utf8')
     const metadata = {
       id, slug: folderName, title: name, type, date,
       description: 'Describe the finished experiment here.',
@@ -69,6 +72,7 @@ async function main() {
     renameSync(temp, target)
     console.log(`\nCreated ${folderName} [${type}]`)
     console.log(`Edit: experiments/${folderName}/App.tsx`)
+    console.log(`Document: experiments/${folderName}/README.md`)
     console.log(`Local: http://localhost:5173/experiments/${folderName}/`)
     console.log(`Next: npm run dev (restart Vite if already running)\n`)
   } catch (error) {

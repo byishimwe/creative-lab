@@ -14,7 +14,7 @@ Each `experiments/NNN-slug/index.html` is a full Vite HTML entry point. The Vite
 - The gallery eagerly imports only the small metadata JSON objects, not the experiment components.
 - Vite can share runtime dependencies across entries. Each artwork owns its state.
 
-[By Firelight](../experiments/001-one-match/README.md) uses a WebGL canvas for the theatre and a React overlay for copy and controls. Its technical slug stays `001-one-match`, which keeps the experiment URL and metadata lookup stable across title changes.
+[By Firelight](../experiments/001-by-firelight/README.md) uses a WebGL canvas for the theatre and a React overlay for copy and controls. Its technical slug stays `001-by-firelight`, which keeps the experiment URL and metadata lookup stable across title changes.
 
 ## Template responsibilities
 

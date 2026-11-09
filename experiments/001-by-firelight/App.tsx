@@ -21,7 +21,7 @@ export default function App() {
   const stage = useRef<HTMLDivElement>(null)
 
   return (
-    <main className="one-match">
+    <main className="by-firelight">
       <div className="study-stage" ref={stage} tabIndex={0} role="region"
         aria-label="Table with matchbox and paper shadow theatre" aria-describedby="study-instructions">
         <p className="stage-interrupted" role="alert">

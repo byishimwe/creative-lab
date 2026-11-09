@@ -22,7 +22,7 @@
   font-display: swap;
 }
 
-.one-match {
+.by-firelight {
   --inset: clamp(18px, 4.25vw, 76px);
   --ink: #ebd8ba;
   --soft: #d9bd98;
@@ -45,7 +45,7 @@
 .study-stage, .study-interface { position: absolute; inset: 0; }
 .study-stage { touch-action: none; }
 .study-stage canvas { transition: opacity 420ms ease-out; }
-.one-match:has([data-phase="arrival"]) .study-stage canvas { opacity: 0.73; }
+.by-firelight:has([data-phase="arrival"]) .study-stage canvas { opacity: 0.73; }
 .study-stage[data-cursor="pickup"] { cursor: grab; }
 .study-stage[data-cursor="carry"] { cursor: crosshair; }
 .study-stage:focus { outline: none; }
