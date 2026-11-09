@@ -1,0 +1,23 @@
+{
+  "id": 1,
+  "slug": "001-one-match",
+  "title": "One Match",
+  "type": "webgl",
+  "date": "2026-11-09",
+  "description": "Strike a match, carry its fading light through a forgotten botanical study, and uncover the garden hidden in darkness.",
+  "status": "draft",
+  "cover": "/covers/001-one-match.svg",
+  "demoUrl": null,
+  "postUrl": null,
+  "publishedAt": null,
+  "tags": [
+    "cinematic",
+    "lighting",
+    "shaders",
+    "botanical",
+    "discovery",
+    "threejs",
+    "r3f"
+  ],
+  "notes": "Procedural copperplate botanical engraving with cumulative GLSL reveal mask, 3-match lifecycle, interactive striking and ignition physics, synthesized Web Audio soundscape."
+}
