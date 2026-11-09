@@ -22,7 +22,7 @@ This is an initial time budget, not permission to publish unfinished work. Scope
 - On small screens the central idea remains usable or has an intentional fallback.
 - Focusable controls are keyboard accessible; reduced motion is considered.
 - Images, fonts, GLB assets and other media have legitimate licenses and avoid unnecessary heavy downloads.
-- `npm run lab:check`, `npm run typecheck`, `npm run build` pass on the installed environment.
+- `npm run check` and `npm run build` pass after `npm ci`. Use `npm run preview` to check the built experiment route.
 
 ## Creative gate
 
@@ -34,22 +34,24 @@ This is an initial time budget, not permission to publish unfinished work. Scope
 
 ## Publishing sequence
 
-1. Finish the artwork and replace starter copy/visuals.
-2. Edit `metadata.json` description and the experiment `index.html` title/social description if needed; optionally provide an actual cover file in `public/covers`.
-3. Push the code; wait for your hosting provider to report a healthy deployment and check the direct URL.
-4. Record an actual interaction or video, if the post benefits from it.
-5. Publish the project publicly on your chosen platform.
-6. Save the two verified URLs using `npm run lab:record` and push the metadata commit.
-7. Write one short creative/technical lesson in your existing Notion record. Do not make a separate tracker for no reason.
+1. Finish the artwork and replace starter copy and visuals. Check the title and description in `metadata.json` and the experiment HTML. If the gallery uses a cover, confirm that its file exists in `public/covers/`.
+2. Merge through the normal review process and deploy to the intended public host. Verify that the direct experiment URL loads and that the signature interaction works there.
+3. Capture the artwork in use if the post benefits from it. Publish the post on your chosen platform and verify its public URL.
+4. From the repository root, run `npm run lab:record -- --slug <slug> --demo <public-demo-url> --post <public-post-url>` with the verified links. Commit and push the metadata update, then verify the entry in the production gallery after redeployment.
+5. Record a short creative or technical lesson in your existing project notes.
+
+`lab:record` checks the URL format and writes the links, `publishedAt` as the time of recording, and `status: published`. Verify that the URLs are publicly reachable before running it. Deployment and posting happen separately.
+
+Until both public URLs are verified, keep `status: draft` and `demoUrl`, `postUrl`, and `publishedAt` set to `null`. This is the current status of [By Firelight](../experiments/001-one-match/README.md). Its direct route, `/experiments/001-one-match/`, is built even while the production gallery omits the draft.
 
 ### What is counted?
 
-One **distinct completed working project** and one **corresponding same-day public post**. Merely recording progress on an old study or marking `status: published` without publishing doesn't qualify. Validate the original project date against the actual post date in Africa/Kigali; report late posts honestly.
+One **distinct completed working project** and one **corresponding same-day public post**. Compare the planned project date with the actual post date in Africa/Kigali. Use the post itself as evidence, since `publishedAt` records when the links were entered.
 
 ## Troubleshooting
 
-- **404 after adding a new experiment:** restart `npm run dev` so Vite rediscovers HTML entries; ensure the folder has `index.html`.
-- **Gallery doesn't update:** ensure `metadata.status` is `published` for production, refresh after Vite starts; drafts only appear locally.
+- **404 after adding a new experiment.** Check that the folder has `index.html`, then restart `npm run dev` so Vite discovers it.
+- **A published entry is missing from the gallery.** Verify the metadata and confirm the production deployment includes the metadata commit. Draft entries appear in the development gallery.
 - **CSS missing:** ensure the generated `main.tsx` imports `./styles.css` and `styles.css` imports `../../src/styles/global.css`.
 - **WebGL is black:** check browser console/WebGL support and inspect `<Canvas>` dimensions, camera and lighting; don't add more postprocessing until it renders correctly.
 - **Overlay blocks 3D interaction:** keep the overlay wrapper `pointer-events-none` and only button/link regions `pointer-events-auto`.

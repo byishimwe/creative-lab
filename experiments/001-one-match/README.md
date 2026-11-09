@@ -1,31 +1,45 @@
-# By Firelight · Shadow Theatre
+# By Firelight
 
-Creative Lab · Experiment 001
+Creative Lab · Experiment 001 · Draft
 
-A wooden theatre stands on a dark table. Draw a match, strike it, and carry the light into the paper scenery. Find the flowers, the traveler on the bridge, and the pavilion. Discover all three and the stage lights from within. If the third match runs out first, the theatre retains only the landmarks you discovered.
+A wooden shadow theatre stands on a dark table. Strike a match and use its light to find the flowers, the traveler on the bridge, and the pavilion in the paper scenery.
 
-## Controls
+## The Three Matches
 
-- **Mouse** — press the matchbox, then drag along its textured strip. Once lit, move the flame over the theatre and linger near a landmark.
-- **Touch** — tap the drawer, then press and swipe along the strip. Touch and drag on the theatre to carry the light.
-- **Keyboard** — activate **Take a Match**, then **Strike a Light**. The table receives focus. Use arrows or WASD to carry the light, or press 1, 2 or 3 for the flowers, bridge and pavilion.
-- **Sound** and **Begin Again** are native buttons. Replay preserves the sound preference.
+Only successful ignition consumes a match. Each flame burns for up to 24 seconds of active play, and the clock pauses when the page is hidden or frozen or the WebGL context is lost. Linger near a landmark to discover it. Partial progress and completed discoveries carry across matches within the same run.
 
-Only a successful strike uses a match. Each match lasts about 24 seconds of active time. Discovery progress persists across matches. The active clock pauses while the browser hides or freezes the page or WebGL is interrupted.
+The camera starts wide. After ignition, it moves in as the matchbox slides out of view. If a flame goes out with matches remaining, the camera returns wide and the box slides back into place. **Take Another Match** becomes available when the view settles.
 
-## Rendering
+- **The Night Kept a Garden.** Discover all three landmarks before the last flame runs out to illuminate the whole theatre.
+- **Some Things Stayed in the Dark.** If the third flame goes out first, the finale retains the landmarks you discovered.
 
-The supplied reference PNG is the visual source for the tabletop, matchbox and theatre. A screen-space shader samples the original composition and controls the darkness, moving firelight, discovery traces and finale. It replaces the lettering in the image with nearby wood so the visible title, hints and controls remain live and accessible. The shader relocates the matchbox for portrait screens and masks spent matches from the drawer.
+Both finales play in close view before the camera returns wide and the ending title appears. **Begin Again** restores all three matches and clears discoveries while retaining the sound preference.
 
-The held match, flame, sparks and smoke are still rendered in real time. Screen rays intersect the match carry plane, and landmark hit areas are calibrated to the flowers, bridge and pavilion in the image. The renderer draws on demand when idle. Audio is synthesized locally after a user gesture.
+## Controls and Accessibility
 
-## Run locally
+| Input | Controls |
+| --- | --- |
+| Mouse | Click the matchbox, then press and drag along the striker. Move the lit match over the theatre and linger near a landmark. |
+| Touch | Tap the drawer, then press and swipe along the striker. Touch and drag across the theatre to move the lit match. |
+| Keyboard | Tab to **Take a Match** and activate it, then activate **Strike a Light**. Focus moves to the stage. Use the arrow keys or WASD to move the flame, or press **1**, **2**, or **3** to aim at the flowers, bridge, or pavilion. |
+
+The controls are native buttons with visible keyboard focus. The stage has a screen-reader description with keyboard instructions. A live status region announces remaining matches, discovered landmarks, and the ending. **Sound** is a toggle with an announced state. Reduced-motion mode uses immediate camera changes and less animated effects.
+
+## Rendering and Assets
+
+React Three Fiber renders an orthographic WebGL scene on demand. A shader composites the [reference image](assets/shadow-theatre-reference.png) for the tabletop, matchbox, and theatre. It handles the changing light, discovery traces, and finales. The held match, flame, sparks, and smoke are rendered in real time. The headlines and controls are HTML, and sound is synthesized locally after interaction.
+
+[Newsreader and IBM Plex Mono](assets/fonts/) are self-hosted for display and interface text, respectively. The directory includes the font licenses. The [lit-match favicon](match.svg) is an SVG, and the [gallery cover](../../public/covers/001-one-match.webp) is a capture of the rendered finale.
+
+## Run Locally
+
+From the repository root:
 
 ```sh
 npm ci
-npm run check
-npm run build
-npm run preview
+npm run dev
 ```
 
-Open `/experiments/001-one-match/`. The experiment is a draft, and the cover is captured from the rendered finale.
+Open [localhost:5173/experiments/001-one-match/](http://localhost:5173/experiments/001-one-match/). For a production check, run `npm run check`, `npm run build`, then `npm run preview` and open the same path on the preview server.
+
+The [experiment metadata](metadata.json) retains numeric ID `1` (experiment 001) and slug `001-one-match`. Publication status stays `draft` until the public demo and post are verified.
