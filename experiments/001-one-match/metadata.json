@@ -4,7 +4,7 @@
   "title": "One Match",
   "type": "webgl",
   "date": "2026-11-09",
-  "description": "Strike a match and carry its light over an old journal to discover the garden hidden in its pages.",
+  "description": "Strike a match and carry its light into a paper shadow theatre.",
   "status": "draft",
   "cover": "/covers/001-one-match.webp",
   "demoUrl": null,
@@ -14,10 +14,10 @@
     "cinematic",
     "lighting",
     "shaders",
-    "botanical",
+    "paper-theatre",
     "discovery",
     "threejs",
     "r3f"
   ],
-  "notes": "A stitched botanical journal, three matches, persistent copper traces and synthesized sound."
+  "notes": "A layered paper theatre, three matches, persistent discoveries and synthesized sound."
 }

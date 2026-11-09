@@ -10,7 +10,8 @@ export type ExperiencePhase =
   | 'FINAL_REVEAL'
   | 'COMPLETE'
 
-export type BotanicalRegionId = 'root' | 'leaf' | 'bloom'
+export type LandmarkId = 'flowers' | 'bridge' | 'pavilion'
+export type Ending = 'complete' | 'incomplete'
 export type Point = readonly [number, number]
 
 export interface ExperienceState {
@@ -18,6 +19,8 @@ export interface ExperienceState {
   matchesRemaining: number
   totalDiscoveriesCount: number
   allDiscovered: boolean
+  ending: Ending | null
+  finaleTitleVisible: boolean
   isMuted: boolean
   reducedMotion: boolean
   run: number

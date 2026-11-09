@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { AdditiveBlending, MathUtils, ShaderMaterial } from 'three'
 import { useFrame } from '@react-three/fiber'
 import type { MatchMotion } from '../Scene'
+import { experienceStore } from '../interaction/experienceStore'
 
 const vertex = /* glsl */ `
   varying vec2 vUv;
@@ -15,16 +16,17 @@ const flame = /* glsl */ `
   uniform float uTime;
   uniform float uSize;
   uniform float uWind;
+  uniform float uMotion;
   varying vec2 vUv;
 
   void main() {
     float h = (vUv.y - .055) / max(.08, uSize * .61);
-    float sway = sin(uTime * 13. + h * 11.) * .055 + sin(uTime * 22. - h * 19.) * .026;
+    float sway = (sin(uTime * 13. + h * 11.) * .055 + sin(uTime * 22. - h * 19.) * .026) * uMotion;
     float center = (sway + uWind * .38) * pow(clamp(h, 0., 1.4), 1.6);
     float x = (vUv.x - .5) * 2. - center;
     float width = (.16 + .76 * pow(max(0., sin(clamp(h, 0., 1.) * 3.14159)), .66))
       * (1. - smoothstep(.27, 1.06, h)) * .55 * sqrt(max(.1, uSize));
-    float edge = abs(x) / max(.01, width * (1. + .10 * sin(h * 15. - uTime * 8.)));
+    float edge = abs(x) / max(.01, width * (1. + .10 * uMotion * sin(h * 15. - uTime * 8.)));
     float envelope = smoothstep(-.045, .055, h) * (1. - smoothstep(.87, 1.03, h));
     float alpha = (1. - smoothstep(.64, 1.09, edge)) * envelope;
     float core = (1. - smoothstep(.15, .84, edge)) * (1. - smoothstep(.28, .80, h));
@@ -53,6 +55,7 @@ export default function Flame({ motion }: { motion: MatchMotion }) {
     uTime: { value: 0 },
     uSize: { value: 0 },
     uWind: { value: 0 },
+    uMotion: { value: 1 },
   }))
   const [haloUniforms] = useState(() => ({ uStrength: { value: 0 } }))
 
@@ -62,6 +65,7 @@ export default function Flame({ motion }: { motion: MatchMotion }) {
     uniforms.uTime.value = motion.clock
     uniforms.uSize.value = motion.shape
     uniforms.uWind.value = MathUtils.clamp(-motion.velocity.x * 0.48, -1, 1)
+    uniforms.uMotion.value = experienceStore.getState().reducedMotion ? .24 : 1
     glow.current.uniforms.uStrength.value = motion.intensity
   })
 

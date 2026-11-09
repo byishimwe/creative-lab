@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 /**
  * Procedural Vintage Matchbox Textures
- * Top label with Swedish archive typography & striker strip with rough friction pattern.
+ * Printed paper label and textured striking strip.
  */
 
 export interface MatchboxTextures {
@@ -46,14 +46,10 @@ export function generateMatchboxTextures(): MatchboxTextures {
   lCtx.fillStyle = '#221a13'
   lCtx.textAlign = 'center'
 
-  lCtx.font = 'bold 22px "Times New Roman", serif'
-  lCtx.fillText('★  SVENSKA TÄNDSTICKOR  ★', lWidth / 2, 90)
-
-  lCtx.font = '900 48px "Times New Roman", serif'
-  lCtx.fillText('ONE MATCH', lWidth / 2, 160)
-
-  lCtx.font = 'italic 18px "Times New Roman", serif'
-  lCtx.fillText('The Vulcan Safety Match · Imp. 1886', lWidth / 2, 195)
+  lCtx.font = 'bold 62px Georgia, serif'
+  lCtx.fillText('One Match', lWidth / 2, 135)
+  lCtx.font = 'italic 34px Georgia, serif'
+  lCtx.fillText('The Night Garden', lWidth / 2, 184)
 
   // Central Emblem: Stylized Sunburst & Torch/Match
   const eCx = lWidth / 2
@@ -93,15 +89,10 @@ export function generateMatchboxTextures(): MatchboxTextures {
   lCtx.fillRect(eCx - 5, eCy + 45, 10, 50)
 
   // Footer text
-  lCtx.font = 'bold 24px "Times New Roman", serif'
-  lCtx.fillText('THREE LIGHTS ONLY', lWidth / 2, 570)
-
-  lCtx.font = '15px "Times New Roman", serif'
-  lCtx.fillText('STRIKE ALONG THE ROUGH EDGE', lWidth / 2, 605)
-  lCtx.fillText('PARAFFIN IMPREGNATED · DAMP PROOF', lWidth / 2, 630)
-
-  lCtx.font = '11px monospace'
-  lCtx.fillText('WOODEN SAFETY MATCHES', lWidth / 2, 690)
+  lCtx.font = 'bold 31px "Times New Roman", serif'
+  lCtx.fillText('Three Lights Only', lWidth / 2, 579)
+  lCtx.font = '23px "Times New Roman", serif'
+  lCtx.fillText('Strike Along the Edge', lWidth / 2, 647)
 
   // 2. Striker Strip (256 x 1024)
   const sWidth = 256

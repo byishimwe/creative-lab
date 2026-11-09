@@ -78,7 +78,8 @@ export default function Atmosphere({ motion }: { motion: MatchMotion }) {
     const dt = motion.clock - pool.lastClock
     pool.lastClock = motion.clock
     const { phase, reducedMotion, run } = experienceStore.getState()
-    if (run !== pool.lastRun) {
+    const reset = run !== pool.lastRun
+    if (reset) {
       pool.lastRun = run
       pool.lastSpark = motion.sparkEvent
       pool.nextSmoke = 0
@@ -92,8 +93,8 @@ export default function Atmosphere({ motion }: { motion: MatchMotion }) {
       p.x = origin.x
       p.y = origin.y + (spark ? 0 : 0.21 * motion.shape)
       p.z = origin.z + 0.02
-      p.dx = (Math.random() - 0.5) * (spark ? 1.6 : 0.14)
-      p.dy = spark ? 0.2 + Math.random() * 0.75 : 0.13 + Math.random() * 0.16
+      p.dx = (Math.random() - 0.5) * (spark ? .86 : 0.14)
+      p.dy = spark ? motion.scrapeDirection * (.39 + Math.random() * .62) : 0.13 + Math.random() * 0.16
       p.dz = spark ? Math.random() * 0.42 : 0.12
       p.span = spark ? 0.14 + Math.random() * 0.42 : 1.15 + Math.random() * 0.95
       p.life = p.span
@@ -104,7 +105,7 @@ export default function Atmosphere({ motion }: { motion: MatchMotion }) {
 
     if (pool.lastSpark !== motion.sparkEvent) {
       pool.lastSpark = motion.sparkEvent
-      const count = reducedMotion ? 3 : phase === 'IGNITING' ? 19 : 4
+      const count = reducedMotion ? 2 : phase === 'IGNITING' ? 16 : 4
       for (let i = 0; i < count; i++) emit(true)
     }
 
@@ -131,6 +132,7 @@ export default function Atmosphere({ motion }: { motion: MatchMotion }) {
       pool.size.setX(i, p.size * (p.spark ? 1 : 1 + (1 - p.life / p.span) * 1.75))
       pool.kind.setX(i, Number(p.spark))
     }
+    if (!active && !reset) return
     for (let i = 0; i < CAPACITY; i++) pool.life.setX(i, pool.particles[i].life / pool.particles[i].span)
     pool.position.needsUpdate = pool.size.needsUpdate = pool.life.needsUpdate = pool.kind.needsUpdate = true
     if (active && dt > 0) invalidate()

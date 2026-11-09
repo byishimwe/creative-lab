@@ -126,8 +126,12 @@ class SoundEngine {
     this.brush(1150, 300, 0.08, 0.22, 0.018)
   }
 
-  playFinale() {
+  playFinale(complete: boolean) {
     this.stopCrackle()
+    if (!complete) {
+      this.tone(196, 191, .031, .74, .2)
+      return
+    }
     this.tone(196, 196, 0.055, 0.96, 0.17)
     this.tone(294, 294, 0.042, 0.95, 0.28)
     this.tone(440, 440, 0.026, 0.8, 0.42)

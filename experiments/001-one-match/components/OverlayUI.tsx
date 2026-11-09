@@ -4,17 +4,18 @@ import { useExperienceStore } from '../interaction/useExperienceStore'
 import { soundEngine } from '../effects/audioManager'
 
 export default function OverlayUI({ stage }: { stage: RefObject<HTMLDivElement | null> }) {
-  const { phase, isMuted, totalDiscoveriesCount, matchesRemaining } = useExperienceStore()
+  const { phase, isMuted, totalDiscoveriesCount, matchesRemaining, ending } = useExperienceStore()
   const ready = phase === 'READY' || phase === 'READY_NEXT'
   const holding = phase === 'HOLDING' || phase === 'STRIKING'
-  const finale = phase === 'FINAL_REVEAL' || phase === 'COMPLETE'
-  const exploring = !finale && matchesRemaining < 3
+  const finished = phase === 'COMPLETE'
+  const exploring = phase !== 'ARRIVAL' && phase !== 'READY' && !finished
+  const complete = ending === 'complete'
 
   let hint = ''
-  if (ready) hint = phase === 'READY_NEXT' ? 'Take another match from the drawer.' : 'Take a match from the drawer.'
-  if (holding) hint = 'Drag along the rough edge of the box.'
-  if (phase === 'BURNING') hint = totalDiscoveriesCount < 3 ? 'Hold the light over the drawings.' : ''
-  if (phase === 'EXTINGUISHING') hint = 'The flame goes out.'
+  if (ready) hint = phase === 'READY_NEXT' ? 'There’s Still Light in the Box.' : 'Take a Match From the Box.'
+  if (holding) hint = 'Strike It Along the Edge.'
+  if (phase === 'BURNING' && totalDiscoveriesCount === 0) hint = 'Carry the Light Into the Theatre.'
+  if (phase === 'BURNING' && totalDiscoveriesCount > 0 && totalDiscoveriesCount < 3) hint = 'Let the Light Linger on a Detail.'
 
   function activate() {
     soundEngine.unlock()
@@ -23,48 +24,56 @@ export default function OverlayUI({ stage }: { stage: RefObject<HTMLDivElement |
   }
 
   return (
-    <div className="study-interface" data-phase={phase.toLowerCase()} data-exploring={exploring}>
+    <div className="study-interface" data-phase={phase.toLowerCase()}>
       <header className="study-header">
         <span className="match-wordmark">
           <svg aria-hidden="true" viewBox="0 0 18 18" fill="none">
             <path d="m4 15 7.5-8.5" stroke="currentColor" />
             <ellipse cx="12.2" cy="5.6" rx="2.5" ry="1.9" transform="rotate(-48 12.2 5.6)" fill="currentColor" />
           </svg>
-          ONE MATCH
+          One Match
         </span>
         <button className="study-control sound-control" type="button" aria-pressed={!isMuted}
           aria-label="Sound" onClick={() => { soundEngine.unlock(); experienceStore.toggleMute() }}>
           <svg aria-hidden="true" viewBox="0 0 22 16" fill="none">
             <path d={isMuted ? 'M2 8h18' : 'M2 8h3l2-5 3 10 3-10 3 5h4'} stroke="currentColor" />
           </svg>
-          SOUND {isMuted ? 'OFF' : 'ON'}
+          Sound {isMuted ? 'Off' : 'On'}
         </button>
       </header>
 
-      <div className="study-heading" data-finale={finale}>
-        <h1>{finale ? <>The night{' '}<br />kept a <i>garden.</i></> : <>One <i>Match.</i></>}</h1>
-        {!finale && <p className="study-deck">A garden waits in the dark.</p>}
-      </div>
+      {finished ? (
+        <div key="ending" className="study-heading" data-ending={ending ?? undefined}>
+          <h1>{complete ? <>The Night<br />Kept a <i>Garden.</i></>
+            : <>Some Things<br />Stayed in the <i>Dark.</i></>}</h1>
+        </div>
+      ) : (
+        <div key="opening" className="study-heading" aria-hidden={exploring}>
+          <h1>One <i>Match.</i></h1>
+          <p className="study-deck">A Garden Waits in the Dark.</p>
+        </div>
+      )}
 
       <footer className="study-footer">
         <div>
           <p className="study-hint" aria-hidden="true">{hint}</p>
           <p className="visually-hidden" id="study-instructions">
-            Use Take a match and Strike a light for keyboard ignition. Once lit, explore the journal
-            with the arrow keys or W, A, S and D. Hold the light over each of the three drawings.
-            Press 1, 2 or 3 to move directly to the root, leaf or bloom.
+            To explore the Shadow Theatre with a keyboard, activate Take a Match, then Strike a Light.
+            Move the flame with the arrow keys or W, A, S and D. Hold the light near a detail to remember it.
+            Press 1, 2 or 3 to visit the flowers, bridge or pavilion.
           </p>
           <p className="visually-hidden" role="status">
-            {hint} {matchesRemaining} {matchesRemaining === 1 ? 'match' : 'matches'} left.
-            {' '}{totalDiscoveriesCount} of three studies discovered.
+            {finished ? (complete ? 'The night kept a garden.' : 'Some things stayed in the dark.') : hint}
+            {' '}{matchesRemaining} {matchesRemaining === 1 ? 'match' : 'matches'} left.
+            {' '}{totalDiscoveriesCount} of three landmarks discovered.
           </p>
         </div>
         {(ready || holding) && <button className="study-control action-control" type="button" onClick={activate}>
-          {holding ? 'Strike a light' : 'Take a match'} <span aria-hidden="true">↗</span>
+          {holding ? 'Strike a Light' : 'Take a Match'} <span aria-hidden="true">↗</span>
         </button>}
-        {phase === 'COMPLETE' && <button className="study-control action-control replay-control" type="button"
+        {finished && <button className="study-control action-control replay-control" type="button"
           onClick={() => { experienceStore.resetExperience(); stage.current?.focus({ preventScroll: true }) }}>
-          Begin again <span aria-hidden="true">↺</span>
+          Begin Again <span aria-hidden="true">↺</span>
         </button>}
       </footer>
     </div>

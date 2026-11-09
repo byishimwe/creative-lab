@@ -1,14 +1,12 @@
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react'
 import { MathUtils, OrthographicCamera, Vector3 } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
-import TableSurface from './components/TableSurface'
-import BotanicalPlate from './components/BotanicalPlate'
-import Matchbox from './components/Matchbox'
+import ReferenceStage from './components/ReferenceStage'
 import HeldMatch from './components/HeldMatch'
 import SceneLighting from './components/SceneLighting'
 import Atmosphere from './components/Atmosphere'
 import { experienceStore } from './interaction/experienceStore'
-import { BOX, CAMERA_LEAN, CARRY_Z, DRAWER, STUDY_CENTERS, STUDY_IDS, boxToWorld, drawerMatch, onMatchbox, stageLayout, worldToBox } from './interaction/stageLayout'
+import { BOX, CAMERA_HEIGHT, CAMERA_LEAN, CARRY_Z, DRAWER, LANDMARK_CENTERS, LANDMARK_IDS, boxToWorld, drawerMatch, onMatchbox, stageLayout, worldToBox } from './interaction/stageLayout'
 import { screenToTableWorld } from './interaction/pointerMapping'
 import { soundEngine } from './effects/audioManager'
 
@@ -22,9 +20,11 @@ function createMotion() {
   return {
     target: new Vector3(),
     head: new Vector3(),
+    lightPosition: new Vector3(),
     velocity: new Vector3(),
     contact: new Vector3(),
     sparkEvent: 0,
+    scrapeDirection: 1,
     intensity: 0,
     catchLight: 0,
     shape: 0,
@@ -51,7 +51,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
 
   useLayoutEffect(() => {
     if (!(camera instanceof OrthographicCamera)) return
-    camera.position.set(x, y - CAMERA_LEAN, 7)
+    camera.position.set(x, y - CAMERA_LEAN, CAMERA_HEIGHT)
     camera.lookAt(x, y, 0)
     camera.left = -height * aspect / 2
     camera.right = height * aspect / 2
@@ -140,6 +140,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
           BOX.strikerZ,
         )
         const contact = experienceStore.moveGesture(pointer, localX, localY)
+        if (contact) motion.scrapeDirection = Math.sign(contact)
         if (contact && motion.clock - lastFriction > 0.075) {
           lastFriction = motion.clock
           if (experienceStore.getState().phase !== 'IGNITING') motion.sparkEvent++
@@ -160,8 +161,8 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
         keys.add(e.code)
       } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
         e.preventDefault()
-        const id = STUDY_IDS[Number(e.code.at(-1)) - 1]
-        motion.target.set(...STUDY_CENTERS[id], CARRY_Z)
+        const id = LANDMARK_IDS[Number(e.code.at(-1)) - 1]
+        motion.target.set(...LANDMARK_CENTERS[id], CARRY_Z)
       }
     }
     const keyUp = (e: KeyboardEvent) => { keys.delete(e.code) }
@@ -220,6 +221,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
         if (state.phase === 'HOLDING' && before.phase !== 'STRIKING') {
           const slot = drawerMatch(experienceStore.matchesInBox)
           motion.pickupAt = motion.clock
+          motion.scrapeDirection = 1
           motion.pickupAngle = Math.PI + BOX.angle + slot.angle
           motion.head.set(...boxToWorld(
             slot.x + Math.sin(slot.angle) * .233,
@@ -246,7 +248,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
         }
         if (state.phase === 'FINAL_REVEAL') {
           release()
-          soundEngine.playFinale()
+          soundEngine.playFinale(state.ending === 'complete')
         }
       }
       if (state.totalDiscoveriesCount > before.totalDiscoveriesCount) soundEngine.playDiscoveryChime()
@@ -334,8 +336,8 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
     let bounce = 0
     if (phase === 'IGNITING') {
       const catchLight = MathUtils.smoothstep(elapsed, 0.035, 0.16)
-      const flare = Math.exp(-Math.pow((elapsed - 0.18) / 0.105, 2))
-      intensity = catchLight * (0.94 + (reducedMotion ? 0.23 : 1.18) * flare)
+      const flare = Math.exp(-Math.pow((elapsed - 0.145) / 0.084, 2))
+      intensity = catchLight * (0.94 + (reducedMotion ? 0.17 : 1.26) * flare)
       // Broad reflected light falls away before the match settles.
       bounce = (reducedMotion ? .18 : .92) * flare
     } else if (phase === 'BURNING') {
@@ -343,11 +345,14 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
         (reducedMotion ? 1 : 1 + 0.055 * Math.sin(motion.clock * 15) + 0.025 * Math.sin(motion.clock * 31))
       intensity *= 1 - 0.79 * MathUtils.smoothstep(experienceStore.settling, 0.05, 1)
     } else if (phase === 'EXTINGUISHING') {
-      intensity = 0.19 * Math.exp(-elapsed * 17)
+      intensity = 0.23 * Math.exp(-elapsed * 13)
     }
     motion.catchLight = MathUtils.damp(motion.catchLight, bounce, phase === 'IGNITING' ? 29 : 15, dt)
     motion.intensity = MathUtils.damp(motion.intensity, intensity, 24, dt)
     motion.shape = MathUtils.damp(motion.shape, Math.min(1.42, intensity), 20, dt)
+    motion.lightPosition.copy(motion.head)
+    motion.lightPosition.y += .055 * motion.shape
+    motion.lightPosition.z += .083
 
     experienceStore.tick(activeDelta, motion.head.x, motion.head.y)
     if (!motion.suspended && !document.hidden &&
@@ -361,9 +366,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
   return (
     <>
       <color attach="background" args={['#100c09']} />
-      <TableSurface />
-      <BotanicalPlate motion={motion} />
-      <Matchbox x={boxX} y={boxY} motion={motion} />
+      <ReferenceStage motion={motion} />
       <HeldMatch motion={motion} />
       <Atmosphere motion={motion} />
       <SceneLighting motion={motion} />

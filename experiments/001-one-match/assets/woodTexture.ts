@@ -58,13 +58,13 @@ export function generateWoodTexture(): WoodTextures {
   const rd = rData.data
 
   for (let i = 0; i < d.length; i += 4) {
-    const noise = (Math.random() - 0.5) * 12
+    const noise = (Math.random() - 0.5) * 8
     d[i] = Math.max(0, Math.min(255, d[i] + noise))
     d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + noise * 0.8))
     d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + noise * 0.6))
 
     // Roughness map: high roughness (~0.85), pores have higher roughness
-    const roughVal = Math.floor(190 + Math.random() * 50)
+    const roughVal = Math.floor(179 + d[i] * .7 + (Math.random() - .5) * 18)
     rd[i] = roughVal
     rd[i + 1] = roughVal
     rd[i + 2] = roughVal

@@ -1,5 +1,6 @@
-import type { ExperiencePhase, ExperienceState } from '../types.ts'
-import { BOX, STUDIES, STUDY_CENTERS, STUDY_IDS } from './stageLayout.ts'
+import type { LandmarkId, Ending, ExperiencePhase, ExperienceState } from '../types.ts'
+import type { DiscoveryField } from './discoveryField.ts'
+import { BOX, LANDMARKS, LANDMARK_CENTERS, LANDMARK_IDS } from './stageLayout.ts'
 
 export const BURN_DURATION_SECONDS = 24
 export const DISCOVERY_SECONDS = 1.25
@@ -10,12 +11,14 @@ const initialState = (): ExperienceState => ({
   matchesRemaining: 3,
   totalDiscoveriesCount: 0,
   allDiscovered: false,
+  ending: null,
+  finaleTitleVisible: false,
   isMuted: false,
   reducedMotion: false,
   run: 0,
 })
 
-const emptyProgress = () => ({ root: 0, leaf: 0, bloom: 0 })
+const emptyProgress = () => ({ flowers: 0, bridge: 0, pavilion: 0 })
 
 // Intersect an input segment with the narrow top-mounted strip. This also
 // handles a fast swipe whose two delivered events straddle the entire strip.
@@ -52,12 +55,16 @@ export class ExperienceStore {
   private gesture: { id: number; x: number; y: number; distance: number } | null = null
   private suspended = false
   private resolveAt: number | null = null
+  private field: DiscoveryField | null = null
   readonly frame = {
     elapsed: 0,
     burn: 0,
     strike: 0,
     discoveries: emptyProgress(),
-    recovered: false,
+  }
+
+  setDiscoveryField(field: DiscoveryField | null) {
+    this.field = field
   }
 
   getState = () => this.state
@@ -87,8 +94,15 @@ export class ExperienceStore {
     return Math.min(1, 1 - (this.resolveAt - this.frame.elapsed) / SETTLE_SECONDS)
   }
 
+  get finaleProgress() {
+    if (this.state.phase === 'COMPLETE') return 1
+    if (this.state.phase !== 'FINAL_REVEAL') return 0
+    const duration = this.state.reducedMotion ? .85 : this.state.ending === 'complete' ? 4 : 2.7
+    return Math.min(1, this.frame.elapsed / duration)
+  }
+
   pickupMatch() {
-    if (this.suspended) return false
+    if (this.suspended || this.state.matchesRemaining <= 0) return false
     if (this.state.phase !== 'READY' && this.state.phase !== 'READY_NEXT') return false
     this.frame.burn = 0
     this.transition('HOLDING')
@@ -136,7 +150,7 @@ export class ExperienceStore {
   }
 
   ignite() {
-    if (this.suspended) return false
+    if (this.suspended || this.state.matchesRemaining <= 0) return false
     if (this.state.phase !== 'HOLDING' && this.state.phase !== 'STRIKING') return false
     this.gesture = null
     this.frame.strike = 0
@@ -158,31 +172,31 @@ export class ExperienceStore {
   }
 
   private discover(seconds: number, x: number, y: number) {
-    let completed = this.state.totalDiscoveriesCount
-    const assistance = this.state.matchesRemaining === 0 ? 1.13 : 1
+    let region: LandmarkId | undefined
+    let strongest = 0
 
-    for (const id of STUDY_IDS) {
-      const previous = this.frame.discoveries[id]
-      if (previous === 1) continue
-      const center = STUDY_CENTERS[id]
-      if (Math.hypot(x - center[0], y - center[1]) > STUDIES[id].radius * assistance) continue
-
-      const progress = previous + seconds / DISCOVERY_SECONDS
-      this.frame.discoveries[id] = progress >= 1 - 1e-9 ? 1 : progress
-      if (this.frame.discoveries[id] === 1) completed++
+    for (const id of LANDMARK_IDS) {
+      const center = LANDMARK_CENTERS[id]
+      const strength = this.field?.(id, x, y) ?? Number(Math.hypot(x - center[0], y - center[1]) <= LANDMARKS[id].radius)
+      if (strength > strongest) {
+        strongest = strength
+        region = id
+      }
     }
-
-    if (completed !== this.state.totalDiscoveriesCount) {
-      const allDiscovered = completed === STUDY_IDS.length
+    if (!region || this.frame.discoveries[region] === 1) return
+    const progress = this.frame.discoveries[region] + seconds * strongest / DISCOVERY_SECONDS
+    this.frame.discoveries[region] = progress >= 1 - 1e-9 ? 1 : progress
+    if (this.frame.discoveries[region] === 1) {
+      const totalDiscoveriesCount = this.state.totalDiscoveriesCount + 1
+      const allDiscovered = totalDiscoveriesCount === LANDMARK_IDS.length
       if (allDiscovered) this.resolveAt = this.frame.elapsed + SETTLE_SECONDS
-      this.publish({ totalDiscoveriesCount: completed, allDiscovered })
+      this.publish({ totalDiscoveriesCount, allDiscovered })
     }
   }
 
-  private reveal(recovered: boolean) {
-    this.frame.recovered = recovered
+  private reveal(ending: Ending) {
     this.resolveAt = null
-    this.transition('FINAL_REVEAL')
+    this.transition('FINAL_REVEAL', { ending })
   }
 
   // All transitions share the active render clock. Reset replaces its state
@@ -200,20 +214,25 @@ export class ExperienceStore {
         break
       case 'BURNING':
         this.frame.burn = Math.min(1, this.frame.elapsed / BURN_DURATION_SECONDS)
-        this.discover(seconds, x, y)
-        if (this.resolveAt !== null && this.frame.elapsed >= this.resolveAt) this.reveal(false)
-        else if (this.frame.burn >= 1) this.transition('EXTINGUISHING')
+        if (this.resolveAt === null) {
+          const litTime = Math.max(0, Math.min(seconds, BURN_DURATION_SECONDS - (this.frame.elapsed - seconds)))
+          if (litTime > 0) this.discover(litTime, x, y)
+        }
+        if (this.resolveAt !== null) {
+          if (this.frame.elapsed >= this.resolveAt) this.reveal('complete')
+        } else if (this.frame.burn >= 1) this.transition('EXTINGUISHING')
         break
       case 'EXTINGUISHING':
         if (this.frame.elapsed < 1.35) break
-        if (this.state.allDiscovered || this.state.matchesRemaining === 0) {
-          this.reveal(!this.state.allDiscovered)
+        if (this.state.matchesRemaining === 0) {
+          this.reveal('incomplete')
         } else {
           this.transition('READY_NEXT')
         }
         break
       case 'FINAL_REVEAL':
-        if (this.frame.elapsed >= (this.state.reducedMotion ? 0.55 : 3.4)) this.transition('COMPLETE')
+        if (this.finaleProgress >= 1) this.transition('COMPLETE', { finaleTitleVisible: true })
+        else if (this.finaleProgress >= .74 && !this.state.finaleTitleVisible) this.publish({ finaleTitleVisible: true })
         break
     }
   }
@@ -225,7 +244,6 @@ export class ExperienceStore {
     this.frame.burn = 0
     this.frame.strike = 0
     this.frame.discoveries = emptyProgress()
-    this.frame.recovered = false
     this.transition('ARRIVAL', { ...initialState(), isMuted, reducedMotion, run: run + 1 })
   }
 }
