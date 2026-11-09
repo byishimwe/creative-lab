@@ -8,7 +8,7 @@ cd creative-lab
 npm ci
 ```
 
-To work on the current By Firelight branch, run `git switch feat/001-one-match`. For a new study, start a feature branch from an up-to-date `main`. See the [root README](../README.md) for local development and scaffolding commands.
+To work on the current By Firelight branch, run `git switch feat/001-by-firelight`. For a new study, start a feature branch from an up-to-date `main`. See the [root README](../README.md) for local development and scaffolding commands.
 
 Before opening a pull request into `main`, run:
 
