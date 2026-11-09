@@ -1,6 +1,13 @@
 # By Firelight
 
-Creative Lab · Experiment 001 · Draft
+Creative Lab · Experiment 001 · Published November 9, 2026
+
+## Live Experience and Posts
+
+- [Explore By Firelight](https://creative-lab-byishimwe.vercel.app/experiments/001-by-firelight/)
+- [X](https://x.com/byishimwe/status/2119888913162547598)
+- [LinkedIn](https://lnkd.in/p/dsknHD8b)
+- [Instagram](https://www.instagram.com/reel/DfiKJv6hUlq/)
 
 ## Concept
 
@@ -55,7 +62,7 @@ npm run dev
 
 Open [localhost:5173/experiments/001-by-firelight/](http://localhost:5173/experiments/001-by-firelight/). For a production check, run `npm run check`, `npm run build`, then `npm run preview` and open the same path on the preview server.
 
-The [experiment metadata](metadata.json) retains numeric ID `1` (experiment 001) and slug `001-by-firelight`. Publication status stays `draft` until the public demo and post are verified.
+The [experiment metadata](metadata.json) retains numeric ID `1` (experiment 001) and slug `001-by-firelight`. This experience was publicly released on November 9, 2026, with its live demo and social posts recorded.
 
 ## Retrospective
 
