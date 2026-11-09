@@ -1,175 +1,259 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
+import test from 'node:test'
+import { OrthographicCamera, Vector3 } from 'three'
+import {
+  BURN_DURATION_SECONDS, DISCOVERY_SECONDS, ExperienceStore, scrapeDistance,
+} from '../experiments/001-one-match/interaction/experienceStore.ts'
+import {
+  ARTWORK_UNITS, BOX, CAMERA_LEAN, CARRY_Z, PLATE, STUDIES, STUDY_CENTERS, STUDY_IDS,
+  boxToWorld, pixelToUv, stageLayout, uvToWorld, worldToBox, worldToUv,
+} from '../experiments/001-one-match/interaction/stageLayout.ts'
+import { screenToTableWorld } from '../experiments/001-one-match/interaction/pointerMapping.ts'
 
-// Test the core state machine logic independently
-test('ONE MATCH — state machine: lifecycle, 3-match accounting, and discovery persistence', async (t) => {
-  // Simple simulation of ExperienceStore logic
-  class TestExperienceStore {
-    constructor() {
-      this.reset()
-    }
+const away = [-8, -8]
 
-    reset() {
-      this.phase = 'READY'
-      this.matchesRemaining = 3
-      this.activeMatchNumber = 1
-      this.burnProgress = 0
-      this.strikeProgress = 0
-      this.discoveries = {
-        root: { discovered: false, progress: 0 },
-        leaf: { discovered: false, progress: 0 },
-        bloom: { discovered: false, progress: 0 },
-      }
-      this.totalDiscoveriesCount = 0
-      this.allDiscovered = false
-    }
+const sx = BOX.strikerX
+const sy = 0
 
-    pickupMatch() {
-      if (this.phase !== 'READY' && this.phase !== 'READY_NEXT') return false
-      if (this.matchesRemaining <= 0) return false
-      this.phase = 'HOLDING'
-      this.strikeProgress = 0
-      return true
-    }
-
-    updateStrike(progress) {
-      if (this.phase !== 'HOLDING' && this.phase !== 'STRIKING') return
-      this.strikeProgress = progress
-      if (progress >= 0.85) {
-        this.triggerIgnition()
-      } else if (progress > 0) {
-        this.phase = 'STRIKING'
-      }
-    }
-
-    cancelStrike() {
-      if (this.phase === 'STRIKING') {
-        this.phase = 'HOLDING'
-        this.strikeProgress = 0
-      }
-    }
-
-    triggerIgnition() {
-      if (this.phase !== 'HOLDING' && this.phase !== 'STRIKING') return false
-      this.matchesRemaining--
-      this.activeMatchNumber = 3 - this.matchesRemaining
-      this.phase = 'BURNING'
-      return true
-    }
-
-    discover(region) {
-      if (!this.discoveries[region].discovered) {
-        this.discoveries[region].discovered = true
-        this.discoveries[region].progress = 1
-        this.totalDiscoveriesCount++
-        if (this.totalDiscoveriesCount === 3) {
-          this.allDiscovered = true
-          this.phase = 'FINAL_REVEAL'
-        }
-      }
-    }
-
-    extinguish() {
-      this.phase = 'EXTINGUISHING'
-      if (this.allDiscovered || this.matchesRemaining <= 0) {
-        this.phase = 'FINAL_REVEAL'
-      } else {
-        this.phase = 'READY_NEXT'
-      }
-    }
+function advance(store, seconds, point = away, fps = 60) {
+  const step = 1 / fps
+  for (let elapsed = 0; elapsed < seconds - 1e-10; elapsed += step) {
+    store.tick(Math.min(step, seconds - elapsed), ...point)
   }
+}
 
-  await t.test('initial state has 3 matches and no discoveries', () => {
-    const store = new TestExperienceStore()
-    assert.equal(store.matchesRemaining, 3)
-    assert.equal(store.phase, 'READY')
-    assert.equal(store.totalDiscoveriesCount, 0)
-    assert.equal(store.allDiscovered, false)
+function ready(store = new ExperienceStore()) {
+  advance(store, 0.4)
+  assert.equal(store.getState().phase, 'READY')
+  return store
+}
+
+function strike(store) {
+  assert.equal(store.pickupMatch(), true)
+  assert.equal(store.beginGesture(1, sx, sy - 0.27), true)
+  assert.ok(store.moveGesture(1, sx, sy + 0.26) > 0)
+  assert.equal(store.getState().phase, 'IGNITING')
+}
+
+function burn(store) {
+  strike(store)
+  advance(store, 0.65)
+  assert.equal(store.getState().phase, 'BURNING')
+}
+
+test('three original matches, one reserved at pickup, one consumed at ignition', () => {
+  const store = new ExperienceStore()
+  assert.equal(store.matchesInBox, 3)
+  assert.equal(store.pickupMatch(), false)
+  ready(store)
+  assert.equal(store.pickupMatch(), true)
+  assert.equal(store.matchesInBox, 2)
+  assert.equal(store.getState().matchesRemaining, 3)
+  assert.equal(store.pickupMatch(), false)
+  assert.equal(store.ignite(), true)
+  assert.equal(store.ignite(), false)
+  assert.equal(store.matchesInBox, 2)
+  advance(store, BURN_DURATION_SECONDS + 2.2)
+  assert.equal(store.getState().phase, 'READY_NEXT')
+  assert.equal(store.matchesInBox, 2)
+  burn(store)
+  assert.equal(store.matchesInBox, 1)
+  advance(store, BURN_DURATION_SECONDS + 1.5)
+  assert.equal(store.pickupMatch(), true)
+  assert.equal(store.matchesInBox, 0)
+  assert.equal(store.ignite(), true)
+  assert.equal(store.getState().matchesRemaining, 0)
+  store.resetExperience()
+  assert.equal(store.matchesInBox, 3)
+})
+
+test('an unpressed move, a second pointer, cross-strip motion, reversal, and a short scrape cannot ignite', () => {
+  const store = ready()
+  store.pickupMatch()
+  assert.equal(store.moveGesture(1, sx, sy), 0)
+  assert.equal(store.beginGesture(1, sx, sy - 0.2), true)
+  assert.equal(store.beginGesture(2, sx, sy - 0.2), false)
+  assert.equal(store.moveGesture(2, sx, sy + 0.26), 0)
+  assert.equal(store.moveGesture(1, sx + 0.27, sy - 0.2), 0)
+  store.cancelGesture(1)
+  store.beginGesture(1, sx, sy - 0.16)
+  store.moveGesture(1, sx, sy + 0.06)
+  assert.equal(store.getState().phase, 'STRIKING')
+  store.moveGesture(1, sx, sy - 0.16)
+  store.moveGesture(1, sx, sy + 0.06)
+  assert.equal(store.getState().phase, 'STRIKING')
+  store.cancelGesture(2)
+  assert.equal(store.getState().phase, 'STRIKING')
+  store.cancelGesture(1)
+  assert.equal(store.getState().phase, 'HOLDING')
+  assert.equal(store.frame.strike, 0)
+  assert.equal(store.getState().matchesRemaining, 3)
+  assert.equal(store.moveGesture(1, sx, sy + 0.26), 0)
+  assert.equal(store.beginGesture(1, sx, sy - 0.47), true)
+  assert.ok(store.moveGesture(1, sx, sy + 0.49) > 0)
+  assert.equal(store.getState().phase, 'IGNITING')
+  assert.equal(store.getState().matchesRemaining, 2)
+  assert.equal(store.moveGesture(1, sx, sy - 0.27), 0)
+  assert.equal(store.ignite(), false)
+})
+
+test('a swipe can traverse the actual strip in either direction', () => {
+  assert.ok(scrapeDistance(0, -0.4, 0, 0.4) > 0.5)
+  assert.ok(scrapeDistance(0, 0.4, 0, -0.4) < -0.5)
+  assert.equal(scrapeDistance(0.24, -0.4, 0.24, 0.4), 0)
+})
+
+for (const fps of [30, 60, 120]) {
+  test(`real discoveries accumulate at ${fps} Hz, persist and resolve a natural finale`, () => {
+    const store = ready()
+    burn(store)
+    let notifications = 0
+    const stop = store.subscribe(() => { notifications++ })
+    advance(store, 0.5, STUDY_CENTERS.root, fps)
+    const partial = store.frame.discoveries.root
+    assert.ok(Math.abs(partial - 0.5 / DISCOVERY_SECONDS) < 1e-9)
+    assert.equal(store.getState().totalDiscoveriesCount, 0)
+    assert.equal(notifications, 0)
+    advance(store, 0.3, away, fps)
+    assert.equal(store.frame.discoveries.root, partial)
+    advance(store, 0.75, STUDY_CENTERS.root, fps)
+    assert.deepEqual(store.frame.discoveries, { root: 1, leaf: 0, bloom: 0 })
+    assert.equal(store.getState().totalDiscoveriesCount, 1)
+    advance(store, 0.28, STUDY_CENTERS.root, fps)
+    assert.equal(notifications, 1)
+    for (const id of ['leaf', 'bloom']) advance(store, DISCOVERY_SECONDS, STUDY_CENTERS[id], fps)
+    assert.equal(store.getState().totalDiscoveriesCount, 3)
+    assert.equal(store.getState().allDiscovered, true)
+    assert.equal(store.frame.recovered, false)
+    assert.equal(notifications, 3)
+    advance(store, 0.9, away, fps)
+    assert.equal(store.getState().phase, 'FINAL_REVEAL')
+    assert.equal(store.getState().matchesRemaining, 2)
+    advance(store, 6, STUDY_CENTERS.root, fps)
+    assert.equal(store.getState().phase, 'COMPLETE')
+    assert.equal(notifications, 5)
+    stop()
   })
+}
 
-  await t.test('pickup transitions to HOLDING without consuming a match', () => {
-    const store = new TestExperienceStore()
-    assert.equal(store.pickupMatch(), true)
-    assert.equal(store.phase, 'HOLDING')
-    assert.equal(store.matchesRemaining, 3)
-  })
+test('24 active seconds, discovery memory across matches, and an honest third-match recovery', () => {
+  const store = ready()
+  burn(store)
+  advance(store, DISCOVERY_SECONDS, STUDY_CENTERS.root)
+  advance(store, 0.43, STUDY_CENTERS.leaf)
+  const partial = store.frame.discoveries.leaf
+  advance(store, 23 - store.frame.elapsed)
+  assert.ok(Math.abs(store.frame.burn - 23 / BURN_DURATION_SECONDS) < 1e-8)
+  assert.equal(store.getState().phase, 'BURNING')
+  advance(store, 1.02)
+  assert.equal(store.getState().phase, 'EXTINGUISHING')
+  advance(store, 1.5)
+  assert.equal(store.getState().phase, 'READY_NEXT')
+  assert.equal(store.frame.discoveries.root, 1)
+  assert.equal(store.frame.discoveries.leaf, partial)
+  burn(store)
+  advance(store, BURN_DURATION_SECONDS + 1.5)
+  burn(store)
+  assert.equal(store.matchesInBox, 0)
+  advance(store, BURN_DURATION_SECONDS + 1.5)
+  assert.equal(store.getState().phase, 'FINAL_REVEAL')
+  assert.equal(store.frame.recovered, true)
+  assert.equal(store.getState().totalDiscoveriesCount, 1)
+  assert.equal(store.getState().allDiscovered, false)
+  advance(store, 3.5)
+  assert.equal(store.getState().phase, 'COMPLETE')
+})
 
-  await t.test('failed or canceled strike does not consume a match', () => {
-    const store = new TestExperienceStore()
-    store.pickupMatch()
-    store.updateStrike(0.4)
-    assert.equal(store.phase, 'STRIKING')
-    store.cancelStrike()
-    assert.equal(store.phase, 'HOLDING')
-    assert.equal(store.matchesRemaining, 3)
-  })
+test('a hidden tab pauses ignition, burn and discovery and cancels a live strike', () => {
+  const store = ready()
+  store.pickupMatch()
+  store.beginGesture(6, sx, sy - 0.26)
+  store.moveGesture(6, sx, sy - 0.1)
+  assert.equal(store.getState().phase, 'STRIKING')
+  store.setSuspended(true)
+  assert.equal(store.getState().phase, 'HOLDING')
+  assert.equal(store.moveGesture(6, sx, sy + 0.3), 0)
+  store.setSuspended(false)
+  store.ignite()
+  store.setSuspended(true)
+  store.tick(370, ...STUDY_CENTERS.root)
+  assert.equal(store.getState().phase, 'IGNITING')
+  store.setSuspended(false)
+  advance(store, 0.65)
+  advance(store, 0.4, STUDY_CENTERS.root)
+  const burn = store.frame.burn
+  const root = store.frame.discoveries.root
+  store.setSuspended(true)
+  store.tick(370, ...STUDY_CENTERS.root)
+  assert.equal(store.frame.burn, burn)
+  assert.equal(store.frame.discoveries.root, root)
+  store.setSuspended(false)
+  advance(store, 0.86, STUDY_CENTERS.root)
+  assert.equal(store.frame.discoveries.root, 1)
+  assert.equal(store.getState().phase, 'BURNING')
+})
 
-  await t.test('valid strike above threshold triggers ignition and consumes exactly 1 match', () => {
-    const store = new TestExperienceStore()
-    store.pickupMatch()
-    store.updateStrike(0.9)
-    assert.equal(store.phase, 'BURNING')
-    assert.equal(store.matchesRemaining, 2)
-    assert.equal(store.activeMatchNumber, 1)
-  })
+test('replay invalidates ignition, expiration, pending resolution, active finale and completion', () => {
+  const store = ready()
+  store.toggleMute()
+  store.setReducedMotion(true)
 
-  await t.test('discoveries persist and accumulate across matches', () => {
-    const store = new TestExperienceStore()
-    // Match 1
-    store.pickupMatch()
-    store.updateStrike(0.9)
-    store.discover('root')
-    assert.equal(store.discoveries.root.discovered, true)
-    store.extinguish()
-    assert.equal(store.phase, 'READY_NEXT')
+  for (const phase of ['IGNITING', 'EXTINGUISHING', 'BURNING', 'FINAL_REVEAL', 'COMPLETE']) {
+    strike(store)
+    if (phase !== 'IGNITING') advance(store, 0.65)
+    if (phase === 'EXTINGUISHING') advance(store, BURN_DURATION_SECONDS + 0.1)
+    if (phase === 'BURNING' || phase === 'FINAL_REVEAL' || phase === 'COMPLETE') {
+      for (const id of STUDY_IDS) advance(store, DISCOVERY_SECONDS, STUDY_CENTERS[id])
+      if (phase !== 'BURNING') advance(store, 0.87)
+      if (phase === 'COMPLETE') advance(store, 0.56)
+    }
+    assert.equal(store.getState().phase, phase)
+    const run = store.getState().run
+    store.resetExperience()
+    assert.equal(store.getState().run, run + 1)
+    assert.equal(store.getState().phase, 'ARRIVAL')
+    assert.deepEqual(store.frame.discoveries, { root: 0, leaf: 0, bloom: 0 })
+    assert.equal(store.matchesInBox, 3)
+    assert.equal(store.frame.burn, 0)
+    assert.equal(store.getState().isMuted, true)
+    assert.equal(store.getState().reducedMotion, true)
+    advance(store, 8)
+    assert.equal(store.getState().phase, 'READY')
+  }
+  assert.equal(store.getState().run, 5)
+})
 
-    // Discoveries must persist when match 1 burns out
-    assert.equal(store.discoveries.root.discovered, true)
-    assert.equal(store.totalDiscoveriesCount, 1)
+test('artwork pixels, plate UVs, world points, and offset canvas raycasting agree after resize', () => {
+  assert.deepEqual(pixelToUv([0, 0]), [0, 1])
+  assert.deepEqual(pixelToUv([ARTWORK_UNITS, ARTWORK_UNITS]), [1, 0])
+  assert.deepEqual(uvToWorld([0.5, 0.5]), [PLATE.x, PLATE.y])
 
-    // Match 2
-    store.pickupMatch()
-    store.updateStrike(0.9)
-    store.discover('leaf')
-    assert.equal(store.discoveries.leaf.discovered, true)
-    assert.equal(store.totalDiscoveriesCount, 2)
-  })
+  for (const [width, height] of [[1440, 900], [1920, 1080], [390, 844]]) {
+    const aspect = width / height
+    const stage = stageLayout(aspect)
+    const local = worldToBox(...boxToWorld(sx, -0.22, stage), stage)
+    assert.ok(Math.hypot(local[0] - sx, local[1] + 0.22) < 1e-12)
+    const half = stage.height / 2
+    const camera = new OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 30)
+    camera.position.set(stage.x, stage.y - CAMERA_LEAN, 7)
+    camera.lookAt(stage.x, stage.y, 0)
+    camera.updateMatrixWorld()
 
-  await t.test('anti-softlock ensures final reveal triggers after 3rd match even if items were missed', () => {
-    const store = new TestExperienceStore()
-    // Match 1
-    store.pickupMatch()
-    store.updateStrike(0.9)
-    store.extinguish()
+    const rect = { left: 32, top: 64, width, height }
+    const actual = new Vector3()
+    for (const id of STUDY_IDS) {
+      const uv = pixelToUv(STUDIES[id].pixel)
+      const center = STUDY_CENTERS[id]
+      assert.deepEqual(center, uvToWorld(uv))
+      const back = worldToUv(...center)
+      assert.ok(Math.hypot(back[0] - uv[0], back[1] - uv[1]) < 1e-12)
 
-    // Match 2
-    store.pickupMatch()
-    store.updateStrike(0.9)
-    store.extinguish()
-
-    // Match 3
-    store.pickupMatch()
-    store.updateStrike(0.9)
-    assert.equal(store.matchesRemaining, 0)
-    store.extinguish()
-
-    // After 3rd match, must transition to FINAL_REVEAL rather than softlocking
-    assert.equal(store.phase, 'FINAL_REVEAL')
-  })
-
-  await t.test('reset returns state completely to initial baseline', () => {
-    const store = new TestExperienceStore()
-    store.pickupMatch()
-    store.updateStrike(0.9)
-    store.discover('root')
-    store.discover('leaf')
-    store.discover('bloom')
-    assert.equal(store.allDiscovered, true)
-
-    store.reset()
-    assert.equal(store.matchesRemaining, 3)
-    assert.equal(store.phase, 'READY')
-    assert.equal(store.totalDiscoveriesCount, 0)
-    assert.equal(store.allDiscovered, false)
-  })
+      const ndc = new Vector3(...center, CARRY_Z).project(camera)
+      const px = rect.left + (ndc.x + 1) * rect.width / 2
+      const py = rect.top + (1 - ndc.y) * rect.height / 2
+      assert.equal(screenToTableWorld(px, py, rect, camera, CARRY_Z, actual), true)
+      assert.ok(actual.distanceTo(new Vector3(...center, CARRY_Z)) < 1e-10)
+    }
+    assert.equal(screenToTableWorld(0, 0, { ...rect, width: 0 }, camera, CARRY_Z, actual), false)
+  }
 })

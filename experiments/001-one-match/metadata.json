@@ -6,7 +6,7 @@
   "date": "2026-11-09",
   "description": "Strike a match, carry its fading light through a forgotten botanical study, and uncover the garden hidden in darkness.",
   "status": "draft",
-  "cover": "/covers/001-one-match.svg",
+  "cover": "/covers/001-one-match.webp",
   "demoUrl": null,
   "postUrl": null,
   "publishedAt": null,
@@ -19,5 +19,5 @@
     "threejs",
     "r3f"
   ],
-  "notes": "Procedural copperplate botanical engraving with cumulative GLSL reveal mask, 3-match lifecycle, interactive striking and ignition physics, synthesized Web Audio soundscape."
+  "notes": "Three-match botanical study with a physical strike gesture, persistent copper engravings and synthesized sound."
 }

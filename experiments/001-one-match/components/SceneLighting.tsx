@@ -1,79 +1,40 @@
 import { useRef } from 'react'
-import * as THREE from 'three'
+import { DirectionalLight, MathUtils, PointLight, SpotLight } from 'three'
 import { useFrame } from '@react-three/fiber'
+import type { MatchMotion } from '../Scene'
 import { experienceStore } from '../interaction/experienceStore'
 
-export default function SceneLighting() {
-  const flameLightRef = useRef<THREE.PointLight>(null)
-  const finaleLightRef = useRef<THREE.PointLight>(null)
-  const ambientLightRef = useRef<THREE.AmbientLight>(null)
+export default function SceneLighting({ motion }: { motion: MatchMotion }) {
+  const light = useRef<PointLight>(null)
+  const finale = useRef<SpotLight>(null)
+  const key = useRef<DirectionalLight>(null)
 
-  const currentIntensity = useRef(0)
-  const finaleIntensity = useRef(0)
-
-  useFrame((_, delta) => {
-    const state = experienceStore.getState()
-
-    // 1. Flame PointLight
-    if (flameLightRef.current) {
-      flameLightRef.current.position.set(...state.flamePosition)
-
-      let targetIntensity = 0
-      if (state.phase === 'IGNITING') {
-        targetIntensity = 5.2 // Sudden ignition burst!
-      } else if (state.phase === 'BURNING') {
-        const flicker = 1.0 + Math.sin(performance.now() * 0.015) * 0.08 + Math.cos(performance.now() * 0.024) * 0.05
-        targetIntensity = 2.8 * flicker
-      } else if (state.phase === 'EXTINGUISHING') {
-        targetIntensity = 0.2
-      }
-
-      const lerpSpeed = state.phase === 'IGNITING' ? 16 : 8
-      currentIntensity.current += (targetIntensity - currentIntensity.current) * (delta * lerpSpeed)
-      flameLightRef.current.intensity = currentIntensity.current
+  useFrame(() => {
+    if (light.current) {
+      light.current.position.copy(motion.head)
+      light.current.position.z += 0.065
+      light.current.intensity = motion.intensity * 1.57
     }
-
-    // 2. Finale Ambient / Fill Light
-    if (finaleLightRef.current) {
-      const isFinale = state.phase === 'FINAL_REVEAL' || state.phase === 'COMPLETE'
-      const targetFinale = isFinale ? 1.8 : 0
-      finaleIntensity.current += (targetFinale - finaleIntensity.current) * (delta * 0.8)
-      finaleLightRef.current.intensity = finaleIntensity.current
+    if (finale.current) {
+      const { phase, reducedMotion } = experienceStore.getState()
+      finale.current.intensity = phase === 'COMPLETE' ? 8 : phase === 'FINAL_REVEAL'
+        ? 8 * MathUtils.smoothstep(experienceStore.frame.elapsed, 0, reducedMotion ? 0.5 : 2.2) : 0
     }
+  })
 
-    // 3. Ambient Tone
-    if (ambientLightRef.current) {
-      const isFinale = state.phase === 'FINAL_REVEAL' || state.phase === 'COMPLETE'
-      ambientLightRef.current.intensity = isFinale ? 0.45 : 0.14
-    }
+  useFrame(({ gl }) => {
+    if (gl.shadowMap.needsUpdate && key.current) key.current.shadow.needsUpdate = true
   })
 
   return (
     <>
-      {/* Deep baseline darkness */}
-      <ambientLight ref={ambientLightRef} color="#2a1e16" intensity={0.14} />
-
-      {/* Warm moving flame light */}
-      <pointLight
-        ref={flameLightRef}
-        color="#ffaa44"
-        intensity={0}
-        distance={4.2}
-        decay={2.0}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.001}
-      />
-
-      {/* Gentle museum fill light for the finale */}
-      <pointLight
-        ref={finaleLightRef}
-        position={[0.35, 0.05, 1.8]}
-        color="#fce2b8"
-        intensity={0}
-        distance={5.0}
-        decay={1.8}
-      />
+      <hemisphereLight args={['#ffe3c4', '#211812', 0.6]} />
+      <directionalLight ref={key} position={[-3, 3, 5]} color="#ffdbaf" intensity={0.52} castShadow
+        shadow-autoUpdate={false} shadow-needsUpdate shadow-mapSize={[512, 512]} shadow-camera-left={-4} shadow-camera-right={4}
+        shadow-camera-top={4} shadow-camera-bottom={-4} shadow-bias={-0.0004} />
+      <pointLight ref={light} color="#ffb06b" intensity={0} distance={3} decay={2} />
+      <spotLight ref={finale} position={[0.8, 0.8, 2.8]} color="#ffd4a8" intensity={0}
+        distance={6} decay={2} angle={0.85} penumbra={0.9} />
     </>
   )
 }

@@ -1,575 +1,296 @@
-import * as THREE from 'three'
+import { CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat } from 'three'
+import { ARTWORK_UNITS, STUDIES } from '../interaction/stageLayout'
 
-/**
- * Botanical Specimen Plate Generator
- * Creates an authentic 19th-century copperplate botanical engraving texture.
- * Resolution: 2048x2048 for crisp microscopic linework.
- */
+const SIZE = 1280
+type Pen = CanvasRenderingContext2D
 
-export interface BotanicalTextures {
-  diffuseMap: THREE.CanvasTexture
-  discoveryMaskMap: THREE.CanvasTexture
-  copperGlowMap: THREE.CanvasTexture
+function generator(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
 }
 
-export function generateBotanicalPlate(): BotanicalTextures {
-  const size = 2048
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const ctx = canvas.getContext('2d')!
-
-  const maskCanvas = document.createElement('canvas')
-  maskCanvas.width = size
-  maskCanvas.height = size
-  const maskCtx = maskCanvas.getContext('2d')!
-
-  const glowCanvas = document.createElement('canvas')
-  glowCanvas.width = size
-  glowCanvas.height = size
-  const glowCtx = glowCanvas.getContext('2d')!
-
-  // 1. Aged Paper Background
-  ctx.fillStyle = '#100e0b'
-  ctx.fillRect(0, 0, size, size)
-
-  // Paper fiber & vintage texture
-  const imgData = ctx.getImageData(0, 0, size, size)
-  const d = imgData.data
-  for (let i = 0; i < d.length; i += 4) {
-    const grain = (Math.random() - 0.5) * 8
-    d[i] = Math.max(0, Math.min(255, d[i] + grain))
-    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + grain * 0.9))
-    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + grain * 0.7))
-  }
-  ctx.putImageData(imgData, 0, 0)
-
-  // Mask and Glow clear
-  maskCtx.fillStyle = '#000000'
-  maskCtx.fillRect(0, 0, size, size)
-
-  glowCtx.fillStyle = '#000000'
-  glowCtx.fillRect(0, 0, size, size)
-
-  // Double border plate
-  const margin = 100
-  ctx.strokeStyle = 'rgba(215, 195, 160, 0.45)'
-  ctx.lineWidth = 4
-  ctx.strokeRect(margin, margin, size - margin * 2, size - margin * 2)
-
-  ctx.strokeStyle = 'rgba(215, 195, 160, 0.2)'
-  ctx.lineWidth = 1.5
-  ctx.strokeRect(margin + 16, margin + 16, size - (margin + 16) * 2, size - (margin + 16) * 2)
-
-  // Corner flourishes
-  const drawCorner = (x: number, y: number, angle: number) => {
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(angle)
-    ctx.strokeStyle = 'rgba(215, 195, 160, 0.35)'
-    ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.arc(28, 28, 16, Math.PI, Math.PI * 1.5)
-    ctx.stroke()
-    ctx.restore()
-  }
-  drawCorner(margin + 16, margin + 16, 0)
-  drawCorner(size - margin - 16, margin + 16, Math.PI / 2)
-  drawCorner(size - margin - 16, size - margin - 16, Math.PI)
-  drawCorner(margin + 16, size - margin - 16, -Math.PI / 2)
-
-  // Header Typography
-  ctx.fillStyle = 'rgba(225, 205, 170, 0.55)'
-  ctx.font = '300 24px "Times New Roman", serif'
-  ctx.textAlign = 'center'
-  ctx.fillText('HERBARIUM NOCTIS · TABULA I', size / 2, margin + 55)
-
-  ctx.font = 'italic 16px "Times New Roman", serif'
-  ctx.fillStyle = 'rgba(200, 180, 150, 0.35)'
-  ctx.fillText('Iconographia Speciminum Rariorum — Anno MDCCCLXXXVI', size / 2, margin + 82)
-
-  // Plate scale ticks at bottom
-  ctx.strokeStyle = 'rgba(215, 195, 160, 0.25)'
-  ctx.lineWidth = 1
-  const scaleY = size - margin - 40
-  const scaleStart = size / 2 - 200
-  const scaleEnd = size / 2 + 200
-  ctx.beginPath()
-  ctx.moveTo(scaleStart, scaleY)
-  ctx.lineTo(scaleEnd, scaleY)
-  for (let sx = scaleStart; sx <= scaleEnd; sx += 40) {
-    ctx.moveTo(sx, scaleY - 6)
-    ctx.lineTo(sx, scaleY + 6)
-  }
-  ctx.stroke()
-
-  ctx.font = '12px "Times New Roman", serif'
-  ctx.fillText('0', scaleStart, scaleY + 22)
-  ctx.fillText('10 cm', scaleEnd, scaleY + 22)
-  ctx.fillText('Scala naturalis', size / 2, scaleY + 22)
-
-  // --- 1. ROOT STUDY (Lower Left: center [580, 1450]) ---
-  const rootCx = 580
-  const rootCy = 1450
-  drawRootStudy(ctx, maskCtx, glowCtx, rootCx, rootCy)
-
-  // --- 2. LEAF STUDY (Mid-Left: center [850, 780]) ---
-  const leafCx = 850
-  const leafCy = 780
-  drawLeafStudy(ctx, maskCtx, glowCtx, leafCx, leafCy)
-
-  // --- 3. BLOOM STUDY (Upper-Right: center [1520, 740]) ---
-  const bloomCx = 1520
-  const bloomCy = 740
-  drawBloomStudy(ctx, maskCtx, glowCtx, bloomCx, bloomCy)
-
-  // --- 4. CONNECTING CAPILLARY VINES (Finale Unification) ---
-  drawConnectingVines(ctx, glowCtx, rootCx, rootCy, leafCx, leafCy, bloomCx, bloomCy)
-
-  const diffuseMap = new THREE.CanvasTexture(canvas)
-  diffuseMap.generateMipmaps = true
-  diffuseMap.minFilter = THREE.LinearMipmapLinearFilter
-  diffuseMap.wrapS = THREE.ClampToEdgeWrapping
-  diffuseMap.wrapT = THREE.ClampToEdgeWrapping
-
-  const discoveryMaskMap = new THREE.CanvasTexture(maskCanvas)
-  discoveryMaskMap.generateMipmaps = true
-  discoveryMaskMap.minFilter = THREE.LinearMipmapLinearFilter
-
-  const copperGlowMap = new THREE.CanvasTexture(glowCanvas)
-  copperGlowMap.generateMipmaps = true
-  copperGlowMap.minFilter = THREE.LinearMipmapLinearFilter
-
-  return { diffuseMap, discoveryMaskMap, copperGlowMap }
+function etch(pen: Pen, path: string, weight = 2, ink = 1) {
+  pen.lineWidth = weight
+  pen.globalAlpha = ink
+  pen.stroke(new Path2D(path))
 }
 
-function drawRootStudy(
-  ctx: CanvasRenderingContext2D,
-  maskCtx: CanvasRenderingContext2D,
-  glowCtx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number
-) {
-  // Mask zone in Red channel (R=1 for Root)
-  maskCtx.save()
-  const grad = maskCtx.createRadialGradient(cx, cy, 30, cx, cy, 360)
-  grad.addColorStop(0, 'rgba(255, 0, 0, 1)')
-  grad.addColorStop(0.7, 'rgba(255, 0, 0, 0.95)')
-  grad.addColorStop(1, 'rgba(255, 0, 0, 0)')
-  maskCtx.fillStyle = grad
-  maskCtx.beginPath()
-  maskCtx.arc(cx, cy, 360, 0, Math.PI * 2)
-  maskCtx.fill()
-  maskCtx.restore()
+function roots(pen: Pen) {
+  const random = generator(71)
+  const [x, y] = STUDIES.root.pixel
+  pen.translate(x, y)
+  etch(pen, 'M 74 -252 C 66 -207 4 -173 -7 -121 C -19 -63 32 -29 12 18 C -15 82 -117 104 -94 220 C -109 135 -34 94 -13 31 C 6 -24 -48 -63 -37 -119 C -22 -194 52 -213 68 -255', 3.6)
+  etch(pen, 'M 68 -235 C 29 -186 -21 -175 -24 -113 C -22 -53 21 -23 3 23 C -12 62 -66 87 -73 114', 1.9, 0.65)
+  etch(pen, 'M 51 -199 C 28 -158 6 -152 0 -111 C -3 -83 15 -58 20 -41', 1.7, 0.6)
 
-  // Diffuse & Glow rendering
-  const inkColor = 'rgba(235, 215, 180, 0.88)'
-  const glowColor = 'rgba(245, 175, 75, 0.92)'
-  const fineInk = 'rgba(215, 190, 150, 0.6)'
+  const forks = [
+    [-16, -147, -2.66, 140], [-32, -119, 2.85, 175], [-27, -95, 2.6, 164],
+    [-13, -67, 0.28, 158], [2, -33, 0.5, 193], [6, -7, 0.87, 182],
+    [5, 15, 0.94, 163], [-16, 38, 0.88, 130], [-29, 53, 2.54, 181],
+    [-59, 87, 2.4, 155], [-82, 126, 1.4, 109], [-93, 162, 2.08, 78],
+  ]
 
-  // Central bulbous root node
-  const renderRoot = (target: CanvasRenderingContext2D, color: string, glow: boolean) => {
-    target.save()
-    target.strokeStyle = color
-    target.fillStyle = glow ? 'rgba(240, 160, 50, 0.15)' : 'rgba(20, 16, 12, 0.5)'
-    target.lineWidth = glow ? 2 : 2.5
-
-    // Primary tuber
-    target.beginPath()
-    target.ellipse(cx, cy - 60, 65, 110, -0.15, 0, Math.PI * 2)
-    target.fill()
-    target.stroke()
-
-    // Secondary tuber
-    target.beginPath()
-    target.ellipse(cx + 50, cy - 20, 48, 85, 0.35, 0, Math.PI * 2)
-    target.fill()
-    target.stroke()
-
-    // Cross-hatching shading on tubers
-    target.lineWidth = 1
-    for (let y = cy - 140; y < cy + 30; y += 8) {
-      target.beginPath()
-      target.moveTo(cx - 45, y)
-      target.lineTo(cx + 35, y + 15)
-      target.stroke()
+  function branch(bx: number, by: number, angle: number, length: number, depth: number) {
+    const dx = Math.cos(angle) * length
+    const dy = Math.sin(angle) * length
+    const bend = (random() - 0.5) * length * 0.95
+    const ex = bx + dx
+    const ey = by + dy
+    const cx = bx + dx * 0.49 + bend
+    const cy = by + dy * 0.29 - Math.abs(bend) * 0.31
+    etch(pen, `M ${bx} ${by} Q ${cx} ${cy} ${ex} ${ey}`, 0.7 + depth * 1.12, 0.45 + depth * 0.16)
+    if (depth === 3) etch(pen, `M ${bx + 7} ${by - 2} Q ${cx + 9} ${cy - 4} ${ex} ${ey}`, 1.1, 0.58)
+    if (depth < 1) return
+    for (const t of [0.29, 0.49, 0.71, 0.86]) {
+      const s = 1 - t
+      const px = s * s * bx + 2 * s * t * cx + t * t * ex
+      const py = s * s * by + 2 * s * t * cy + t * t * ey
+      branch(px, py, angle + (random() - 0.35) * 2.15, length * (0.2 + random() * 0.36), depth - 1)
     }
-
-    // Spreading tendril roots (fractal branching)
-    const branches = [
-      { sx: cx - 20, sy: cy + 40, angle: Math.PI * 0.45, len: 260, depth: 3 },
-      { sx: cx + 10, sy: cy + 50, angle: Math.PI * 0.52, len: 320, depth: 3 },
-      { sx: cx + 55, sy: cy + 45, angle: Math.PI * 0.65, len: 280, depth: 3 },
-      { sx: cx - 55, sy: cy + 10, angle: Math.PI * 0.32, len: 220, depth: 3 },
-      { sx: cx + 75, sy: cy + 15, angle: Math.PI * 0.75, len: 240, depth: 3 },
-    ]
-
-    function drawBranch(x: number, y: number, angle: number, length: number, d: number) {
-      if (d <= 0 || length < 10) return
-      const endX = x + Math.cos(angle) * length + (Math.sin(angle * 3) * 15)
-      const endY = y + Math.sin(angle) * length
-
-      target.lineWidth = Math.max(0.7, d * 1.1)
-      target.beginPath()
-      target.moveTo(x, y)
-      // Curved organic curve
-      const cpx = (x + endX) / 2 + Math.cos(angle + Math.PI / 2) * (length * 0.22)
-      const cpy = (y + endY) / 2 + Math.sin(angle + Math.PI / 2) * (length * 0.22)
-      target.quadraticCurveTo(cpx, cpy, endX, endY)
-      target.stroke()
-
-      // Branchlets
-      drawBranch(endX, endY, angle - 0.38 + (Math.random() * 0.1), length * 0.65, d - 1)
-      drawBranch(endX, endY, angle + 0.35 - (Math.random() * 0.1), length * 0.62, d - 1)
-    }
-
-    branches.forEach(b => drawBranch(b.sx, b.sy, b.angle, b.len, b.depth))
-
-    // Seed pods & root nodules
-    for (let i = 0; i < 18; i++) {
-      const rx = cx - 120 + Math.random() * 240
-      const ry = cy + 40 + Math.random() * 260
-      target.beginPath()
-      target.arc(rx, ry, 2.5 + Math.random() * 3.5, 0, Math.PI * 2)
-      target.fill()
-      target.stroke()
-    }
-
-    target.restore()
   }
 
-  renderRoot(ctx, inkColor, false)
-  renderRoot(glowCtx, glowColor, true)
-
-  // Scientific annotations
-  ctx.font = 'italic 16px "Times New Roman", serif'
-  ctx.fillStyle = fineInk
-  ctx.fillText('Fig. 1. — Radix Profunda & Tubera Subterranea', cx, cy + 340)
-
-  ctx.font = '12px "Times New Roman", serif'
-  ctx.fillText('[a] Nodulus primarius  ·  [b] Radiculae capillares  ·  [c] Cortex suberosus', cx, cy + 365)
+  for (const [bx, by, angle, length] of forks) branch(bx, by, angle, length, 3)
+  for (let i = 0; i < 34; i++) {
+    const yy = -151 + i * 5.7
+    const xx = -33 + Math.sin(i * 0.14) * -8 + i * 0.94
+    etch(pen, `M ${xx} ${yy} q 7 4 ${9 + random() * 13} ${10 + random() * 7}`, 1, 0.55)
+  }
 }
 
-function drawLeafStudy(
-  ctx: CanvasRenderingContext2D,
-  maskCtx: CanvasRenderingContext2D,
-  glowCtx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number
-) {
-  // Mask zone in Green channel (G=1 for Leaf)
-  maskCtx.save()
-  const grad = maskCtx.createRadialGradient(cx, cy, 30, cx, cy, 360)
-  grad.addColorStop(0, 'rgba(0, 255, 0, 1)')
-  grad.addColorStop(0.7, 'rgba(0, 255, 0, 0.95)')
-  grad.addColorStop(1, 'rgba(0, 255, 0, 0)')
-  maskCtx.fillStyle = grad
-  maskCtx.beginPath()
-  maskCtx.arc(cx, cy, 360, 0, Math.PI * 2)
-  maskCtx.fill()
-  maskCtx.restore()
+function leaves(pen: Pen) {
+  const random = generator(416)
+  const [x, y] = STUDIES.leaf.pixel
+  pen.translate(x, y)
+  etch(pen, 'M 129 289 C 96 188 -40 89 -31 -18 C -23 -103 16 -163 36 -244', 4.4)
+  etch(pen, 'M 137 287 C 107 190 -33 87 -25 -17 C -20 -84 17 -160 37 -245', 2.1, 0.66)
 
-  const inkColor = 'rgba(235, 215, 180, 0.88)'
-  const glowColor = 'rgba(245, 185, 80, 0.92)'
-  const fineInk = 'rgba(215, 190, 150, 0.6)'
+  const blades = [
+    [36, -244, -1.39, 168, 32], [13, -171, -2.23, 210, 45], [10, -148, -0.66, 225, 52],
+    [-21, -97, -2.83, 252, 52], [-27, -58, -0.43, 282, 61], [-27, 11, 2.97, 265, 57],
+    [-11, 75, -0.31, 258, 50], [23, 135, 2.72, 208, 42], [82, 205, -0.11, 194, 36],
+  ]
 
-  const renderLeaf = (target: CanvasRenderingContext2D, color: string, glow: boolean) => {
-    target.save()
-    target.strokeStyle = color
-    target.fillStyle = glow ? 'rgba(240, 170, 60, 0.12)' : 'rgba(20, 16, 12, 0.45)'
-
-    // Central Stem
-    target.lineWidth = glow ? 2.5 : 3.5
-    target.beginPath()
-    target.moveTo(cx - 30, cy + 260)
-    target.bezierCurveTo(cx - 20, cy + 120, cx + 10, cy - 50, cx - 15, cy - 230)
-    target.stroke()
-
-    // Multiple clustered leaves
-    const leaves = [
-      { x: cx - 20, y: cy - 200, angle: -0.6, scale: 0.95 },
-      { x: cx + 10, y: cy - 110, angle: 0.55, scale: 1.15 },
-      { x: cx - 35, y: cy - 20, angle: -0.65, scale: 1.25 },
-      { x: cx + 5, y: cy + 80, angle: 0.68, scale: 1.2 },
-      { x: cx - 25, y: cy + 160, angle: -0.58, scale: 1.0 },
-    ]
-
-    leaves.forEach(leaf => {
-      target.save()
-      target.translate(leaf.x, leaf.y)
-      target.rotate(leaf.angle)
-      target.scale(leaf.scale, leaf.scale)
-
-      // Leaf blade with serrated margin
-      target.lineWidth = 1.8
-      target.beginPath()
-      target.moveTo(0, 0)
-
-      // Upper curve
-      target.bezierCurveTo(45, -70, 95, -60, 170, -10)
-      // Lower curve back
-      target.bezierCurveTo(110, 40, 45, 50, 0, 0)
-      target.fill()
-      target.stroke()
-
-      // Serrated edge ticks
-      target.lineWidth = 1.0
-      for (let t = 0.15; t < 0.9; t += 0.08) {
-        const lx = 170 * t
-        const ly = -45 * Math.sin(t * Math.PI)
-        target.beginPath()
-        target.moveTo(lx, ly)
-        target.lineTo(lx - 6, ly - 8)
-        target.stroke()
+  for (const [bx, by, angle, length, width] of blades) {
+    pen.save()
+    pen.translate(bx, by)
+    pen.rotate(angle)
+    const bow = (random() - 0.46) * 34
+    const spine = (t: number) => Math.sin(t * Math.PI) * bow
+    const edge = (t: number) => Math.pow(Math.sin(t * Math.PI), 0.89) * width * (1.28 - t * 0.59)
+    const outline = new Path2D()
+    outline.moveTo(0, 0)
+    for (const side of [-1, 1]) {
+      for (let i = 0; i <= 56; i++) {
+        const t = (side === -1 ? i : 56 - i) / 56
+        const serration = i % 2 === 0 ? 1 : 0.89
+        outline.lineTo(t * length, spine(t) + side * edge(t) * serration * (side === -1 ? 1.02 : 0.84))
       }
+    }
+    outline.closePath()
+    pen.globalAlpha = 0.08
+    pen.fill(outline)
+    pen.globalAlpha = 0.94
+    pen.lineWidth = 2.35
+    pen.stroke(outline)
+    etch(pen, `M 0 0 Q ${length * 0.52} ${bow * 1.9} ${length} 0`, 2.6, 0.93)
 
-      // Midrib vein
-      target.lineWidth = 1.6
-      target.beginPath()
-      target.moveTo(0, 0)
-      target.quadraticCurveTo(80, -10, 170, -10)
-      target.stroke()
-
-      // Lateral veins and crosshatch
-      target.lineWidth = 0.9
-      for (let v = 25; v < 155; v += 18) {
-        // Vein to upper margin
-        target.beginPath()
-        target.moveTo(v, -8)
-        target.quadraticCurveTo(v + 15, -28, v + 25, -40)
-        target.stroke()
-
-        // Vein to lower margin
-        target.beginPath()
-        target.moveTo(v, -8)
-        target.quadraticCurveTo(v + 12, 12, v + 22, 22)
-        target.stroke()
-
-        // Fine vascular hatching
-        for (let h = 0; h < 3; h++) {
-          target.beginPath()
-          target.moveTo(v + 5 + h * 4, -12 - h * 5)
-          target.lineTo(v + 11 + h * 4, -10 - h * 5)
-          target.stroke()
+    pen.save()
+    pen.clip(outline)
+    for (let i = 0; i < 31; i++) {
+      const t = 0.068 + i * 0.026
+      const tx = t * length
+      const ty = spine(t)
+      for (const side of [-1, 1]) {
+        const to = t + (side > 0 ? 0.145 : 0.155)
+        const ey = spine(to) + side * edge(to) * (side > 0 ? 0.81 : 0.98)
+        etch(pen, `M ${tx} ${ty} Q ${tx + length * 0.052} ${ty + (ey - ty) * 0.61} ${to * length} ${ey}`,
+          i % 3 === 0 ? 1.42 : 0.88, i % 3 === 0 ? 0.68 : 0.28 + random() * 0.25)
+        if (i % 2 === 0) {
+          const mx = tx + length * 0.082
+          const my = ty + (ey - ty) * 0.69
+          etch(pen, `M ${mx} ${my} q ${length * 0.026} ${side * -4} ${length * 0.08} ${side * 8}`, 0.75, 0.36)
         }
       }
-
-      target.restore()
-    })
-
-    target.restore()
+    }
+    pen.restore()
+    pen.restore()
   }
-
-  renderLeaf(ctx, inkColor, false)
-  renderLeaf(glowCtx, glowColor, true)
-
-  ctx.font = 'italic 16px "Times New Roman", serif'
-  ctx.fillStyle = fineInk
-  ctx.fillText('Fig. 2. — Folium Nervosum & Venatio Reticulata', cx, cy + 330)
-
-  ctx.font = '12px "Times New Roman", serif'
-  ctx.fillText('[d] Nervus primarius  ·  [e] Margo serrata  ·  [f] Stoma nocturna', cx, cy + 355)
 }
 
-function drawBloomStudy(
-  ctx: CanvasRenderingContext2D,
-  maskCtx: CanvasRenderingContext2D,
-  glowCtx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number
-) {
-  // Mask zone in Blue channel (B=1 for Bloom)
-  maskCtx.save()
-  const grad = maskCtx.createRadialGradient(cx, cy, 30, cx, cy, 380)
-  grad.addColorStop(0, 'rgba(0, 0, 255, 1)')
-  grad.addColorStop(0.7, 'rgba(0, 0, 255, 0.95)')
-  grad.addColorStop(1, 'rgba(0, 0, 255, 0)')
-  maskCtx.fillStyle = grad
-  maskCtx.beginPath()
-  maskCtx.arc(cx, cy, 380, 0, Math.PI * 2)
-  maskCtx.fill()
-  maskCtx.restore()
+function bloom(pen: Pen) {
+  const random = generator(302)
+  const [x, y] = STUDIES.bloom.pixel
+  pen.translate(x, y)
+  etch(pen, 'M -116 351 C -72 260 -72 189 -57 128 C -50 84 -18 41 0 12 M -104 352 C -64 260 -63 189 -49 128 C -39 86 -16 54 9 14', 3.05)
+  etch(pen, 'M -57 147 Q -34 81 31 50 Q -17 51 -54 120 M -51 121 Q -86 78 -91 38 Q -55 52 -28 65', 2.6, 0.83)
 
-  const inkColor = 'rgba(235, 215, 180, 0.88)'
-  const glowColor = 'rgba(245, 190, 85, 0.95)'
-  const fineInk = 'rgba(215, 190, 150, 0.6)'
+  // Taller petals turn away from the viewer, with shorter folds in front.
+  const petals = [
+    [-1.51, 227, 51, -47], [-1.1, 284, 67, -38], [-0.67, 312, 72, -6],
+    [-0.26, 289, 68, 13], [0.15, 252, 62, 33], [0.58, 243, 58, 42],
+    [0.97, 236, 49, 38], [1.38, 211, 57, 46], [1.88, 172, 44, 33],
+    [-2.07, 160, 42, -42], [2.44, 129, 36, 29],
+  ]
 
-  const renderBloom = (target: CanvasRenderingContext2D, color: string, glow: boolean) => {
-    target.save()
-    target.strokeStyle = color
-    target.fillStyle = glow ? 'rgba(245, 180, 70, 0.15)' : 'rgba(20, 16, 12, 0.45)'
-
-    // Pedicel stem
-    target.lineWidth = glow ? 2.5 : 3.2
-    target.beginPath()
-    target.moveTo(cx - 15, cy + 280)
-    target.bezierCurveTo(cx - 20, cy + 180, cx - 10, cy + 80, cx, cy + 20)
-    target.stroke()
-
-    // Calyx sepals
-    target.lineWidth = 1.8
-    for (let s = -2; s <= 2; s++) {
-      target.beginPath()
-      target.moveTo(cx + s * 14, cy + 25)
-      target.quadraticCurveTo(cx + s * 30, cy + 60, cx + s * 45, cy + 85)
-      target.stroke()
+  for (const [angle, length, width, curl] of petals) {
+    pen.save()
+    pen.rotate(angle)
+    const shape = new Path2D(`M 0 20 C ${-width * 0.51} ${-length * 0.18} ${-width * 1.46} ${-length * 0.55} ${curl - width * 0.45} ${-length * 0.9} Q ${curl + width * 0.07} ${-length * 1.09} ${curl + width * 0.39} ${-length * 0.95} C ${width * 1.18} ${-length * 0.71} ${width * 0.92} ${-length * 0.22} 0 20 Z`)
+    pen.globalAlpha = 0.095
+    pen.fill(shape)
+    pen.lineWidth = 2.35
+    pen.globalAlpha = 0.94
+    pen.stroke(shape)
+    pen.save()
+    pen.clip(shape)
+    for (let i = -10; i <= 10; i++) {
+      const spread = i / 10
+      const tip = length * (0.84 + random() * 0.155)
+      etch(pen, `M ${spread * 12} 24 C ${spread * width * 0.51} ${-length * 0.22} ${curl * 0.42 + spread * width * 1.25} ${-length * 0.69} ${curl + spread * width * 0.4} ${-tip}`,
+        i % 5 === 0 ? 1.7 : 0.88, i % 5 === 0 ? 0.71 : 0.34 + random() * 0.26)
     }
-
-    // Outer Petals (layered, delicate silhouette)
-    const petalCount = 12
-    for (let i = 0; i < petalCount; i++) {
-      const angle = (i / petalCount) * Math.PI * 2
-      const pLen = 130 + (i % 3) * 25
-      const pWidth = 48
-
-      target.save()
-      target.translate(cx, cy)
-      target.rotate(angle)
-
-      target.lineWidth = 1.6
-      target.beginPath()
-      target.moveTo(0, 10)
-      target.bezierCurveTo(-pWidth, -pLen * 0.4, -pWidth * 0.7, -pLen * 0.9, 0, -pLen)
-      target.bezierCurveTo(pWidth * 0.7, -pLen * 0.9, pWidth, -pLen * 0.4, 0, 10)
-      target.fill()
-      target.stroke()
-
-      // Petal longitudinal contour veins
-      target.lineWidth = 0.8
-      for (let v = -2; v <= 2; v++) {
-        target.beginPath()
-        target.moveTo(0, 12)
-        target.quadraticCurveTo(v * 14, -pLen * 0.5, v * 8, -pLen * 0.95)
-        target.stroke()
-      }
-
-      target.restore()
+    for (let i = 0; i < 17; i++) {
+      const t = i / 17
+      etch(pen, `M ${width * (0.31 + t * 0.81)} ${-length * (0.19 + t * 0.67)} l ${-14 - random() * 22} 12`, 1, 0.4)
     }
-
-    // Inner Petals (partially unfurled center)
-    for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2 + 0.35
-      const pLen = 85
-      const pWidth = 32
-
-      target.save()
-      target.translate(cx, cy)
-      target.rotate(angle)
-
-      target.lineWidth = 1.4
-      target.beginPath()
-      target.moveTo(0, 0)
-      target.bezierCurveTo(-pWidth, -pLen * 0.4, -pWidth * 0.6, -pLen * 0.85, 0, -pLen)
-      target.bezierCurveTo(pWidth * 0.6, -pLen * 0.85, pWidth, -pLen * 0.4, 0, 0)
-      target.stroke()
-      target.restore()
-    }
-
-    // Prominent Stamens & Anthers radiating outward
-    const stamenCount = 20
-    for (let i = 0; i < stamenCount; i++) {
-      const angle = (i / stamenCount) * Math.PI * 2 + Math.PI / 16
-      const sLen = 95 + (i % 4) * 16
-
-      target.save()
-      target.translate(cx, cy)
-      target.rotate(angle)
-
-      target.lineWidth = 1.1
-      target.beginPath()
-      target.moveTo(0, 0)
-      const cpx = Math.sin(i) * 18
-      target.quadraticCurveTo(cpx, -sLen * 0.6, 0, -sLen)
-      target.stroke()
-
-      // Anther head
-      target.lineWidth = 1.4
-      target.beginPath()
-      target.ellipse(0, -sLen - 3, 3.5, 6, 0.4, 0, Math.PI * 2)
-      target.fill()
-      target.stroke()
-
-      target.restore()
-    }
-
-    // Central Pistil receptacle
-    target.beginPath()
-    target.arc(cx, cy, 16, 0, Math.PI * 2)
-    target.fill()
-    target.stroke()
-
-    // Stigma radiating lobes
-    target.lineWidth = 1.6
-    for (let l = 0; l < 6; l++) {
-      const lAngle = (l / 6) * Math.PI * 2
-      target.beginPath()
-      target.moveTo(cx, cy)
-      target.lineTo(cx + Math.cos(lAngle) * 22, cy + Math.sin(lAngle) * 22)
-      target.stroke()
-    }
-
-    target.restore()
+    pen.restore()
+    pen.restore()
   }
 
-  renderBloom(ctx, inkColor, false)
-  renderBloom(glowCtx, glowColor, true)
-
-  ctx.font = 'italic 16px "Times New Roman", serif'
-  ctx.fillStyle = fineInk
-  ctx.fillText('Fig. 3. — Flos Nocturnus in Anthesi Solitaria', cx, cy + 340)
-
-  ctx.font = '12px "Times New Roman", serif'
-  ctx.fillText('[g] Petala membranacea  ·  [h] Stamina filamentosa  ·  [i] Pistillum centrale', cx, cy + 365)
+  for (let i = 0; i < 41; i++) {
+    const angle = i * 2.39996
+    const r = 12 + Math.sqrt(i / 41) * 71
+    const bx = Math.cos(angle) * r
+    const by = Math.sin(angle) * r * 0.48 - 22
+    etch(pen, `M ${bx * 0.13} 10 Q ${bx * 0.85} ${by * 0.41} ${bx} ${by}`, 1.5, 0.87)
+    pen.globalAlpha = 0.95
+    pen.beginPath()
+    pen.ellipse(bx, by, 3.8, 2.6, angle, 0, Math.PI * 2)
+    pen.fill()
+  }
 }
 
-function drawConnectingVines(
-  ctx: CanvasRenderingContext2D,
-  glowCtx: CanvasRenderingContext2D,
-  rx: number,
-  ry: number,
-  lx: number,
-  ly: number,
-  bx: number,
-  by: number
-) {
-  // Connect ROOT to LEAF and LEAF to BLOOM with graceful archival botanical stem linework
-  const renderVines = (target: CanvasRenderingContext2D, color: string) => {
-    target.save()
-    target.strokeStyle = color
-    target.lineWidth = 1.8
+function connections(pen: Pen) {
+  etch(pen, 'M 648 1197 C 736 1166 848 1215 932 1136 C 963 1107 976 1091 979 1069 M 654 1200 C 748 1177 849 1223 938 1140 C 970 1111 983 1094 987 1065', 3.5)
+  etch(pen, 'M 822 1182 C 966 1182 1061 1272 1181 1236 C 1318 1195 1367 1153 1404 1091 M 825 1189 C 971 1192 1065 1280 1185 1242 C 1320 1199 1373 1157 1417 1089', 3.4)
+  etch(pen, 'M 1198 1232 C 1166 1190 1152 1151 1190 1104 C 1205 1161 1231 1202 1198 1232 M 1198 1232 Q 1186 1181 1190 1108 M 1327 1169 C 1356 1168 1386 1166 1427 1119 C 1385 1111 1345 1136 1327 1169 M 1327 1169 Q 1373 1131 1418 1122', 2.6, 0.86)
+  etch(pen, 'M 885 1190 C 913 1235 966 1267 1001 1255 C 979 1206 921 1183 885 1190 M 892 1192 Q 958 1218 993 1250', 2.7, 0.83)
+}
 
-    // Root to Leaf connector
-    target.beginPath()
-    target.moveTo(rx + 20, ry - 140)
-    target.bezierCurveTo(rx + 80, ry - 380, lx - 140, ly + 400, lx - 20, ly + 250)
-    target.stroke()
+function printing(pen: Pen) {
+  pen.fillStyle = '#4a3022'
+  pen.fillRect(0, 0, ARTWORK_UNITS, ARTWORK_UNITS)
 
-    // Leaf to Bloom connector
-    target.beginPath()
-    target.moveTo(lx + 40, ly - 220)
-    target.bezierCurveTo(lx + 220, ly - 340, bx - 320, by + 180, bx - 15, by + 260)
-    target.stroke()
+  const fade = pen.createRadialGradient(835, 785, 95, 1000, 1030, 1410)
+  fade.addColorStop(0, '#6f4e35')
+  fade.addColorStop(0.75, '#4d3224')
+  fade.addColorStop(1, '#251911')
+  pen.fillStyle = fade
+  pen.fillRect(0, 0, ARTWORK_UNITS, ARTWORK_UNITS)
 
-    // Fine spiral tendrils along connecting vines
-    const tendril = (x: number, y: number, rad: number, dir: number) => {
-      target.lineWidth = 1.1
-      target.beginPath()
-      for (let a = 0; a < Math.PI * 3.5; a += 0.2) {
-        const r = rad * (1 - a / (Math.PI * 4))
-        const tx = x + Math.cos(a * dir) * r
-        const ty = y + Math.sin(a * dir) * r + a * 3
-        if (a === 0) target.moveTo(tx, ty)
-        else target.lineTo(tx, ty)
-      }
-      target.stroke()
-    }
+  const random = generator(135)
+  for (let i = 0; i < 19000; i++) {
+    pen.fillStyle = i % 3 === 0 ? '#160d09' : '#b59164'
+    pen.globalAlpha = 0.03 + random() * 0.14
+    pen.fillRect(random() * ARTWORK_UNITS, random() * ARTWORK_UNITS, 1 + random() * 5, 1 + random() * 1.8)
+  }
+  pen.globalAlpha = 1
+  pen.strokeStyle = '#d6ad7a'
+  pen.fillStyle = '#e4ba87'
+  etch(pen, 'M 48 48 H 2000 V 2000 H 48 Z', 1.5, 0.53)
+  etch(pen, 'M 62 62 H 1986 V 1986 H 62 Z', 4.3, 0.72)
+  etch(pen, 'M 83 263 H 1965 M 83 1790 H 1965', 2, 0.56)
+  etch(pen, 'M 1024 280 V 1765 M 100 1024 H 1948', 1, 0.16)
 
-    tendril((rx + lx) / 2 + 10, (ry + ly) / 2, 22, 1)
-    tendril((lx + bx) / 2 - 40, (ly + by) / 2 - 20, 26, -1)
-
-    target.restore()
+  for (const [x, y] of [[101, 100], [1947, 100], [101, 1948], [1947, 1948]]) {
+    etch(pen, `M ${x - 10} ${y} h 20 M ${x} ${y - 10} v 20`, 2.5, 0.77)
   }
 
-  renderVines(ctx, 'rgba(215, 190, 150, 0.45)')
-  renderVines(glowCtx, 'rgba(240, 175, 75, 0.75)')
+  pen.globalAlpha = 0.91
+  pen.textAlign = 'center'
+  pen.font = '26px "Courier New", monospace'
+  pen.fillText('T A B U L A   I    /    N O C T U R N A E', 1024, 121)
+  pen.font = 'italic 76px Georgia, serif'
+  pen.fillText('Herbarium noctis', 1024, 214)
+
+  pen.textAlign = 'left'
+  pen.font = '26px "Courier New", monospace'
+  pen.fillText('I.   RADIX', 161, 1576)
+  pen.fillText('II.  FOLIUM', 155, 458)
+  pen.fillText('III. FLOS', 1638, 453)
+  pen.font = 'italic 26px Georgia, serif'
+  pen.globalAlpha = 0.78
+  pen.fillText('Fibra sub terra', 161, 1619)
+  pen.fillText('Nervi laterales', 155, 500)
+  pen.fillText('Corolla aperta', 1638, 497)
+  etch(pen, 'M 163 1546 h 135 l 72 -95 M 156 430 h 165 l 79 64 M 1638 423 h -79 l -46 56', 1.55, 0.54)
+
+  pen.save()
+  pen.translate(1563, 1485)
+  pen.beginPath()
+  pen.arc(0, 0, 150, 0, 2 * Math.PI)
+  pen.lineWidth = 1.5
+  pen.globalAlpha = 0.45
+  pen.stroke()
+  const sections = 22
+  for (let i = 0; i < sections; i++) {
+    pen.save()
+    pen.rotate(i / sections * Math.PI * 2)
+    etch(pen, 'M -12 103 Q 3 48 0 21 Q -26 61 -12 103 Q 27 71 0 21 M 0 143 v 15', 1.55, 0.73)
+    pen.restore()
+  }
+  pen.textAlign = 'center'
+  pen.font = 'italic 28px Georgia, serif'
+  pen.fillText('Sectio transversa', 0, 195)
+  pen.restore()
+
+  pen.globalAlpha = 0.77
+  pen.font = '25px "Courier New", monospace'
+  pen.fillText('001 / SPECIMEN NOCTURNA', 121, 1874)
+  pen.font = 'italic 25px Georgia, serif'
+  pen.fillText('Ex tenebris, vestigia.', 121, 1917)
+  etch(pen, 'M 1550 1895 H 1911 M 1550 1883 V 1907 M 1640 1888 V 1902 M 1730 1883 V 1907 M 1820 1888 V 1902 M 1911 1883 V 1907', 2, 0.73)
+  pen.font = '21px "Courier New", monospace'
+  pen.fillText('0', 1543, 1936)
+  pen.fillText('10 CM', 1850, 1936)
+}
+
+export function generateBotanicalPlate() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = SIZE
+  const pen = canvas.getContext('2d', { willReadFrequently: true })!
+  const scale = SIZE / ARTWORK_UNITS
+  const layers = new Uint8Array(SIZE * SIZE * 4)
+
+  // Each study is drawn once. The same ink coverage drives the live light,
+  // the persistent copper trace, and the final print.
+  for (const [channel, draw] of [roots, leaves, bloom, connections].entries()) {
+    pen.clearRect(0, 0, SIZE, SIZE)
+    pen.save()
+    pen.scale(scale, scale)
+    pen.lineCap = 'round'
+    pen.lineJoin = 'round'
+    pen.strokeStyle = pen.fillStyle = '#fff'
+    draw(pen)
+    pen.restore()
+
+    const pixels = pen.getImageData(0, 0, SIZE, SIZE).data
+    for (let i = 0; i < pixels.length; i += 4) layers[i + channel] = pixels[i + 3]
+  }
+
+  const paper = document.createElement('canvas')
+  paper.width = paper.height = SIZE
+  const paperPen = paper.getContext('2d')!
+  paperPen.scale(scale, scale)
+  printing(paperPen)
+
+  const engraving = new DataTexture(layers, SIZE, SIZE, RGBAFormat)
+  engraving.flipY = true
+  engraving.generateMipmaps = true
+  engraving.minFilter = LinearMipmapLinearFilter
+  engraving.magFilter = LinearFilter
+  engraving.needsUpdate = true
+  return { paper: new CanvasTexture(paper), engraving }
 }

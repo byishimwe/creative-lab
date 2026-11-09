@@ -1,332 +1,233 @@
-import { useSyncExternalStore } from 'react'
-import type { BotanicalRegionId, ExperienceState } from '../types'
-import { BOTANICAL_REGIONS } from '../types'
+import type { ExperiencePhase, ExperienceState } from '../types.ts'
+import { BOX, STUDIES, STUDY_CENTERS, STUDY_IDS } from './stageLayout.ts'
 
 export const BURN_DURATION_SECONDS = 24
+export const DISCOVERY_SECONDS = 1.25
+const SETTLE_SECONDS = 0.85
 
-export const createInitialState = (): ExperienceState => ({
+const initialState = (): ExperienceState => ({
   phase: 'ARRIVAL',
   matchesRemaining: 3,
-  activeMatchNumber: 1,
-  burnProgress: 0,
-  strikeProgress: 0,
-  flamePosition: [-1.4, -0.9, 0.4],
-  discoveries: {
-    root: { discovered: false, progress: 0 },
-    leaf: { discovered: false, progress: 0 },
-    bloom: { discovered: false, progress: 0 },
-  },
   totalDiscoveriesCount: 0,
   allDiscovered: false,
   isMuted: false,
   reducedMotion: false,
-  hintText: 'A world kept hidden in the dark.',
+  run: 0,
 })
 
-class ExperienceStore {
-  private state: ExperienceState
+const emptyProgress = () => ({ root: 0, leaf: 0, bloom: 0 })
+
+// Intersect an input segment with the narrow top-mounted strip. This also
+// handles a fast swipe whose two delivered events straddle the entire strip.
+export function scrapeDistance(x0: number, y0: number, x: number, y: number) {
+  const dx = x - x0
+  const dy = y - y0
+  if (Math.abs(dy) <= Math.abs(dx) * 1.35 || dy === 0) return 0
+
+  let start = 0
+  let end = 1
+  const width = BOX.strikerHalfWidth + 0.045
+  const length = BOX.strikerHalfLength + 0.023
+
+  if (dx === 0) {
+    if (Math.abs(x0) > width) return 0
+  } else {
+    const a = (-width - x0) / dx
+    const b = (width - x0) / dx
+    start = Math.max(start, Math.min(a, b))
+    end = Math.min(end, Math.max(a, b))
+  }
+
+  const a = (-length - y0) / dy
+  const b = (length - y0) / dy
+  start = Math.max(start, Math.min(a, b))
+  end = Math.min(end, Math.max(a, b))
+
+  return dy * Math.max(0, end - start)
+}
+
+export class ExperienceStore {
+  private state = initialState()
   private listeners = new Set<() => void>()
-  private burnTimer: ReturnType<typeof setInterval> | null = null
-  private burnStartTimestamp: number | null = null
-
-  constructor() {
-    this.state = createInitialState()
+  private gesture: { id: number; x: number; y: number; distance: number } | null = null
+  private suspended = false
+  private resolveAt: number | null = null
+  readonly frame = {
+    elapsed: 0,
+    burn: 0,
+    strike: 0,
+    discoveries: emptyProgress(),
+    recovered: false,
   }
 
-  getState(): ExperienceState {
-    return this.state
-  }
+  getState = () => this.state
 
-  subscribe(listener: () => void): () => void {
+  subscribe = (listener: () => void) => {
     this.listeners.add(listener)
-    return () => {
-      this.listeners.delete(listener)
-    }
+    return () => { this.listeners.delete(listener) }
   }
 
-  private notify() {
-    for (const listener of this.listeners) {
-      listener()
-    }
+  private publish(update: Partial<ExperienceState>) {
+    this.state = { ...this.state, ...update }
+    for (const listener of this.listeners) listener()
   }
 
-  private setState(updater: (prev: ExperienceState) => Partial<ExperienceState>) {
-    const next = { ...this.state, ...updater(this.state) }
-    this.state = next
-    this.notify()
+  private transition(phase: ExperiencePhase, update?: Partial<ExperienceState>) {
+    this.frame.elapsed = 0
+    this.publish({ ...update, phase })
   }
 
-  // --- ACTIONS ---
-
-  init() {
-    if (this.state.phase === 'ARRIVAL') {
-      setTimeout(() => {
-        if (this.state.phase === 'ARRIVAL') {
-          this.setState(() => ({
-            phase: 'READY',
-            hintText: 'Select a match to take from the box.',
-          }))
-        }
-      }, 1200)
-    }
+  get matchesInBox() {
+    const { phase, matchesRemaining } = this.state
+    return matchesRemaining - Number(phase === 'HOLDING' || phase === 'STRIKING')
   }
 
-  pickupMatch(): boolean {
-    if (this.state.phase !== 'READY' && this.state.phase !== 'READY_NEXT') {
-      return false
-    }
-    if (this.state.matchesRemaining <= 0) {
-      return false
-    }
+  get settling() {
+    if (this.resolveAt === null) return 0
+    return Math.min(1, 1 - (this.resolveAt - this.frame.elapsed) / SETTLE_SECONDS)
+  }
 
-    this.setState(() => ({
-      phase: 'HOLDING',
-      strikeProgress: 0,
-      hintText: 'Strike the match across the rough strip.',
-    }))
+  pickupMatch() {
+    if (this.suspended) return false
+    if (this.state.phase !== 'READY' && this.state.phase !== 'READY_NEXT') return false
+    this.frame.burn = 0
+    this.transition('HOLDING')
     return true
   }
 
-  updateStrikeProgress(progress: number) {
-    if (this.state.phase !== 'HOLDING' && this.state.phase !== 'STRIKING') return
-
-    const clamped = Math.max(0, Math.min(1, progress))
-    if (clamped > 0 && this.state.phase === 'HOLDING') {
-      this.setState(() => ({ phase: 'STRIKING', strikeProgress: clamped }))
-    } else {
-      this.setState(() => ({ strikeProgress: clamped }))
-    }
-
-    if (clamped >= 0.85) {
-      this.triggerIgnition()
-    }
-  }
-
-  cancelStrike() {
-    if (this.state.phase === 'STRIKING') {
-      this.setState(() => ({
-        phase: 'HOLDING',
-        strikeProgress: 0,
-        hintText: 'Draw the head firmly across the striking strip.',
-      }))
-    }
-  }
-
-  triggerIgnition(): boolean {
-    if (this.state.phase !== 'HOLDING' && this.state.phase !== 'STRIKING') {
-      return false
-    }
-
-    // A valid strike consumes 1 match
-    const newRemaining = this.state.matchesRemaining - 1
-    const matchNum = 3 - newRemaining
-
-    this.setState(() => ({
-      phase: 'IGNITING',
-      matchesRemaining: newRemaining,
-      activeMatchNumber: matchNum,
-      strikeProgress: 1,
-      burnProgress: 0,
-      hintText: 'The flame catches. Carry the light across the study.',
-    }))
-
-    // Transition from IGNITING to BURNING after catch & settle (~800ms)
-    setTimeout(() => {
-      if (this.state.phase === 'IGNITING') {
-        this.setState(() => ({
-          phase: 'BURNING',
-          hintText: 'Explore the darkness. Discover what remains.',
-        }))
-        this.startBurnTimer()
-      }
-    }, 800)
-
+  beginGesture(id: number, x: number, y: number) {
+    if (this.gesture || this.state.phase !== 'HOLDING') return false
+    this.gesture = { id, x, y, distance: 0 }
     return true
   }
 
-  setFlamePosition(pos: [number, number, number]) {
-    this.state.flamePosition = pos
+  moveGesture(id: number, x: number, y: number) {
+    const gesture = this.gesture
+    if (gesture?.id !== id) return 0
 
-    // When BURNING, check proximity to botanical regions
-    if (this.state.phase === 'BURNING') {
-      this.checkProximityToDiscoveries(pos[0], pos[1])
+    const sx = BOX.strikerX
+    const contact = scrapeDistance(gesture.x - sx, gesture.y, x - sx, y)
+    gesture.x = x
+    gesture.y = y
+
+    if (contact) {
+      if (gesture.distance * contact < 0) gesture.distance = 0
+      gesture.distance += contact
+      this.frame.strike = Math.min(1, Math.abs(gesture.distance) / 0.31)
+      if (this.frame.strike === 1) this.ignite()
+      else if (this.state.phase === 'HOLDING') this.transition('STRIKING')
+    }
+
+    if (this.gesture && (Math.abs(x - sx) > BOX.strikerHalfWidth + 0.045 ||
+        Math.abs(y) > BOX.strikerHalfLength + 0.023)) {
+      gesture.distance = 0
+      this.frame.strike = 0
+      if (this.state.phase === 'STRIKING') this.transition('HOLDING')
+    }
+
+    return contact
+  }
+
+  cancelGesture(id?: number) {
+    if (id !== undefined && this.gesture?.id !== id) return
+    this.gesture = null
+    this.frame.strike = 0
+    if (this.state.phase === 'STRIKING') this.transition('HOLDING')
+  }
+
+  ignite() {
+    if (this.suspended) return false
+    if (this.state.phase !== 'HOLDING' && this.state.phase !== 'STRIKING') return false
+    this.gesture = null
+    this.frame.strike = 0
+    this.transition('IGNITING', { matchesRemaining: this.state.matchesRemaining - 1 })
+    return true
+  }
+
+  setSuspended(suspended: boolean) {
+    this.suspended = suspended
+    if (suspended) this.cancelGesture()
+  }
+
+  setReducedMotion(reducedMotion: boolean) {
+    if (this.state.reducedMotion !== reducedMotion) this.publish({ reducedMotion })
+  }
+
+  toggleMute() {
+    this.publish({ isMuted: !this.state.isMuted })
+  }
+
+  private discover(seconds: number, x: number, y: number) {
+    let completed = this.state.totalDiscoveriesCount
+    const assistance = this.state.matchesRemaining === 0 ? 1.13 : 1
+
+    for (const id of STUDY_IDS) {
+      const previous = this.frame.discoveries[id]
+      if (previous === 1) continue
+      const center = STUDY_CENTERS[id]
+      if (Math.hypot(x - center[0], y - center[1]) > STUDIES[id].radius * assistance) continue
+
+      const progress = previous + seconds / DISCOVERY_SECONDS
+      this.frame.discoveries[id] = progress >= 1 - 1e-9 ? 1 : progress
+      if (this.frame.discoveries[id] === 1) completed++
+    }
+
+    if (completed !== this.state.totalDiscoveriesCount) {
+      const allDiscovered = completed === STUDY_IDS.length
+      if (allDiscovered) this.resolveAt = this.frame.elapsed + SETTLE_SECONDS
+      this.publish({ totalDiscoveriesCount: completed, allDiscovered })
     }
   }
 
-  private checkProximityToDiscoveries(flameX: number, flameY: number) {
-    // Generous detection on match 3
-    const multiplier = this.state.activeMatchNumber >= 3 ? 1.35 : 1.0
+  private reveal(recovered: boolean) {
+    this.frame.recovered = recovered
+    this.resolveAt = null
+    this.transition('FINAL_REVEAL')
+  }
 
-    let newlyDiscovered = false
-    const currentDiscoveries = { ...this.state.discoveries }
+  // All transitions share the active render clock. Reset replaces its state
+  // synchronously, so no callbacks from a previous match or run can fire.
+  tick(seconds: number, x: number, y: number) {
+    if (this.suspended || seconds <= 0 || !Number.isFinite(seconds)) return
 
-    for (const key of ['root', 'leaf', 'bloom'] as BotanicalRegionId[]) {
-      const reg = BOTANICAL_REGIONS[key]
-      const dx = flameX - reg.center[0]
-      const dy = flameY - reg.center[1]
-      const dist = Math.sqrt(dx * dx + dy * dy)
-      const threshold = reg.radius * multiplier
-
-      if (dist < threshold) {
-        const item = currentDiscoveries[key]
-        if (!item.discovered) {
-          const increment = 0.04
-          const newProgress = Math.min(1, item.progress + increment)
-          const isComplete = newProgress >= 1
-
-          currentDiscoveries[key] = {
-            discovered: isComplete,
-            progress: newProgress,
-            revealedAt: isComplete ? Date.now() : item.revealedAt,
-          }
-
-          if (isComplete) {
-            newlyDiscovered = true
-          }
+    this.frame.elapsed += seconds
+    switch (this.state.phase) {
+      case 'ARRIVAL':
+        if (this.frame.elapsed >= 0.35) this.transition('READY')
+        break
+      case 'IGNITING':
+        if (this.frame.elapsed >= 0.64) this.transition('BURNING')
+        break
+      case 'BURNING':
+        this.frame.burn = Math.min(1, this.frame.elapsed / BURN_DURATION_SECONDS)
+        this.discover(seconds, x, y)
+        if (this.resolveAt !== null && this.frame.elapsed >= this.resolveAt) this.reveal(false)
+        else if (this.frame.burn >= 1) this.transition('EXTINGUISHING')
+        break
+      case 'EXTINGUISHING':
+        if (this.frame.elapsed < 1.35) break
+        if (this.state.allDiscovered || this.state.matchesRemaining === 0) {
+          this.reveal(!this.state.allDiscovered)
+        } else {
+          this.transition('READY_NEXT')
         }
-      }
+        break
+      case 'FINAL_REVEAL':
+        if (this.frame.elapsed >= (this.state.reducedMotion ? 0.55 : 3.4)) this.transition('COMPLETE')
+        break
     }
-
-    const totalCount = (currentDiscoveries.root.discovered ? 1 : 0) +
-      (currentDiscoveries.leaf.discovered ? 1 : 0) +
-      (currentDiscoveries.bloom.discovered ? 1 : 0)
-
-    const allDiscovered = totalCount === 3
-
-    if (newlyDiscovered || allDiscovered !== this.state.allDiscovered) {
-      let hint = this.state.hintText
-      if (newlyDiscovered) {
-        if (totalCount === 1) hint = 'A fragment discovered. The ink awakens.'
-        else if (totalCount === 2) hint = 'Two studies uncovered. One remains hidden.'
-        else if (totalCount === 3) hint = 'The composition remembers. All three studies are found.'
-      }
-
-      this.setState(() => ({
-        discoveries: currentDiscoveries,
-        totalDiscoveriesCount: totalCount,
-        allDiscovered,
-        hintText: hint,
-      }))
-
-      if (allDiscovered) {
-        // Trigger finale after a short pause
-        setTimeout(() => {
-          this.triggerFinalReveal()
-        }, 1200)
-      }
-    }
-  }
-
-  private startBurnTimer() {
-    this.stopBurnTimer()
-    this.burnStartTimestamp = Date.now()
-    const totalDurationMs = BURN_DURATION_SECONDS * 1000
-
-    this.burnTimer = setInterval(() => {
-      if (this.state.phase !== 'BURNING') {
-        this.stopBurnTimer()
-        return
-      }
-
-      const elapsed = Date.now() - (this.burnStartTimestamp || Date.now())
-      const progress = Math.min(1, elapsed / totalDurationMs)
-
-      this.setState(() => ({ burnProgress: progress }))
-
-      if (progress >= 1) {
-        this.stopBurnTimer()
-        this.extinguishMatch()
-      }
-    }, 100)
-  }
-
-  private stopBurnTimer() {
-    if (this.burnTimer) {
-      clearInterval(this.burnTimer)
-      this.burnTimer = null
-    }
-  }
-
-  extinguishMatch() {
-    this.stopBurnTimer()
-
-    this.setState(() => ({
-      phase: 'EXTINGUISHING',
-      hintText: 'The flame flickers out, leaving ember and smoke.',
-    }))
-
-    setTimeout(() => {
-      // Check if we should reveal the finale (if all 3 found or if no matches left)
-      if (this.state.allDiscovered) {
-        this.triggerFinalReveal()
-      } else if (this.state.matchesRemaining <= 0) {
-        // 3 matches used, anti-softlock ensures the artwork reveals the whole garden
-        this.setState(() => ({
-          discoveries: {
-            root: { discovered: true, progress: 1, revealedAt: Date.now() },
-            leaf: { discovered: true, progress: 1, revealedAt: Date.now() },
-            bloom: { discovered: true, progress: 1, revealedAt: Date.now() },
-          },
-          totalDiscoveriesCount: 3,
-          allDiscovered: true,
-        }))
-        this.triggerFinalReveal()
-      } else {
-        // More matches remaining
-        this.setState(() => ({
-          phase: 'READY_NEXT',
-          burnProgress: 0,
-          strikeProgress: 0,
-          hintText: `Match extinguished. ${this.state.matchesRemaining} match${this.state.matchesRemaining > 1 ? 'es' : ''} left in the box.`,
-        }))
-      }
-    }, 1500)
-  }
-
-  triggerFinalReveal() {
-    if (this.state.phase === 'FINAL_REVEAL' || this.state.phase === 'COMPLETE') return
-
-    this.stopBurnTimer()
-
-    this.setState(() => ({
-      phase: 'FINAL_REVEAL',
-      allDiscovered: true,
-      hintText: 'The darkness softens. The night kept a garden.',
-    }))
-
-    setTimeout(() => {
-      this.setState(() => ({
-        phase: 'COMPLETE',
-        hintText: '',
-      }))
-    }, 3800)
   }
 
   resetExperience() {
-    this.stopBurnTimer()
-    this.state = createInitialState()
-    this.state.phase = 'READY'
-    this.state.hintText = 'Take a match. Strike a light.'
-    this.notify()
-  }
-
-  toggleMute(): boolean {
-    const nextMuted = !this.state.isMuted
-    this.setState(() => ({ isMuted: nextMuted }))
-    return nextMuted
-  }
-
-  setReducedMotion(enabled: boolean) {
-    this.setState(() => ({ reducedMotion: enabled }))
+    const { isMuted, reducedMotion, run } = this.state
+    this.gesture = null
+    this.resolveAt = null
+    this.frame.burn = 0
+    this.frame.strike = 0
+    this.frame.discoveries = emptyProgress()
+    this.frame.recovered = false
+    this.transition('ARRIVAL', { ...initialState(), isMuted, reducedMotion, run: run + 1 })
   }
 }
 
 export const experienceStore = new ExperienceStore()
-
-export function useExperienceStore(): ExperienceState {
-  return useSyncExternalStore(
-    cb => experienceStore.subscribe(cb),
-    () => experienceStore.getState(),
-    () => experienceStore.getState()
-  )
-}

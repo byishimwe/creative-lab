@@ -1,161 +1,81 @@
-import { useMemo, useRef, useState } from 'react'
-import * as THREE from 'three'
+import { useEffect, useRef, useState } from 'react'
+import { MathUtils, MeshStandardMaterial } from 'three'
 import { useFrame } from '@react-three/fiber'
-import { generateMatchboxTextures, type MatchboxTextures } from '../assets/matchboxTexture'
-import { experienceStore, useExperienceStore } from '../interaction/experienceStore'
-import { soundEngine } from '../effects/audioManager'
+import { generateMatchboxTextures } from '../assets/matchboxTexture'
+import { experienceStore } from '../interaction/experienceStore'
+import { useExperienceStore } from '../interaction/useExperienceStore'
+import { BOX } from '../interaction/stageLayout'
+import type { MatchMotion } from '../Scene'
 
-// Matchbox center position
-export const MATCHBOX_POS: [number, number, number] = [-1.35, -0.65, 0.08]
-export const BOX_WIDTH = 0.54
-export const BOX_HEIGHT = 0.82
-export const BOX_DEPTH = 0.16
+export default function Matchbox({ x, y, motion }: { x: number; y: number; motion: MatchMotion }) {
+  const { phase } = useExperienceStore()
+  const count = experienceStore.matchesInBox
+  const [textures] = useState(generateMatchboxTextures)
+  const highlight = useRef<MeshStandardMaterial>(null)
+  const active = phase === 'HOLDING' || phase === 'STRIKING'
 
-// Striker strip is on the right face of the box (+X)
-export const STRIKER_X = MATCHBOX_POS[0] + BOX_WIDTH / 2
-export const STRIKER_Y_MIN = MATCHBOX_POS[1] - BOX_HEIGHT / 2
-export const STRIKER_Y_MAX = MATCHBOX_POS[1] + BOX_HEIGHT / 2
-
-export default function Matchbox() {
-  const groupRef = useRef<THREE.Group>(null)
-  const [hovered, setHovered] = useState(false)
-  const state = useExperienceStore()
-
-  const textures: MatchboxTextures = useMemo(() => {
-    return generateMatchboxTextures()
-  }, [])
-
-  // Create materials for the sleeve faces:
-  // [right (+X striker), left (-X), top (+Y), bottom (-Y), front (+Z label), back (-Z cardboard)]
-  const sleeveMaterials = useMemo(() => {
-    const cardboardMat = new THREE.MeshStandardMaterial({
-      map: textures.cardboardMap,
-      roughness: 0.85,
-      metalness: 0.05,
-      color: '#a89376',
-    })
-    const strikerMat = new THREE.MeshStandardMaterial({
-      map: textures.strikerMap,
-      roughness: 0.95,
-      metalness: 0.1,
-      color: '#4a281c',
-      bumpMap: textures.strikerMap,
-      bumpScale: 0.02,
-    })
-    const labelMat = new THREE.MeshStandardMaterial({
-      map: textures.labelMap,
-      roughness: 0.78,
-      metalness: 0.04,
-    })
-
-    return [
-      strikerMat, // +X: Right face has the phosphorus striking strip!
-      cardboardMat, // -X
-      cardboardMat, // +Y
-      cardboardMat, // -Y
-      labelMat, // +Z: Top label
-      cardboardMat, // -Z
-    ]
+  useEffect(() => () => {
+    for (const texture of Object.values(textures)) texture.dispose()
   }, [textures])
 
-  const drawerMaterial = useMemo(() => {
-    return new THREE.MeshStandardMaterial({
-      map: textures.cardboardMap,
-      roughness: 0.88,
-      color: '#8c7659',
-    })
-  }, [textures])
-
-  const matchWoodMat = useMemo(() => {
-    return new THREE.MeshStandardMaterial({
-      color: '#d4b78c',
-      roughness: 0.75,
-    })
-  }, [])
-
-  const matchHeadMat = useMemo(() => {
-    return new THREE.MeshStandardMaterial({
-      color: '#5c1f18',
-      roughness: 0.85,
-    })
-  }, [])
-
-  // Gentle float / hover response
   useFrame((_, delta) => {
-    if (!groupRef.current) return
-    const isInteractable = state.phase === 'READY' || state.phase === 'READY_NEXT'
-    const targetZ = MATCHBOX_POS[2] + (hovered && isInteractable ? 0.03 : 0)
-    groupRef.current.position.z += (targetZ - groupRef.current.position.z) * (delta * 8)
+    if (!highlight.current) return
+    highlight.current.emissiveIntensity = MathUtils.damp(
+      highlight.current.emissiveIntensity, active ? 0.42 : motion.hovering ? 0.22 : 0.075, 12, delta,
+    )
   })
 
-  const handlePointerDown = (e: { stopPropagation: () => void }) => {
-    e.stopPropagation()
-    if (state.phase === 'READY' || state.phase === 'READY_NEXT') {
-      const picked = experienceStore.pickupMatch()
-      if (picked) {
-        soundEngine.playPickup()
-      }
-    }
-  }
-
-  // Count matches visible inside drawer: matchesRemaining - 1 (since 1 is held if HOLDING/BURNING)
-  const isHolding = state.phase === 'HOLDING' || state.phase === 'STRIKING' || state.phase === 'IGNITING' || state.phase === 'BURNING'
-  const matchesInside = Math.max(0, state.matchesRemaining - (isHolding ? 1 : 0))
-
   return (
-    <group
-      ref={groupRef}
-      position={MATCHBOX_POS}
-      rotation={[0.08, 0.05, 0.06]}
-      onPointerOver={() => {
-        setHovered(true)
-        if (state.phase === 'READY' || state.phase === 'READY_NEXT') {
-          document.body.style.cursor = 'pointer'
-        }
-      }}
-      onPointerOut={() => {
-        setHovered(false)
-        document.body.style.cursor = 'default'
-      }}
-      onPointerDown={handlePointerDown}
-    >
-      {/* Outer Sleeve */}
-      <mesh castShadow receiveShadow material={sleeveMaterials}>
-        <boxGeometry args={[BOX_WIDTH, BOX_HEIGHT, BOX_DEPTH]} />
+    <group position={[x, y, 0]} rotation-z={BOX.angle}>
+      <mesh position={[0, 0, 0.126]} castShadow receiveShadow>
+        <boxGeometry args={[BOX.width, BOX.height, 0.028]} />
+        <meshStandardMaterial map={textures.cardboardMap} roughness={0.93} />
       </mesh>
-
-      {/* Drawer slightly slid out to the bottom (-Y) */}
-      <group position={[0, -0.09, -0.01]}>
-        <mesh receiveShadow material={drawerMaterial}>
-          <boxGeometry args={[BOX_WIDTH * 0.92, BOX_HEIGHT * 0.85, BOX_DEPTH * 0.78]} />
+      <mesh position={[-0.055, 0, 0.141]} receiveShadow>
+        <planeGeometry args={[0.345, 0.663]} />
+        <meshStandardMaterial map={textures.labelMap} roughness={0.87}
+          emissive="#b09774" emissiveIntensity={0.19} emissiveMap={textures.labelMap} />
+      </mesh>
+      <mesh position={[BOX.strikerX, 0, BOX.strikerZ]} receiveShadow>
+        <planeGeometry args={[BOX.strikerHalfWidth * 2, BOX.strikerHalfLength * 2]} />
+        <meshStandardMaterial ref={highlight} map={textures.strikerMap}
+          color="#e0b195" roughness={0.84} bumpMap={textures.strikerMap} bumpScale={0.007}
+          emissive="#b36c3b" emissiveIntensity={0.075} emissiveMap={textures.strikerMap} />
+      </mesh>
+      {[-1, 1].map(side => (
+        <mesh key={side} position={[side * (BOX.width / 2 - 0.018), 0, 0.062]} castShadow receiveShadow>
+          <boxGeometry args={[0.036, BOX.height, 0.124]} />
+          <meshStandardMaterial map={textures.cardboardMap} color="#b69774" roughness={0.89} />
         </mesh>
-
-        {/* Matches resting inside the drawer */}
-        {Array.from({ length: 3 }).map((_, idx) => {
-          if (idx >= matchesInside) return null
-          const offsetX = (idx - 1) * 0.12
-          return (
-            <group key={idx} position={[offsetX, -0.02, 0.03]}>
-              {/* Matchstick shaft */}
-              <mesh material={matchWoodMat}>
-                <boxGeometry args={[0.025, 0.62, 0.025]} />
-              </mesh>
-              {/* Match head */}
-              <mesh position={[0, 0.32, 0]} material={matchHeadMat}>
-                <sphereGeometry args={[0.026, 12, 12]} />
-              </mesh>
-            </group>
-          )
-        })}
+      ))}
+      <group position={[0, -0.267, 0.017]}>
+        <mesh receiveShadow castShadow>
+          <boxGeometry args={[0.416, 0.68, 0.032]} />
+          <meshStandardMaterial map={textures.cardboardMap} color="#a28769" roughness={0.9} />
+        </mesh>
+        {[-1, 1].map(side => (
+          <mesh key={side} position={[side * 0.195, 0, 0.03]} castShadow receiveShadow>
+            <boxGeometry args={[0.022, 0.68, 0.067]} />
+            <meshStandardMaterial map={textures.cardboardMap} roughness={0.93} />
+          </mesh>
+        ))}
+        <mesh position={[0, -0.333, 0.03]} castShadow>
+          <boxGeometry args={[0.405, 0.023, 0.067]} />
+          <meshStandardMaterial map={textures.cardboardMap} roughness={0.9} />
+        </mesh>
+        {Array.from({ length: count }, (_, index) => (
+          <group key={index} position={[-0.115 + index * 0.105, -0.041 - index * 0.015, 0.045]} rotation-z={(index - 1) * 0.061}>
+            <mesh>
+              <boxGeometry args={[0.026, 0.477, 0.024]} />
+              <meshStandardMaterial color="#caa47c" emissive="#493323" emissiveIntensity={0.25} roughness={0.87} />
+            </mesh>
+            <mesh position={[0, -0.233, 0.006]} scale={[1, 1.19, 0.91]}>
+              <sphereGeometry args={[0.023, 12, 8]} />
+              <meshStandardMaterial color="#8a3731" emissive="#3c110a" emissiveIntensity={0.42} roughness={0.94} />
+            </mesh>
+          </group>
+        ))}
       </group>
-
-      {/* Subtle striker visual indicator glow when HOLDING */}
-      {state.phase === 'HOLDING' && (
-        <mesh position={[BOX_WIDTH / 2 + 0.015, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <planeGeometry args={[BOX_DEPTH * 1.1, BOX_HEIGHT * 0.9]} />
-          <meshBasicMaterial color="#f0a040" transparent opacity={0.25} />
-        </mesh>
-      )}
     </group>
   )
 }

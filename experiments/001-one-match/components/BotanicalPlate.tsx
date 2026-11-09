@@ -1,168 +1,108 @@
-import { useMemo, useRef } from 'react'
-import * as THREE from 'three'
+import { useEffect, useRef, useState } from 'react'
+import { ShaderMaterial, Vector3 } from 'three'
 import { useFrame } from '@react-three/fiber'
-import { generateBotanicalPlate, type BotanicalTextures } from '../assets/botanicalArtwork'
+import { generateBotanicalPlate } from '../assets/botanicalArtwork'
 import { experienceStore } from '../interaction/experienceStore'
+import { PLATE, STUDY_CENTERS } from '../interaction/stageLayout'
+import type { MatchMotion } from '../Scene'
 
-// Plate dimensions in world units (centered at [0.35, 0.05])
-export const PLATE_WIDTH = 2.4
-export const PLATE_HEIGHT = 2.4
-export const PLATE_CENTER: [number, number] = [0.35, 0.05]
-
-const revealVertexShader = /* glsl */ `
+const vertex = /* glsl */ `
   varying vec2 vUv;
-  varying vec3 vWorldPosition;
+  varying vec3 vWorld;
 
   void main() {
     vUv = uv;
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vWorldPosition = worldPos.xyz;
-    gl_Position = projectionMatrix * viewMatrix * worldPos;
+    vec4 world = modelMatrix * vec4(position, 1.);
+    vWorld = world.xyz;
+    gl_Position = projectionMatrix * viewMatrix * world;
   }
 `
 
-const revealFragmentShader = /* glsl */ `
-  uniform sampler2D uDiffuseMap;
-  uniform sampler2D uDiscoveryMask;
-  uniform sampler2D uGlowMap;
-
-  uniform vec3 uFlamePos;
-  uniform float uFlameActive;
-  uniform float uFlameRadius;
-  uniform vec3 uDiscoveries; // x: root, y: leaf, z: bloom [0..1]
-  uniform float uFinaleProgress; // [0..1]
-  uniform float uTime;
-
+const fragment = /* glsl */ `
+  uniform sampler2D uPaper;
+  uniform sampler2D uEngraving;
+  uniform vec3 uFlame;
+  uniform float uLight;
+  uniform vec3 uMemory;
+  uniform vec3 uCenters[3];
+  uniform float uFinale;
+  uniform float uAssist;
   varying vec2 vUv;
-  varying vec3 vWorldPosition;
+  varying vec3 vWorld;
 
   void main() {
-    vec4 diffuse = texture2D(uDiffuseMap, vUv);
-    vec4 mask = texture2D(uDiscoveryMask, vUv);
-    vec4 glow = texture2D(uGlowMap, vUv);
+    vec3 paper = texture2D(uPaper, vUv).rgb;
+    vec4 engraving = texture2D(uEngraving, vUv);
+    vec2 offset = vWorld.xy - uFlame.xy;
+    float d2 = dot(offset, offset) + 1.9 * pow(uFlame.z - vWorld.z, 2.);
+    float light = uLight * exp(-d2 * 4.4);
+    float warm = uLight * exp(-d2 * 1.7);
+    float join = smoothstep(.04, .23, uFinale) *
+      smoothstep(0., .18, uFinale * 1.62 - vUv.x * .78 - vUv.y * .45);
+    float settle = smoothstep(.13, .82, uFinale);
+    float sweep = exp(-pow((vUv.x + vUv.y * .48 - uFinale * 1.8) * 6., 2.)) *
+      smoothstep(.02, .23, uFinale) * (1. - smoothstep(.65, 1., uFinale));
+    float memory = dot(engraving.rgb, uMemory * uMemory);
+    float ink = clamp(dot(engraving.rgb, vec3(1.)), 0., 1.);
+    float hint = 0.;
+    for (int i = 0; i < 3; i++) {
+      float distanceToStudy = distance(vWorld.xy, uCenters[i].xy);
+      hint += (1. - step(.999, uMemory[i])) * exp(-distanceToStudy * distanceToStudy * 26.);
+    }
 
-    // 1. Proximity to active flame
-    float distToFlame = length(vWorldPosition.xy - uFlamePos.xy);
-    float flameHeight = max(0.0, uFlamePos.z - vWorldPosition.z);
-    float effectiveDist = sqrt(distToFlame * distToFlame + flameHeight * flameHeight * 1.5);
-
-    // Smooth soft falloff
-    float proximity = clamp(1.0 - effectiveDist / uFlameRadius, 0.0, 1.0);
-    proximity = smoothstep(0.0, 1.0, proximity);
-
-    // Subtle breathing flicker when flame is active
-    float flicker = 1.0 + sin(uTime * 14.0) * 0.03 + cos(uTime * 23.0) * 0.02;
-    float activeLight = proximity * uFlameActive * flicker;
-
-    // 2. Persistent discovery contribution
-    // mask.r = root, mask.g = leaf, mask.b = bloom
-    float persistentDiscovery =
-      mask.r * uDiscoveries.x +
-      mask.g * uDiscoveries.y +
-      mask.b * uDiscoveries.z;
-    persistentDiscovery = clamp(persistentDiscovery, 0.0, 1.0);
-
-    // 3. Finale global illumination
-    float finaleFactor = smoothstep(0.0, 1.0, uFinaleProgress);
-
-    // Combined visibility
-    // Darkness baseline is very dark (~0.05)
-    float baseVisibility = 0.035;
-    float totalIllumination = baseVisibility + activeLight * 0.95 + persistentDiscovery * 0.55 + finaleFactor * 0.92;
-    totalIllumination = clamp(totalIllumination, 0.0, 1.0);
-
-    // Color mixing:
-    // Base paper tone
-    vec3 darkBase = diffuse.rgb * (0.08 + totalIllumination * 0.92);
-
-    // Warm copper/gold ink glow in revealed and active areas
-    vec3 copperColor = vec3(0.96, 0.68, 0.32);
-    float copperGlow = (activeLight * 0.6 + persistentDiscovery * 0.85 + finaleFactor * 1.0) * glow.r;
-    vec3 illuminated = mix(darkBase, darkBase + copperColor * copperGlow * 1.4, 0.7);
-
-    // Warm candlelight tint on illuminated areas
-    vec3 flameTint = vec3(1.05, 0.88, 0.65);
-    illuminated *= mix(vec3(1.0), flameTint, activeLight * 0.8 + finaleFactor * 0.5);
-
-    gl_FragColor = vec4(illuminated, 1.0);
+    float edge = min(min(vUv.x, 1. - vUv.x), min(vUv.y, 1. - vUv.y));
+    float rim = (1. - smoothstep(.001, .005, edge)) * .019;
+    vec3 color = vec3(.032, .024, .019) + paper * (.045 + light * .88 + warm * .15 + settle * .85);
+    color += vec3(.81, .48, .24) * rim * (1. + warm * 5. + settle * 4.);
+    color += ink * vec3(.86, .53, .29) * (light * .68 + warm * .19 + settle * .7);
+    color += vec3(.88, .49, .24) * memory * (.48 - settle * .36);
+    color += vec3(.88, .54, .28) * (engraving.a * join * (.47 + sweep * .22) + ink * sweep * .12);
+    color += vec3(.48, .25, .10) * hint * ink * uAssist;
+    gl_FragColor = vec4(color, 1.);
   }
 `
 
-export default function BotanicalPlate() {
-  const meshRef = useRef<THREE.Mesh>(null)
-  const materialRef = useRef<THREE.ShaderMaterial>(null)
+export default function BotanicalPlate({ motion }: { motion: MatchMotion }) {
+  const material = useRef<ShaderMaterial>(null)
+  const [textures] = useState(generateBotanicalPlate)
+  const [uniforms] = useState(() => ({
+    uPaper: { value: textures.paper },
+    uEngraving: { value: textures.engraving },
+    uFlame: { value: motion.head },
+    uLight: { value: 0 },
+    uMemory: { value: new Vector3() },
+    uCenters: { value: Object.values(STUDY_CENTERS).map(([x, y]) => new Vector3(x, y, 0)) },
+    uFinale: { value: 0 },
+    uAssist: { value: 0 },
+  }))
 
-  // Generate high-res textures once
-  const textures: BotanicalTextures = useMemo(() => {
-    return generateBotanicalPlate()
-  }, [])
+  useEffect(() => () => {
+    textures.paper.dispose()
+    textures.engraving.dispose()
+  }, [textures])
 
-  // Shader uniforms
-  const uniforms = useMemo(
-    () => ({
-      uDiffuseMap: { value: textures.diffuseMap },
-      uDiscoveryMask: { value: textures.discoveryMaskMap },
-      uGlowMap: { value: textures.copperGlowMap },
-      uFlamePos: { value: new THREE.Vector3(-1.4, -0.9, 0.4) },
-      uFlameActive: { value: 0.0 },
-      uFlameRadius: { value: 1.35 },
-      uDiscoveries: { value: new THREE.Vector3(0, 0, 0) },
-      uFinaleProgress: { value: 0.0 },
-      uTime: { value: 0 },
-    }),
-    [textures]
-  )
-
-  const finaleProgressRef = useRef(0)
-
-  useFrame((_, delta) => {
-    if (!materialRef.current) return
-    const mat = materialRef.current
-    const state = experienceStore.getState()
-
-    mat.uniforms.uTime.value += delta
-
-    // Flame position & activity
-    mat.uniforms.uFlamePos.value.set(...state.flamePosition)
-    const isBurning = state.phase === 'BURNING' || state.phase === 'IGNITING'
-    const targetActive = isBurning ? (state.phase === 'IGNITING' ? 1.4 : 1.0) : 0.0
-    mat.uniforms.uFlameActive.value += (targetActive - mat.uniforms.uFlameActive.value) * (delta * 6)
-
-    // Discoveries progress
-    mat.uniforms.uDiscoveries.value.set(
-      state.discoveries.root.progress,
-      state.discoveries.leaf.progress,
-      state.discoveries.bloom.progress
-    )
-
-    // Finale progress transition
-    if (state.phase === 'FINAL_REVEAL' || state.phase === 'COMPLETE') {
-      finaleProgressRef.current = Math.min(1.0, finaleProgressRef.current + delta * 0.35)
-    } else {
-      finaleProgressRef.current = 0.0
-    }
-    mat.uniforms.uFinaleProgress.value = finaleProgressRef.current
+  useFrame(() => {
+    if (!material.current) return
+    const uniforms = material.current.uniforms
+    const { phase, matchesRemaining, reducedMotion } = experienceStore.getState()
+    const { discoveries, elapsed } = experienceStore.frame
+    uniforms.uLight.value = motion.intensity
+    uniforms.uMemory.value.set(discoveries.root, discoveries.leaf, discoveries.bloom)
+    uniforms.uFinale.value = phase === 'COMPLETE' ? 1 : phase === 'FINAL_REVEAL'
+      ? Math.min(1, elapsed / (reducedMotion ? 0.55 : 3.4)) : 0
+    uniforms.uAssist.value = phase === 'BURNING' && matchesRemaining < 2
+      ? (matchesRemaining === 0 ? 0.27 : 0.12) : 0
   })
 
   return (
-    <group position={[PLATE_CENTER[0], PLATE_CENTER[1], 0]}>
-      {/* Specimen Paper Plane */}
-      <mesh ref={meshRef} receiveShadow>
-        <planeGeometry args={[PLATE_WIDTH, PLATE_HEIGHT, 32, 32]} />
-        <shaderMaterial
-          ref={materialRef}
-          vertexShader={revealVertexShader}
-          fragmentShader={revealFragmentShader}
-          uniforms={uniforms}
-          transparent={false}
-          depthWrite={true}
-        />
+    <group position={[PLATE.x, PLATE.y, PLATE.z]}>
+      <mesh position={[0, 0, -0.012]} castShadow>
+        <boxGeometry args={[PLATE.size, PLATE.size, 0.022]} />
+        <meshStandardMaterial color="#352519" roughness={0.88} />
       </mesh>
-
-      {/* Paper drop shadow on dark table */}
-      <mesh position={[0.02, -0.02, -0.005]}>
-        <planeGeometry args={[PLATE_WIDTH + 0.04, PLATE_HEIGHT + 0.04]} />
-        <meshBasicMaterial color="#040302" transparent opacity={0.65} />
+      <mesh>
+        <planeGeometry args={[PLATE.size, PLATE.size]} />
+        <shaderMaterial ref={material} vertexShader={vertex} fragmentShader={fragment} uniforms={uniforms} />
       </mesh>
     </group>
   )

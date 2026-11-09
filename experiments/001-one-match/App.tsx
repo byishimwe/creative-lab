@@ -1,54 +1,45 @@
-import { Suspense, useCallback, useRef } from 'react'
-import * as THREE from 'three'
+import { Component, Suspense, useRef, type ReactNode } from 'react'
 import { Canvas } from '@react-three/fiber'
 import Scene from './Scene'
 import OverlayUI from './components/OverlayUI'
 
-export default function App() {
-  const targetWorldPosRef = useRef(new THREE.Vector3(-1.3, -0.6, 0.25))
+class StageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
 
-  const handleKeyboardMove = useCallback((dx: number, dy: number) => {
-    targetWorldPosRef.current.x = THREE.MathUtils.clamp(
-      targetWorldPosRef.current.x + dx,
-      -1.8,
-      1.8
-    )
-    targetWorldPosRef.current.y = THREE.MathUtils.clamp(
-      targetWorldPosRef.current.y + dy,
-      -1.4,
-      1.4
-    )
-  }, [])
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed
+      ? <p className="stage-error" role="alert">This study needs WebGL. Enable hardware acceleration and reload to enter.</p>
+      : this.props.children
+  }
+}
+
+export default function App() {
+  const stage = useRef<HTMLDivElement>(null)
 
   return (
-    <main className="relative w-screen h-dvh min-h-[400px] overflow-hidden bg-[#080706] text-[#eedec5] select-none">
-      {/* 3D WebGL Canvas Layer */}
-      <div className="absolute inset-0 z-0">
-        <Canvas
-          shadows
-          dpr={[1, 2]}
-          camera={{
-            position: [0.08, -0.15, 4.2],
-            fov: 42,
-            up: [0, 1, 0],
-          }}
-          gl={{
-            antialias: true,
-            alpha: false,
-            powerPreference: 'high-performance',
-          }}
-        >
-          <Suspense fallback={null}>
-            <Scene targetWorldPosRef={targetWorldPosRef} />
-          </Suspense>
-        </Canvas>
+    <main className="one-match">
+      <div className="study-stage" ref={stage} tabIndex={0} role="region"
+        aria-label="Specimen table" aria-describedby="study-instructions">
+        <p className="stage-interrupted" role="alert">
+          The rendering context was interrupted. The study will resume when it returns.
+        </p>
+        <StageBoundary>
+          <Canvas orthographic frameloop="demand" shadows="soft" dpr={[1, 1.5]}
+            camera={{ position: [0, 0, 7], near: 0.1, far: 30 }}
+            gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+            fallback={<p className="stage-error">WebGL is required to enter this study.</p>}>
+            <Suspense fallback={null}>
+              <Scene stage={stage} />
+            </Suspense>
+          </Canvas>
+        </StageBoundary>
       </div>
-
-      {/* Atmospheric Vignette & Film Texture Overlay */}
-      <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(6,5,4,0.75)_100%)]" />
-
-      {/* Interactive DOM Typography & Controls */}
-      <OverlayUI onKeyboardMove={handleKeyboardMove} />
+      <div className="study-vignette" aria-hidden="true" />
+      <OverlayUI stage={stage} />
     </main>
   )
 }

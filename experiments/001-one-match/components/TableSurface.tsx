@@ -1,22 +1,19 @@
-import { useMemo } from 'react'
-import * as THREE from 'three'
-import { generateWoodTexture, type WoodTextures } from '../assets/woodTexture'
+import { useEffect, useState } from 'react'
+import { generateWoodTexture } from '../assets/woodTexture'
 
 export default function TableSurface() {
-  const textures: WoodTextures = useMemo(() => {
-    return generateWoodTexture()
-  }, [])
+  const [textures] = useState(generateWoodTexture)
+  useEffect(() => () => {
+    textures.diffuseMap.dispose()
+    textures.roughnessMap.dispose()
+  }, [textures])
 
   return (
-    <mesh position={[0, 0, -0.015]} receiveShadow>
-      <planeGeometry args={[8.0, 6.0, 16, 16]} />
-      <meshStandardMaterial
-        map={textures.diffuseMap}
-        roughnessMap={textures.roughnessMap}
-        roughness={0.88}
-        metalness={0.06}
-        color={new THREE.Color('#14100c')}
-      />
+    <mesh position={[0, 0, -0.018]} receiveShadow>
+      <planeGeometry args={[26, 20]} />
+      <meshStandardMaterial map={textures.diffuseMap} roughnessMap={textures.roughnessMap}
+        bumpMap={textures.diffuseMap} bumpScale={0.023} roughness={0.85}
+        color="#aa8c73" metalness={0.02} />
     </mesh>
   )
 }

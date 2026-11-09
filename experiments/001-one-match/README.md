@@ -1,79 +1,32 @@
-# ONE MATCH — An Interactive Study of Light
+# ONE MATCH
 
-> *A single flame briefly exposes a world that darkness has been keeping hidden.*
+Creative Lab · Experiment 001
 
-Creative Lab · Experiment 001  
-**Target Route:** `/experiments/001-one-match/`  
-**Stack:** React 19, React Three Fiber 9, Three.js 0.180, Tailwind CSS v4, Web Audio API, Custom GLSL Shaders.
+One Match is a tabletop study of temporary light. Draw one of three matches from its sleeve and strike along the rough strip. Carry the flame across the plate and linger over the root, leaf and bloom. Each study leaves a copper trace. When the last trace is found, the connecting stems and the rest of the print emerge. If the third match runs out first, the print resolves with the discoveries the visitor actually made.
 
----
+## Controls
 
-## 1. Artistic Concept
+- **Mouse** — press the matchbox, then drag along its textured strip with the pointer held down. Once lit, move the mouse over the plate.
+- **Touch** — tap the drawer, then press and swipe along the strip. Touch and drag on the plate to carry the burning match.
+- **Keyboard** — activate **Take a match**, then **Strike a light**. Focus moves to the specimen table. Use arrow keys or WASD to carry the light, or use 1, 2 and 3 to move directly to the three studies.
+- **Sound** and **Begin again** are available as native buttons. Replay preserves the sound preference and clears the artwork, gesture, match inventory and particles.
 
-The screen opens into near-total darkness (`#080706`). Resting on a dark aged oak study surface is a vintage Swedish matchbox and a forgotten nineteenth-century botanical specimen plate.
+A successful strike uses a match. A short or interrupted scrape leaves the same unlit match in hand. Each flame lasts approximately 24 seconds of active time, and partial engravings persist across matches. The clock pauses when the browser hides or freezes the page or when WebGL is interrupted. The browser’s reduced-motion setting suppresses smoke, reduces ignition motion and shortens the final reveal.
 
-The visitor has exactly three matches.
+## Rendering
 
-Taking a match and striking it across the textured phosphorus strip ignites a sudden, visceral burst of warm firelight. As the visitor carries the flame across the dark study, the light reveals fine botanical copperplate engravings:
+The tabletop, matchbox and match use Three.js geometry and local materials. The match head drives the light, flame, smoke source and plate reveal. Sparks and smoke continue in world space after emission. The directional light casts stationary tabletop shadows, and the moving flame adds local illumination.
 
-1. **ROOT (`Radix Profunda`)** — Intertwined taproots, lateral fibrous rootlets, seed nodules, and microscopic anatomical cross-hatching.
-2. **LEAF (`Folium Nervosum`)** — Serrated foliage clusters, primary and secondary vein architecture, and delicate vascular capillaries.
-3. **BLOOM (`Flos Nocturnus`)** — An exquisite nocturnal blossom unfolding with radiating stamens, pollen anthers, and fragile petals.
+The botanical artwork is drawn in Canvas from seeded paths. Four coverage channels contain the root, leaf, bloom and connecting stems. The light and persistent reveal read the same ink coverage. Both the artwork generator and discovery logic use the plate coordinates in `interaction/stageLayout.ts`. The two 1280 × 1280 botanical textures total about 17 MiB in uncompressed GPU storage with mipmaps. The scene draws on demand when idle. The sound is synthesized locally after a user gesture.
 
-### The Memory of Light
-Each discovered botanical fragment permanently etches itself into the plate with an antique copper-gold luminescence that remains glowing even when the flame moves away or expires. When all three fragments are uncovered—or after the third match is struck—the entire plate unites in a warm, museum-grade illumination accompanied by the thesis:
+## Run locally
 
-> **THE NIGHT KEPT A GARDEN.**  
-> *STUDY NO. 001*
-
----
-
-## 2. Visitor Interaction
-
-1. **Arrival & Discovery:** The matchbox rests quietly in the lower-left. Approaching it lifts the box with a subtle glint.
-2. **Pickup:** Clicking or touching the box pulls a slender wooden match into the hand.
-3. **The Strike:** Dragging the match head firmly across the rough striker strip generates friction feedback, sparks, and an ignition catch. (An accessible `[Space / Click]` strike button and keyboard navigation are also provided).
-4. **Exploration:** The burning match follows the cursor/touch smoothly on the study plane with realistic physical tilt and drag resistance.
-5. **Burn Progression:** Over 24 seconds, the flame breathes and dances, while charring gradually creeps down the wooden shaft into black charcoal and an ember ring.
-6. **Replay:** Clicking **Begin again** cleanly restores all 3 matches, resets the discovery masks, and restarts the journey without reloading the page.
-
----
-
-## 3. Technical Architecture
-
-- **Custom GLSL Reveal Shader (`BotanicalPlate.tsx`):**
-  Combines multi-channel discovery masks, distance-based dynamic flame proximity, warm candlelight tint, and accumulating persistence into a single high-performance shader pass.
-- **Alive Procedural Flame (`Flame.tsx`):**
-  A procedural volumetric GLSL flame utilizing multi-frequency simplex noise, velocity-dependent drag tilt, tapered teardrop geometry, and incandescent core-to-amber color gradients.
-- **Physical Lighting Model (`SceneLighting.tsx`):**
-  Point light bound directly to the flame world position with quadratic attenuation ($d=4.2$), casting dynamic shadows onto the oak table.
-- **100% Pure Web Audio Engine (`audioManager.ts`):**
-  Zero external audio dependencies. Generates dry friction scratch sounds, ignition transients, gentle flame crackle pops, discovery harmonic resonances (D-F#-A-E chord), extinction hiss, and an ethereal finale ambient pad swell.
-- **Deterministic Asset Generation (`assets/`):**
-  Generates crisp 2048x2048 copperplate engraving maps, aged paper textures, dark tobacco oak wood grains, and vintage Swedish matchbox label sleeves completely in-memory on HTML5 canvas with zero runtime network latency.
-
----
-
-## 4. Local Execution
-
-```bash
-# Start development server
+```sh
+npm ci
 npm run dev
-
-# Run full validation check (metadata, tests, TypeScript)
 npm run check
-
-# Build production bundle
 npm run build
-
-# Preview production build
 npm run preview
 ```
 
-Direct route: `http://localhost:5173/experiments/001-one-match/`
-
----
-
-## 5. Design & Engineering Lesson
-
-The most critical insight in this study was **coordinate synchronicity**: ensuring that the 3D physical match head, the dynamic point light, and the 2D botanical shader's UV illumination coordinates map to the exact same world-space position. Decoupling the visual reveal from expensive post-processing bloom allowed the scene to maintain a crisp 60 FPS while preserving authentic copperplate detail and deep, tactile darkness.
+Open `/experiments/001-one-match/` from the development or preview server. The gallery cover is cropped from a browser capture of the final composition. The experiment is recorded as a draft and appears in the development gallery.

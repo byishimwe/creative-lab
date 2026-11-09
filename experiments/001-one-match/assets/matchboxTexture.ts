@@ -97,7 +97,7 @@ export function generateMatchboxTextures(): MatchboxTextures {
   lCtx.fillText('THREE LIGHTS ONLY', lWidth / 2, 570)
 
   lCtx.font = '15px "Times New Roman", serif'
-  lCtx.fillText('STRIKE GENTLY ON SIDE STRIP', lWidth / 2, 605)
+  lCtx.fillText('STRIKE ALONG THE ROUGH EDGE', lWidth / 2, 605)
   lCtx.fillText('PARAFFIN IMPREGNATED · DAMP PROOF', lWidth / 2, 630)
 
   lCtx.font = '11px monospace'
@@ -112,7 +112,7 @@ export function generateMatchboxTextures(): MatchboxTextures {
   const sCtx = sCanvas.getContext('2d')!
 
   // Deep red-brown phosphorus base
-  sCtx.fillStyle = '#2b170e'
+  sCtx.fillStyle = '#804531'
   sCtx.fillRect(0, 0, sWidth, sHeight)
 
   // Friction diamond crosshatch pattern
@@ -158,11 +158,11 @@ export function generateMatchboxTextures(): MatchboxTextures {
   cCtx.putImageData(cImg, 0, 0)
 
   const labelMap = new THREE.CanvasTexture(lCanvas)
-  labelMap.generateMipmaps = true
+  labelMap.colorSpace = THREE.SRGBColorSpace
   const strikerMap = new THREE.CanvasTexture(sCanvas)
   strikerMap.generateMipmaps = true
   const cardboardMap = new THREE.CanvasTexture(cCanvas)
-  cardboardMap.generateMipmaps = true
+  cardboardMap.colorSpace = THREE.SRGBColorSpace
 
   return { labelMap, strikerMap, cardboardMap }
 }

@@ -25,7 +25,7 @@ export function generateWoodTexture(): WoodTextures {
   const roughCtx = roughCanvas.getContext('2d')!
 
   // Base deep tobacco umber
-  ctx.fillStyle = '#0f0c09'
+  ctx.fillStyle = '#423025'
   ctx.fillRect(0, 0, width, height)
 
   // Grain lines (longitudinal fiber waves)
@@ -35,7 +35,7 @@ export function generateWoodTexture(): WoodTextures {
     const alpha = 0.04 + Math.random() * 0.08
     const isDark = Math.random() < 0.65
 
-    ctx.strokeStyle = isDark ? `rgba(6, 4, 3, ${alpha * 1.5})` : `rgba(32, 24, 18, ${alpha})`
+    ctx.strokeStyle = isDark ? `rgba(28, 17, 12, ${alpha * 1.5})` : `rgba(127, 94, 64, ${alpha})`
     ctx.lineWidth = 1 + Math.random() * 3
 
     ctx.beginPath()
@@ -76,12 +76,12 @@ export function generateWoodTexture(): WoodTextures {
   const diffuseMap = new THREE.CanvasTexture(canvas)
   diffuseMap.wrapS = THREE.RepeatWrapping
   diffuseMap.wrapT = THREE.RepeatWrapping
-  diffuseMap.repeat.set(1.5, 1.5)
+  diffuseMap.repeat.set(3.5, 5)
 
   const roughnessMap = new THREE.CanvasTexture(roughCanvas)
   roughnessMap.wrapS = THREE.RepeatWrapping
   roughnessMap.wrapT = THREE.RepeatWrapping
-  roughnessMap.repeat.set(1.5, 1.5)
+  roughnessMap.repeat.set(3.5, 5)
 
   return { diffuseMap, roughnessMap }
 }
