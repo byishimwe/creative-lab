@@ -4,7 +4,7 @@ Creative Lab is a collection of standalone experiments in motion, interaction, a
 
 ## Experiment 001 · By Firelight
 
-[By Firelight](experiments/001-by-firelight/README.md) is a WebGL artwork about exploring a paper shadow theatre with three matches. It is the lab's first implemented experiment and remains a publication draft. Its technical slug is `001-by-firelight`.
+[By Firelight](experiments/001-by-firelight/README.md) is Creative Lab's first published artwork: a WebGL shadow theatre explored by the light of three matches. [Experience it live](https://creative-lab-byishimwe.vercel.app/experiments/001-by-firelight/). Its technical slug is `001-by-firelight`.
 
 ## Run locally
 
