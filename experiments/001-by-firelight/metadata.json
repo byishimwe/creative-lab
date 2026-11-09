@@ -1,0 +1,23 @@
+{
+  "id": 1,
+  "slug": "001-by-firelight",
+  "title": "By Firelight",
+  "type": "webgl",
+  "date": "2026-11-09",
+  "description": "Strike a match and reveal a garden hidden in a paper shadow theatre.",
+  "status": "draft",
+  "cover": "/covers/001-by-firelight.webp",
+  "demoUrl": null,
+  "postUrl": null,
+  "publishedAt": null,
+  "tags": [
+    "cinematic",
+    "lighting",
+    "shaders",
+    "paper-theatre",
+    "discovery",
+    "threejs",
+    "r3f"
+  ],
+  "notes": "A layered paper theatre, three matches, persistent discoveries and synthesized sound."
+}

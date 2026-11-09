@@ -32,6 +32,17 @@ test('generator creates independent DOM, WebGL and Hybrid entries and verifies t
     }
     const folders = readdirSync(join(temp, 'experiments'))
     assert.deepEqual(folders.sort(), ['001-magnetic-type', '002-material-study', '003-tactile-product'])
+    for (const folder of folders) {
+      const location = join(temp, 'experiments', folder)
+      const { title } = JSON.parse(readFileSync(join(location, 'metadata.json'), 'utf8'))
+      const readme = readFileSync(join(location, 'README.md'), 'utf8')
+      assert.ok(readme.startsWith(`# ${title}\n`))
+      assert.ok(readme.includes(`http://localhost:5173/experiments/${folder}/`))
+      assert.deepEqual([...readme.matchAll(/^## (.+)$/gm)].map((match) => match[1]), [
+        'Concept', 'Creative Direction', 'Interaction Design', 'Technical Architecture',
+        'Notable Decisions', 'Accessibility and Performance', 'Local Development', 'Retrospective',
+      ])
+    }
     assert.equal(JSON.parse(readFileSync(join(temp, 'experiments/003-tactile-product/metadata.json'), 'utf8')).type, 'hybrid')
     assert.match(readFileSync(join(temp, 'experiments/001-magnetic-type/App.tsx'), 'utf8'), /const title = "Magnetic Type"/)
     assert.match(readFileSync(join(temp, 'experiments/003-tactile-product/App.tsx'), 'utf8'), /pointer-events-none/)
@@ -43,6 +54,10 @@ test('generator creates independent DOM, WebGL and Hybrid entries and verifies t
     assert.equal(record.status, 0, record.stderr)
     assert.equal(JSON.parse(readFileSync(join(temp, 'experiments/001-magnetic-type/metadata.json'), 'utf8')).status, 'published')
     assert.equal(run('check-experiments.mjs', ['--root', temp]).status, 0)
+    rmSync(join(temp, 'experiments/001-magnetic-type/README.md'))
+    const missingReadme = run('check-experiments.mjs', ['--root', temp])
+    assert.equal(missingReadme.status, 1)
+    assert.match(missingReadme.stderr, /001-magnetic-type: requires a non-empty README\.md/)
   } finally {
     rmSync(temp, { recursive: true, force: true })
   }

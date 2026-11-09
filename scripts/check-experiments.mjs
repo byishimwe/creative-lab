@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { allowedTypes, isHttpUrl, isValidDate, kigaliDate, labRoot, listExperimentFolders, parseFlags, readMetadata } from './lib.mjs'
 
@@ -18,6 +18,10 @@ function validate(root, strict = false) {
 
     for (const path of ['index.html', 'main.tsx', 'App.tsx', 'styles.css']) {
       if (!existsSync(join(location, path))) errors.push(`${folder}: missing ${path}`)
+    }
+    const readmePath = join(location, 'README.md')
+    if (!statSync(readmePath, { throwIfNoEntry: false })?.isFile() || !readFileSync(readmePath, 'utf8').trim()) {
+      errors.push(`${folder}: requires a non-empty README.md`)
     }
     if (meta.type === 'webgl' || meta.type === 'hybrid') {
       if (!existsSync(join(location, 'Scene.tsx'))) errors.push(`${folder}: missing Scene.tsx`)

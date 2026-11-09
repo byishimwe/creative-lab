@@ -11,7 +11,9 @@ for (const page of pages) {
   const file = join(dist, page)
   if (!existsSync(file)) { errors.push(`Missing built HTML: ${page}`); continue }
   const html = readFileSync(file, 'utf8')
-  if (!html.includes('<html') || !html.includes('Creative Lab')) errors.push(`Invalid HTML output: ${page}`)
+  if (!/<html\b/i.test(html) || !/<title>\s*[^<\s][^<]*<\/title>/i.test(html)) {
+    errors.push(`Invalid HTML output: ${page}`)
+  }
   if (!/<script[^>]+type="module"|<script[^>]+crossorigin[^>]*>/.test(html)) errors.push(`No JavaScript module emitted: ${page}`)
   for (const asset of html.matchAll(/(?:src|href)="(\/assets\/[^"#?]+)"/g)) {
     if (!existsSync(join(dist, asset[1].slice(1)))) errors.push(`Referenced built asset missing for ${page}: ${asset[1]}`)
