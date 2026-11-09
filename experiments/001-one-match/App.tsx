@@ -12,7 +12,7 @@ class StageBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
   render() {
     return this.state.failed
-      ? <p className="stage-error" role="alert">One Match Needs WebGL. Enable Hardware Acceleration and Reload to Enter.</p>
+      ? <p className="stage-error" role="alert">By Firelight Needs WebGL. Enable Hardware Acceleration and Reload to Enter.</p>
       : this.props.children
   }
 }
@@ -25,13 +25,13 @@ export default function App() {
       <div className="study-stage" ref={stage} tabIndex={0} role="region"
         aria-label="Table with matchbox and paper shadow theatre" aria-describedby="study-instructions">
         <p className="stage-interrupted" role="alert">
-          The Scene Was Interrupted. One Match Will Resume When Rendering Returns.
+          The Scene Was Interrupted. By Firelight Will Resume When Rendering Returns.
         </p>
         <StageBoundary>
           <Canvas orthographic frameloop="demand" dpr={[1, 1.5]}
             camera={{ position: [0, 0, 7], near: 0.1, far: 30 }}
             gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
-            fallback={<p className="stage-error">WebGL Is Required to Open One Match.</p>}>
+            fallback={<p className="stage-error">WebGL Is Required to Open By Firelight.</p>}>
             <Suspense fallback={null}>
               <Scene stage={stage} />
             </Suspense>

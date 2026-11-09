@@ -137,6 +137,14 @@ export function stageLayout(aspect: number, viewportHeight = 0) {
 
 export type BoxPosition = Pick<ReturnType<typeof stageLayout>, 'boxX' | 'boxY'>
 
+export function parkedMatchbox(wide: ReturnType<typeof stageLayout>, close: CameraFraming, aspect: number): BoxPosition {
+  // Clear the cast shadow on desktop and the sleeve's top edge on portrait screens.
+  const [shadowRight, sleeveTop] = photoPoint([BOX_BOUNDS.right + 124, BOX_BOUNDS.top - 16], 0)
+  return wide.stacked
+    ? { boxX: wide.boxX, boxY: Math.min(wide.boxY, close.y - close.height / (2 * Math.cos(incline)) - (sleeveTop - PHOTO_BOX.y)) }
+    : { boxX: Math.min(wide.boxX, close.x - close.height * aspect / 2 - (shadowRight - PHOTO_BOX.x)), boxY: wide.boxY }
+}
+
 const boxCos = Math.cos(BOX.angle)
 const boxSin = Math.sin(BOX.angle)
 

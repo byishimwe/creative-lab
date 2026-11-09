@@ -7,7 +7,7 @@ import SceneLighting from './components/SceneLighting'
 import Atmosphere from './components/Atmosphere'
 import { experienceStore } from './interaction/experienceStore'
 import { CameraComposition, IGNITION_REFRAME_SECONDS } from './interaction/cameraComposition'
-import { BOX, CAMERA_HEIGHT, CAMERA_LEAN, CARRY_Z, DRAWER, LANDMARK_CENTERS, LANDMARK_IDS, boxToWorld, drawerMatch, exploreFraming, onMatchbox, stageLayout, worldToBox } from './interaction/stageLayout'
+import { BOX, CAMERA_HEIGHT, CAMERA_LEAN, CARRY_Z, DRAWER, LANDMARK_CENTERS, LANDMARK_IDS, boxToWorld, drawerMatch, exploreFraming, onMatchbox, parkedMatchbox, stageLayout, worldToBox } from './interaction/stageLayout'
 import { screenToTableWorld } from './interaction/pointerMapping'
 import { soundEngine } from './effects/audioManager'
 
@@ -426,7 +426,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
   return (
     <>
       <color attach="background" args={['#100c09']} />
-      <ReferenceStage motion={motion} box={box} composition={composition} />
+      <ReferenceStage motion={motion} box={box} parkedBox={parkedMatchbox(layout, close, aspect)} composition={composition} />
       <HeldMatch motion={motion} />
       <Atmosphere motion={motion} />
       <SceneLighting motion={motion} />

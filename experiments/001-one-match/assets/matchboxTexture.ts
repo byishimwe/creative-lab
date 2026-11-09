@@ -47,7 +47,7 @@ export function generateMatchboxTextures(): MatchboxTextures {
   lCtx.textAlign = 'center'
 
   lCtx.font = 'bold 62px Georgia, serif'
-  lCtx.fillText('One Match', lWidth / 2, 135)
+  lCtx.fillText('By Firelight', lWidth / 2, 135)
   lCtx.font = 'italic 34px Georgia, serif'
   lCtx.fillText('The Night Garden', lWidth / 2, 184)
 

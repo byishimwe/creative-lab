@@ -31,7 +31,7 @@ export default function OverlayUI({ stage }: { stage: RefObject<HTMLDivElement |
             <path d="m4 15 7.5-8.5" stroke="currentColor" />
             <ellipse cx="12.2" cy="5.6" rx="2.5" ry="1.9" transform="rotate(-48 12.2 5.6)" fill="currentColor" />
           </svg>
-          One Match
+          By Firelight
         </span>
         <button className="study-control sound-control" type="button" aria-pressed={!isMuted}
           aria-label="Sound" onClick={() => { soundEngine.unlock(); experienceStore.toggleMute() }}>
@@ -49,7 +49,7 @@ export default function OverlayUI({ stage }: { stage: RefObject<HTMLDivElement |
         </div>
       ) : (
         <div key="opening" className="study-heading" aria-hidden={!showOpening}>
-          <h1>One <i>Match.</i></h1>
+          <h1>By <i>Firelight.</i></h1>
           <p className="study-deck">A Garden Waits in the Dark.</p>
         </div>
       )}

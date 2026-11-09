@@ -1,4 +1,4 @@
-# ONE MATCH · Shadow Theatre
+# By Firelight · Shadow Theatre
 
 Creative Lab · Experiment 001
 
@@ -8,8 +8,8 @@ A wooden theatre stands on a dark table. Draw a match, strike it, and carry the 
 
 - **Mouse** — press the matchbox, then drag along its textured strip. Once lit, move the flame over the theatre and linger near a landmark.
 - **Touch** — tap the drawer, then press and swipe along the strip. Touch and drag on the theatre to carry the light.
-- **Keyboard** — activate **Take a match**, then **Strike a light**. The table receives focus. Use arrows or WASD to carry the light, or press 1, 2 or 3 for the flowers, bridge and pavilion.
-- **Sound**, **Revisit** and **Begin again** are native buttons. Replay preserves the sound preference.
+- **Keyboard** — activate **Take a Match**, then **Strike a Light**. The table receives focus. Use arrows or WASD to carry the light, or press 1, 2 or 3 for the flowers, bridge and pavilion.
+- **Sound** and **Begin Again** are native buttons. Replay preserves the sound preference.
 
 Only a successful strike uses a match. Each match lasts about 24 seconds of active time. Discovery progress persists across matches. The active clock pauses while the browser hides or freezes the page or WebGL is interrupted.
 

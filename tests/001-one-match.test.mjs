@@ -7,7 +7,7 @@ import {
 import {
   ARTWORK, BOX, CAMERA_HEIGHT, CAMERA_LEAN, CARRY_Z, THEATRE, LANDMARKS, LANDMARK_CENTERS, LANDMARK_IDS,
   LANDMARK_PHOTO, BOX_BOUNDS, PHOTO_BOX, THEATRE_BOUNDS, boxToWorld, exploreFraming, layerY,
-  photoPixel, photoPoint, pixelToUv, projectPhotoPoint, stageLayout, uvToWorld, worldToBox, worldToUv,
+  parkedMatchbox, photoPixel, photoPoint, pixelToUv, projectPhotoPoint, stageLayout, uvToWorld, worldToBox, worldToUv,
 } from '../experiments/001-one-match/interaction/stageLayout.ts'
 import { CameraComposition } from '../experiments/001-one-match/interaction/cameraComposition.ts'
 import { screenToTableWorld } from '../experiments/001-one-match/interaction/pointerMapping.ts'
@@ -491,6 +491,19 @@ test('wide photo bounds share the cluster axis, and close and intermediate camer
     const [cx, cy] = projectPhotoPoint(theatreCenter, close, aspect)
     assert.ok(Math.hypot(cx - .5, cy - .5) < 1e-10)
     assert.ok(close.height < wide.height)
+    const parked = parkedMatchbox(wide, close, aspect)
+    const [parkX, parkY] = photoPixel(parked.boxX, parked.boxY, 0)
+    const [sourceX, sourceY] = boxOffset[1]
+    const [shadowRight, sleeveTop] = projectPhotoPoint(
+      [617 + parkX - sourceX, BOX_BOUNDS.top - 5 + parkY - sourceY], close, aspect,
+    )
+    if (wide.stacked) {
+      assert.equal(parked.boxX, wide.boxX)
+      assert.ok(parked.boxY < wide.boxY && sleeveTop > 1)
+    } else {
+      assert.equal(parked.boxY, wide.boxY)
+      assert.ok(parked.boxX < wide.boxX && shadowRight < 0)
+    }
     const rect = { left: 13, top: 27, width, height }
     const ray = new Vector3()
     const composition = new CameraComposition()

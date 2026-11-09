@@ -112,7 +112,7 @@
 [data-phase="extinguishing"] .study-recovery { opacity: var(--recovery-opacity, 0); }
 .study-heading[aria-hidden="true"] { opacity: 0; transform: translateY(-6px); }
 .study-heading h1 {
-  font: 400 clamp(25px, min(5.5vw, 11dvh), 103px)/.94 var(--display-face);
+  font: 400 clamp(22px, min(4.9vw, 10dvh), 92px)/.94 var(--display-face);
   font-kerning: normal;
   font-optical-sizing: auto;
   letter-spacing: -.032em;
@@ -172,7 +172,7 @@
   }
   .study-heading { max-width: 65%; }
   .study-recovery { max-width: 56%; }
-  .study-heading h1 { font-size: clamp(34px, min(12vw, 7.4dvh), 72px); }
+  .study-heading h1 { font-size: clamp(29px, min(10.2vw, 7.4dvh), 68px); }
   .study-heading[data-ending] h1 { font-size: clamp(27px, min(9.5vw, 5.1dvh), 56px); }
   .study-heading[data-ending="incomplete"] h1 { font-size: clamp(23px, min(8.1vw, 4.8dvh), 49px); }
   .study-deck { margin-top: .35em; font-size: clamp(16px, min(5.1vw, 2.6dvh), 26px); }
@@ -181,7 +181,7 @@
 }
 
 @media (max-height: 650px) and (7/10 <= aspect-ratio < 119/100) {
-  .study-heading h1 { font-size: clamp(25px, 5.7dvh, 37px); }
+  .study-heading h1 { font-size: clamp(24px, 5.3dvh, 35px); }
   .study-heading[data-ending] h1 { font-size: clamp(22px, 4.5dvh, 29px); }
   .study-deck { margin-top: .15em; font-size: 16px; }
 }
