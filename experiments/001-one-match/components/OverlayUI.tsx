@@ -16,7 +16,6 @@ export default function OverlayUI({ stage }: { stage: RefObject<HTMLDivElement |
   let hint = ''
   if (phase === 'READY') hint = 'Take a Match From the Box.'
   if (holding) hint = 'Strike It Along the Edge.'
-  if (phase === 'BURNING' && totalDiscoveriesCount === 0) hint = 'Carry the Light Into the Theatre.'
 
   function activate() {
     soundEngine.unlock()

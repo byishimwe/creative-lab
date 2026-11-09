@@ -4,7 +4,7 @@ import { CanvasTexture, MathUtils, OrthographicCamera, ShaderMaterial, TextureLo
 import type { MatchMotion } from '../Scene'
 import referenceUrl from '../assets/shadow-theatre-reference.png'
 import { experienceStore } from '../interaction/experienceStore'
-import { FINALE_ILLUMINATION_END, INCOMPLETE_QUIET_END } from '../interaction/cameraComposition'
+import { FINALE_ILLUMINATION_END, INCOMPLETE_QUIET_END, type CameraComposition } from '../interaction/cameraComposition'
 import { referenceLandmarkField } from '../interaction/referenceLandmarks'
 import { CAMERA_HEIGHT, CAMERA_LEAN, PHOTO_BOX, PHOTO_VIEW, PHOTO_WIDTH, type BoxPosition } from '../interaction/stageLayout'
 
@@ -22,6 +22,7 @@ const fragment = /* glsl */ `
   uniform vec2 uScale;
   uniform vec2 uOffset;
   uniform vec2 uBoxOffset;
+  uniform float uBoxVisibility;
   uniform vec2 uLightAt;
   uniform float uLight;
   uniform float uFlash;
@@ -132,7 +133,7 @@ const fragment = /* glsl */ `
     float pool = oval(p, uLightAt, vec2(221., 205.)) * uLight;
     float flare = oval(p, uLightAt, vec2(374., 307.)) * uFlash;
     vec3 color = tabletop(p, step(1., length(uBoxOffset))) * (mix(.61, 1., uFinale) + pool * .81 + flare * .28);
-    color *= 1. - .42 * step(1., length(uBoxOffset)) * oval(bp, vec2(409., 717.), vec2(104., 98.));
+    color *= 1. - .42 * uBoxVisibility * step(1., length(uBoxOffset)) * oval(bp, vec2(409., 717.), vec2(104., 98.));
     float theatre = quad(p, vec2(598., 76.), vec2(1457., 68.), vec2(1514., 795.), vec2(561., 804.), 5.);
     float handle = rect(p, vec2(995., 56.), vec2(1114., 73.), 5.);
     float aperture = quad(p, vec2(642., 116.), vec2(1420., 111.), vec2(1471., 698.), vec2(612., 700.), 8.);
@@ -159,7 +160,7 @@ const fragment = /* glsl */ `
     vec3 drawerWood = source(vec2(393. + (bp.x - 379.) * .10, bp.y));
     box = mix(box, drawerWood * .68, clamp(empty, 0., 1.) * underSleeve);
     float boxLight = mix(.72, 1., uFinale) + pool * .69 + flare * .27;
-    color = mix(color, box * boxLight, object);
+    color = mix(color, box * boxLight, object * uBoxVisibility);
     gl_FragColor = vec4(color, 1.);
   }
 `
@@ -171,7 +172,9 @@ const boxLabelLines = [
   { text: 'A Minute at a Time', font: '650 7.5px', baseline: 154 },
 ]
 
-export default function ReferenceStage({ motion, box }: { motion: MatchMotion; box: BoxPosition }) {
+export default function ReferenceStage({ motion, box, composition }: {
+  motion: MatchMotion; box: BoxPosition; composition: CameraComposition
+}) {
   const reference = useLoader(TextureLoader, referenceUrl)
   const material = useRef<ShaderMaterial>(null)
   const { camera, invalidate } = useThree()
@@ -182,6 +185,7 @@ export default function ReferenceStage({ motion, box }: { motion: MatchMotion; b
     uScale: { value: new Vector2() },
     uOffset: { value: new Vector2() },
     uBoxOffset: { value: new Vector2() },
+    uBoxVisibility: { value: 1 },
     uLightAt: { value: new Vector2() },
     uLight: { value: 0 },
     uFlash: { value: 0 },
@@ -242,6 +246,7 @@ export default function ReferenceStage({ motion, box }: { motion: MatchMotion; b
       PHOTO_VIEW.height * .5 + (camera.position.y + CAMERA_LEAN - PHOTO_VIEW.y) * incline * vertical,
     )
     u.uBoxOffset.value.set((box.boxX - PHOTO_BOX.x) * horizontal, -(box.boxY - PHOTO_BOX.y) * incline * vertical)
+    u.uBoxVisibility.value = 1 - MathUtils.smoothstep(composition.blend, .12, .72)
 
     projected.copy(motion.lightPosition).project(camera)
     u.uLightAt.value.set(

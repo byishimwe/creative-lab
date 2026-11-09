@@ -426,7 +426,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
   return (
     <>
       <color attach="background" args={['#100c09']} />
-      <ReferenceStage motion={motion} box={box} />
+      <ReferenceStage motion={motion} box={box} composition={composition} />
       <HeldMatch motion={motion} />
       <Atmosphere motion={motion} />
       <SceneLighting motion={motion} />
