@@ -8,14 +8,15 @@ export default function OverlayUI({ stage }: { stage: RefObject<HTMLDivElement |
   const ready = phase === 'READY' || phase === 'READY_NEXT'
   const holding = phase === 'HOLDING' || phase === 'STRIKING'
   const finished = phase === 'COMPLETE'
-  const exploring = phase !== 'ARRIVAL' && phase !== 'READY' && !finished
+  const showOpening = phase === 'ARRIVAL' || phase === 'READY' || (holding && matchesRemaining === 3)
+  const recovering = phase === 'EXTINGUISHING' && matchesRemaining > 0
+  const readyNext = phase === 'READY_NEXT'
   const complete = ending === 'complete'
 
   let hint = ''
-  if (ready) hint = phase === 'READY_NEXT' ? 'There’s Still Light in the Box.' : 'Take a Match From the Box.'
+  if (phase === 'READY') hint = 'Take a Match From the Box.'
   if (holding) hint = 'Strike It Along the Edge.'
   if (phase === 'BURNING' && totalDiscoveriesCount === 0) hint = 'Carry the Light Into the Theatre.'
-  if (phase === 'BURNING' && totalDiscoveriesCount > 0 && totalDiscoveriesCount < 3) hint = 'Let the Light Linger on a Detail.'
 
   function activate() {
     soundEngine.unlock()
@@ -48,10 +49,13 @@ export default function OverlayUI({ stage }: { stage: RefObject<HTMLDivElement |
             : <>Some Things<br />Stayed in the <i>Dark.</i></>}</h1>
         </div>
       ) : (
-        <div key="opening" className="study-heading" aria-hidden={exploring}>
+        <div key="opening" className="study-heading" aria-hidden={!showOpening}>
           <h1>One <i>Match.</i></h1>
           <p className="study-deck">A Garden Waits in the Dark.</p>
         </div>
+      )}
+      {(recovering || readyNext) && (
+        <p className="study-recovery" aria-hidden="true">There’s More to Discover.</p>
       )}
 
       <footer className="study-footer">
@@ -63,13 +67,13 @@ export default function OverlayUI({ stage }: { stage: RefObject<HTMLDivElement |
             Press 1, 2 or 3 to visit the flowers, bridge or pavilion.
           </p>
           <p className="visually-hidden" role="status">
-            {finished ? (complete ? 'The night kept a garden.' : 'Some things stayed in the dark.') : hint}
+            {finished ? (complete ? 'The night kept a garden.' : 'Some things stayed in the dark.') : readyNext ? 'There’s more to discover.' : hint}
             {' '}{matchesRemaining} {matchesRemaining === 1 ? 'match' : 'matches'} left.
             {' '}{totalDiscoveriesCount} of three landmarks discovered.
           </p>
         </div>
         {(ready || holding) && <button className="study-control action-control" type="button" onClick={activate}>
-          {holding ? 'Strike a Light' : 'Take a Match'} <span aria-hidden="true">↗</span>
+          {holding ? 'Strike a Light' : readyNext ? 'Take Another Match' : 'Take a Match'} <span aria-hidden="true">↗</span>
         </button>}
         {finished && <button className="study-control action-control replay-control" type="button"
           onClick={() => { experienceStore.resetExperience(); stage.current?.focus({ preventScroll: true }) }}>

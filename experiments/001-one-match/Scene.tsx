@@ -6,7 +6,8 @@ import HeldMatch from './components/HeldMatch'
 import SceneLighting from './components/SceneLighting'
 import Atmosphere from './components/Atmosphere'
 import { experienceStore } from './interaction/experienceStore'
-import { BOX, CAMERA_HEIGHT, CAMERA_LEAN, CARRY_Z, DRAWER, LANDMARK_CENTERS, LANDMARK_IDS, boxToWorld, drawerMatch, onMatchbox, stageLayout, worldToBox } from './interaction/stageLayout'
+import { CameraComposition, IGNITION_REFRAME_SECONDS } from './interaction/cameraComposition'
+import { BOX, CAMERA_HEIGHT, CAMERA_LEAN, CARRY_Z, DRAWER, LANDMARK_CENTERS, LANDMARK_IDS, boxToWorld, drawerMatch, exploreFraming, onMatchbox, stageLayout, worldToBox } from './interaction/stageLayout'
 import { screenToTableWorld } from './interaction/pointerMapping'
 import { soundEngine } from './effects/audioManager'
 
@@ -15,6 +16,7 @@ const directions: Record<string, readonly [number, number]> = {
   ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
 }
 const canCarry = (phase: string) => phase === 'HOLDING' || phase === 'STRIKING' || phase === 'BURNING'
+const unitViewport = { left: 0, top: 0, width: 1, height: 1 }
 
 function createMotion() {
   return {
@@ -36,6 +38,8 @@ function createMotion() {
     skipFrame: false,
     hovering: false,
     idleFrames: 0,
+    aim: { x: .5, y: .5, active: false },
+    screenHead: new Vector3(),
   }
 }
 
@@ -43,32 +47,40 @@ export type MatchMotion = ReturnType<typeof createMotion>
 
 export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | null> }) {
   const { camera, gl, invalidate, size } = useThree()
-  const aspect = size.width / Math.max(1, size.height)
-  const layout = stageLayout(aspect)
-  const { x, y, height, boxX, boxY } = layout
+  const aspect = Math.max(1, size.width) / Math.max(1, size.height)
+  const layout = stageLayout(aspect, size.height)
+  const close = exploreFraming(aspect, layout.height)
+  const { boxX, boxY, clusterX, clusterTop, boxTop, boxCenterY } = layout
   const [motion] = useState(createMotion)
+  const [composition] = useState(() => new CameraComposition())
+  const [box] = useState(() => ({ boxX, boxY }))
   const [keys] = useState(() => new Set<string>())
 
   useLayoutEffect(() => {
-    if (!(camera instanceof OrthographicCamera)) return
-    camera.position.set(x, y - CAMERA_LEAN, CAMERA_HEIGHT)
-    camera.lookAt(x, y, 0)
-    camera.left = -height * aspect / 2
-    camera.right = height * aspect / 2
-    camera.top = height / 2
-    camera.bottom = -height / 2
-    camera.updateProjectionMatrix()
-    camera.updateMatrixWorld()
-    gl.shadowMap.needsUpdate = true
+    const { phase } = experienceStore.getState()
+    if (phase === 'HOLDING' || phase === 'STRIKING') {
+      experienceStore.cancelGesture()
+      const dx = boxX - box.boxX
+      const dy = boxY - box.boxY
+      for (const point of [motion.head, motion.target, motion.contact]) {
+        point.x += dx
+        point.y += dy
+      }
+    }
+    Object.assign(box, { boxX, boxY })
+    const style = stage.current?.parentElement?.style
+    style?.setProperty('--cluster-x', `${clusterX * 100}%`)
+    style?.setProperty('--cluster-top', `${clusterTop * 100}%`)
+    style?.setProperty('--box-top', `${boxTop * 100}%`)
+    style?.setProperty('--box-center-y', `${boxCenterY * 100}%`)
     invalidate()
-  }, [camera, gl, invalidate, x, y, height, aspect])
+  }, [box, boxX, boxY, boxTop, boxCenterY, clusterX, clusterTop, invalidate, motion, stage])
 
   useEffect(() => {
     const node = stage.current
     if (!node) return
     const canvas = gl.domElement
     const point = new Vector3()
-    const box = { boxX, boxY }
     let pointer: number | null = null
     let contextLost = gl.getContext().isContextLost()
     let frozen = false
@@ -86,6 +98,14 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
     const locate = (e: PointerEvent, z: number) =>
       screenToTableWorld(e.clientX, e.clientY, canvas.getBoundingClientRect(), camera, z, point)
 
+    const rememberAim = (e: PointerEvent) => {
+      const { left, top, width, height } = canvas.getBoundingClientRect()
+      if (!width || !height) return
+      motion.aim.x = (e.clientX - left) / width
+      motion.aim.y = (e.clientY - top) / height
+      motion.aim.active = true
+    }
+
     const hover = (hovering: boolean) => {
       if (motion.hovering === hovering) return
       motion.hovering = hovering
@@ -102,15 +122,15 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
       if (phase === 'READY' || phase === 'READY_NEXT') {
         if (!onMatchbox(localX, localY)) return
         soundEngine.unlock()
-        experienceStore.pickupMatch()
-      } else if (!canCarry(phase)) return
+        if (!experienceStore.pickupMatch()) return
+      } else if (!canCarry(phase) && phase !== 'IGNITING') return
 
       node.focus({ preventScroll: true })
       pointer = e.pointerId
       node.setPointerCapture(pointer)
       experienceStore.beginGesture(pointer, localX, localY)
-      if (phase === 'BURNING') {
-        if (locate(e, CARRY_Z)) motion.target.copy(point)
+      if (phase === 'BURNING' || phase === 'IGNITING') {
+        rememberAim(e)
       } else {
         motion.target.copy(point)
       }
@@ -119,7 +139,12 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
     const move = (e: PointerEvent) => {
       if (!e.isPrimary || (pointer !== null && pointer !== e.pointerId)) return
       const { phase } = experienceStore.getState()
-      if (!locate(e, phase === 'BURNING' ? CARRY_Z : BOX.strikerZ)) return
+      if (phase === 'BURNING' || phase === 'IGNITING') {
+        node.dataset.cursor = 'carry'
+        if (e.pointerType !== 'touch' || pointer === e.pointerId) rememberAim(e)
+        return
+      }
+      if (!locate(e, BOX.strikerZ)) return
 
       const [localX, localY] = worldToBox(point.x, point.y, box)
       hover((phase === 'READY' || phase === 'READY_NEXT') && onMatchbox(localX, localY))
@@ -158,9 +183,11 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
       if (e.altKey || e.metaKey || e.ctrlKey || experienceStore.getState().phase !== 'BURNING') return
       if (Object.hasOwn(directions, e.code)) {
         e.preventDefault()
+        motion.aim.active = false
         keys.add(e.code)
       } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
         e.preventDefault()
+        motion.aim.active = false
         const id = LANDMARK_IDS[Number(e.code.at(-1)) - 1]
         motion.target.set(...LANDMARK_CENTERS[id], CARRY_Z)
       }
@@ -211,6 +238,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
         motion.velocity.set(0, 0, 0)
         motion.hovering = false
         motion.idleFrames = 0
+        motion.aim.active = false
         node.dataset.cursor = 'rest'
       }
       if (state.isMuted !== before.isMuted) {
@@ -238,12 +266,17 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
           motion.head.copy(motion.contact)
           motion.target.copy(motion.contact)
           motion.velocity.set(0, 0, 0)
+          const screen = motion.screenHead.copy(motion.head).project(camera)
+          motion.aim.x = (1 + screen.x) / 2
+          motion.aim.y = (1 - screen.y) / 2
+          motion.aim.active = true
           motion.sparkEvent++
           soundEngine.playIgnition()
         }
         if (state.phase === 'BURNING') soundEngine.startCrackle()
         if (state.phase === 'EXTINGUISHING') {
           release()
+          node.parentElement?.style.setProperty('--recovery-opacity', '0')
           soundEngine.playExtinction()
         }
         if (state.phase === 'FINAL_REVEAL') {
@@ -298,7 +331,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
       canvas.removeEventListener('webglcontextlost', loseContext)
       canvas.removeEventListener('webglcontextrestored', restoreContext)
     }
-  }, [camera, gl, invalidate, stage, boxX, boxY, motion, keys])
+  }, [camera, gl, invalidate, stage, box, motion, keys])
 
   useFrame((_, rawDelta) => {
     // A suspended renderer can return one large delta before its next normal frame.
@@ -306,9 +339,36 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
     const dt = Math.min(activeDelta, 0.12)
     motion.skipFrame = false
     motion.clock += dt
-    const { phase, reducedMotion } = experienceStore.getState()
+    const state = experienceStore.getState()
+    const { phase, reducedMotion } = state
     const { elapsed, burn } = experienceStore.frame
-    const moving = canCarry(phase)
+    composition.update(state, elapsed, experienceStore.finaleProgress, dt)
+    const { x, y, height } = composition.framing(layout, close)
+    const followAim = phase === 'BURNING' || (phase === 'IGNITING' && elapsed >= IGNITION_REFRAME_SECONDS)
+    if (camera instanceof OrthographicCamera &&
+        (camera.position.x !== x || camera.position.y !== y - CAMERA_LEAN ||
+          camera.top !== height / 2 || camera.right !== height * aspect / 2)) {
+      const screen = motion.screenHead.copy(motion.head).project(camera)
+      camera.position.set(x, y - CAMERA_LEAN, CAMERA_HEIGHT)
+      camera.lookAt(x, y, 0)
+      camera.right = height * aspect / 2
+      camera.left = -camera.right
+      camera.top = height / 2
+      camera.bottom = -camera.top
+      camera.updateProjectionMatrix()
+      camera.updateMatrixWorld()
+      if (followAim && motion.aim.active) {
+        screenToTableWorld((1 + screen.x) / 2, (1 - screen.y) / 2, unitViewport, camera, motion.head.z, motion.head)
+      }
+    }
+    if (followAim && motion.aim.active) {
+      screenToTableWorld(motion.aim.x, motion.aim.y, unitViewport, camera, CARRY_Z, motion.target)
+    }
+    if (phase === 'EXTINGUISHING' && state.matchesRemaining > 0) {
+      const opacity = MathUtils.smoothstep(1 - composition.blend, .45, 1)
+      stage.current?.parentElement?.style.setProperty('--recovery-opacity', String(opacity))
+    }
+    const moving = canCarry(phase) || followAim
     motion.active = moving || phase === 'IGNITING' || phase === 'EXTINGUISHING'
 
     if (phase === 'BURNING' && keys.size) {
@@ -323,7 +383,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
       motion.target.y = MathUtils.clamp(motion.target.y + dy * speed, y - height * 0.43, y + height * 0.43)
     }
     if (moving) {
-      motion.target.z = phase === 'BURNING' ? CARRY_Z : BOX.strikerZ
+      motion.target.z = followAim ? CARRY_Z : BOX.strikerZ
       if (phase === 'STRIKING') motion.target.copy(motion.contact)
       motion.velocity.subVectors(motion.target, motion.head).multiplyScalar(reducedMotion ? 0 : 10)
       const lifting = phase === 'HOLDING' && motion.clock - motion.pickupAt < .16
@@ -354,7 +414,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
     motion.lightPosition.y += .055 * motion.shape
     motion.lightPosition.z += .083
 
-    experienceStore.tick(activeDelta, motion.head.x, motion.head.y)
+    experienceStore.tick(activeDelta, motion.head.x, motion.head.y, composition.wideSettled)
     if (!motion.suspended && !document.hidden &&
         (moving || phase === 'ARRIVAL' || phase === 'IGNITING' || phase === 'EXTINGUISHING' ||
          phase === 'FINAL_REVEAL' || motion.idleFrames > 0)) {
@@ -366,7 +426,7 @@ export default function Scene({ stage }: { stage: RefObject<HTMLDivElement | nul
   return (
     <>
       <color attach="background" args={['#100c09']} />
-      <ReferenceStage motion={motion} />
+      <ReferenceStage motion={motion} box={box} />
       <HeldMatch motion={motion} />
       <Atmosphere motion={motion} />
       <SceneLighting motion={motion} />

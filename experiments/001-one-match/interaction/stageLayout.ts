@@ -75,6 +75,32 @@ export const PHOTO_BOX = {
   x: stripX - Math.cos(BOX.angle) * BOX.strikerX,
   y: stripY - Math.sin(BOX.angle) * BOX.strikerX,
 }
+// Outer silhouette bounds in the reference, including the case handle and drawer.
+export const THEATRE_BOUNDS = { left: 561, top: 56, right: 1514, bottom: 804 }
+export const BOX_BOUNDS = { left: 299, top: 445, right: 495, bottom: 752 }
+const photoUnit = PHOTO_VIEW.worldHeight / PHOTO_VIEW.height
+const center = ({ left, top, right, bottom }: typeof THEATRE_BOUNDS): Point => [(left + right) / 2, (top + bottom) / 2]
+const theatreCenter = center(THEATRE_BOUNDS)
+const boxCenter = center(BOX_BOUNDS)
+
+export interface CameraFraming { x: number; y: number; height: number }
+
+export function projectPhotoPoint([x, y]: Point, framing: CameraFraming, aspect: number): Point {
+  return [
+    .5 + ((x - PHOTO_VIEW.width / 2) * photoUnit - (framing.x - PHOTO_VIEW.x)) / (framing.height * aspect),
+    .5 + ((y - PHOTO_VIEW.height / 2) * photoUnit + (framing.y - PHOTO_VIEW.y) * Math.cos(incline)) / framing.height,
+  ]
+}
+
+export function exploreFraming(aspect: number, wideHeight: number): CameraFraming {
+  const [x, y] = photoPoint(theatreCenter, 0)
+  return {
+    x, y,
+    height: Math.max(wideHeight / 1.18,
+      (THEATRE_BOUNDS.right - THEATRE_BOUNDS.left) * photoUnit / (.94 * aspect),
+      (THEATRE_BOUNDS.bottom - THEATRE_BOUNDS.top) * photoUnit / .91),
+  }
+}
 export const MATCH_LENGTH = 0.5
 export const DRAWER = { y: -0.267, z: 0.017 }
 
@@ -82,13 +108,31 @@ export function drawerMatch(index: number) {
   return { x: -.115 + index * .105, y: -.041 - index * .015, angle: (index - 1) * .061 }
 }
 
-export function stageLayout(aspect: number) {
-  if (aspect < 1.19) {
-    return { x: THEATRE.x, y: -.28, height: Math.max(5.45, 3.98 / aspect), boxX: THEATRE.x - 1.24, boxY: -2.13 }
+export function stageLayout(aspect: number, viewportHeight = 0) {
+  const stacked = aspect < 1.19
+  const height = stacked ? Math.max(5.45, 3.98 / aspect) : Math.max(PHOTO_VIEW.worldHeight, PHOTO_WIDTH / aspect)
+  const [centerX, centerY] = photoPoint(theatreCenter, 0)
+  const wide = stacked
+    ? { x: centerX, y: centerY - .10 * height / Math.cos(incline), height }
+    : { x: PHOTO_VIEW.x, y: PHOTO_VIEW.y, height }
+  const [, theatreY] = projectPhotoPoint(theatreCenter, wide, aspect)
+  const [theatreLeft] = projectPhotoPoint([THEATRE_BOUNDS.left, 0], wide, aspect)
+  const [boxScreenX, boxScreenY] = projectPhotoPoint(boxCenter, wide, aspect)
+  const halfBoxHeight = (BOX_BOUNDS.bottom - BOX_BOUNDS.top) * photoUnit / (2 * height)
+  const clusterX = (.044 + theatreLeft) / 2
+  const targetBoxX = stacked ? .835 : clusterX
+  const [, theatreBottom] = projectPhotoPoint([0, THEATRE_BOUNDS.bottom], wide, aspect)
+  const targetBoxY = stacked
+    ? theatreBottom + Math.max(24 / (viewportHeight || 667), .095 - halfBoxHeight * .52) + halfBoxHeight
+    : theatreY + .105
+  return {
+    ...wide, stacked, clusterX,
+    clusterTop: 2 * theatreY - targetBoxY - halfBoxHeight,
+    boxTop: targetBoxY - halfBoxHeight,
+    boxCenterY: targetBoxY,
+    boxX: PHOTO_BOX.x + (targetBoxX - boxScreenX) * height * aspect,
+    boxY: PHOTO_BOX.y - (targetBoxY - boxScreenY) * height / Math.cos(incline),
   }
-
-  const height = Math.max(PHOTO_VIEW.worldHeight, PHOTO_WIDTH / aspect)
-  return { x: PHOTO_VIEW.x, y: PHOTO_VIEW.y, height, boxX: PHOTO_BOX.x, boxY: PHOTO_BOX.y }
 }
 
 export type BoxPosition = Pick<ReturnType<typeof stageLayout>, 'boxX' | 'boxY'>

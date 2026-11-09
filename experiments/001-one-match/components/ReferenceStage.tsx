@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { CanvasTexture, MathUtils, ShaderMaterial, TextureLoader, Vector2, Vector3 } from 'three'
+import { CanvasTexture, MathUtils, OrthographicCamera, ShaderMaterial, TextureLoader, Vector2, Vector3 } from 'three'
 import type { MatchMotion } from '../Scene'
 import referenceUrl from '../assets/shadow-theatre-reference.png'
 import { experienceStore } from '../interaction/experienceStore'
+import { FINALE_ILLUMINATION_END, INCOMPLETE_QUIET_END } from '../interaction/cameraComposition'
 import { referenceLandmarkField } from '../interaction/referenceLandmarks'
-import { CAMERA_HEIGHT, CAMERA_LEAN, PHOTO_BOX, PHOTO_VIEW, PHOTO_WIDTH, stageLayout } from '../interaction/stageLayout'
+import { CAMERA_HEIGHT, CAMERA_LEAN, PHOTO_BOX, PHOTO_VIEW, PHOTO_WIDTH, type BoxPosition } from '../interaction/stageLayout'
 
 const vertex = /* glsl */ `
   varying vec2 vScreen;
@@ -83,10 +84,15 @@ const fragment = /* glsl */ `
     float instruction = rect(p, vec2(58., 862.), vec2(337., 893.), 14.);
     float replay = rect(p, vec2(1497., 864.), vec2(1618., 897.), 13.);
     color = mix(color, source(vec2(p.x, p.y * .37 + 580.)), max(instruction, replay));
-    // Relocate the photographed box on narrow screens without leaving a second box.
+    // Recover the tabletop beneath the original box and its soft cast shadow.
     if (relocateBox > .5) {
-      float boxArea = rect(p, vec2(291., 438.), vec2(504., 774.), 24.);
-      color = mix(color, source(p - vec2(236., 9.)), boxArea);
+      float boxArea = quad(p, vec2(322., 417.), vec2(526., 444.),
+                               vec2(510., 784.), vec2(268., 772.), 26.);
+      float shadowArea = .91 * oval(p, vec2(418., 752.), vec2(146., 111.))
+        * (1. - smoothstep(790., 854., p.y));
+      // Mirror within unoccupied grain so the feather cannot pick up the box or footer ink.
+      float grainX = 24. + mirror(vec2(p.x - 247., 0.), vec2(254., 1.)).x;
+      color = mix(color, source(vec2(grainX, p.y - 9.)) * 1.22, max(boxArea, shadowArea));
     }
     // Portrait framing reaches beyond the photo. Extend it with real tabletop grain
     // from an unoccupied part of the same image instead of stretching border pixels.
@@ -165,10 +171,10 @@ const boxLabelLines = [
   { text: 'A Minute at a Time', font: '650 7.5px', baseline: 154 },
 ]
 
-export default function ReferenceStage({ motion }: { motion: MatchMotion }) {
+export default function ReferenceStage({ motion, box }: { motion: MatchMotion; box: BoxPosition }) {
   const reference = useLoader(TextureLoader, referenceUrl)
   const material = useRef<ShaderMaterial>(null)
-  const { camera, size, invalidate } = useThree()
+  const { camera, invalidate } = useThree()
   const [projected] = useState(() => new Vector3())
   const [uniforms] = useState(() => ({
     uReference: { value: reference },
@@ -184,9 +190,6 @@ export default function ReferenceStage({ motion }: { motion: MatchMotion }) {
     uCount: { value: 3 },
     uMemory: { value: new Vector3() },
   }))
-
-  const aspect = size.width / Math.max(1, size.height)
-  const layout = stageLayout(aspect)
 
   useLayoutEffect(() => {
     experienceStore.setDiscoveryField(referenceLandmarkField)
@@ -228,17 +231,17 @@ export default function ReferenceStage({ motion }: { motion: MatchMotion }) {
   }, [invalidate])
 
   useFrame(() => {
-    if (!material.current) return
+    if (!material.current || !(camera instanceof OrthographicCamera)) return
     const u = material.current.uniforms
     const incline = Math.cos(Math.atan(CAMERA_LEAN / CAMERA_HEIGHT))
     const horizontal = PHOTO_VIEW.width / PHOTO_WIDTH
     const vertical = PHOTO_VIEW.height / PHOTO_VIEW.worldHeight
-    u.uScale.value.set(layout.height * aspect * horizontal, layout.height * vertical)
+    u.uScale.value.set((camera.right - camera.left) * horizontal, (camera.top - camera.bottom) * vertical)
     u.uOffset.value.set(
-      PHOTO_VIEW.width * .5 + (layout.x - PHOTO_VIEW.x) * horizontal,
-      PHOTO_VIEW.height * .5 + (layout.y - PHOTO_VIEW.y) * incline * vertical,
+      PHOTO_VIEW.width * .5 + (camera.position.x - PHOTO_VIEW.x) * horizontal,
+      PHOTO_VIEW.height * .5 + (camera.position.y + CAMERA_LEAN - PHOTO_VIEW.y) * incline * vertical,
     )
-    u.uBoxOffset.value.set((layout.boxX - PHOTO_BOX.x) * horizontal, -(layout.boxY - PHOTO_BOX.y) * incline * vertical)
+    u.uBoxOffset.value.set((box.boxX - PHOTO_BOX.x) * horizontal, -(box.boxY - PHOTO_BOX.y) * incline * vertical)
 
     projected.copy(motion.lightPosition).project(camera)
     u.uLightAt.value.set(
@@ -249,13 +252,13 @@ export default function ReferenceStage({ motion }: { motion: MatchMotion }) {
     const { ending, reducedMotion } = experienceStore.getState()
     const { discoveries } = experienceStore.frame
     const time = experienceStore.finaleProgress
-    const quiet = ending === 'incomplete' ? MathUtils.smoothstep(time, .1, .85) : 0
+    const quiet = ending === 'incomplete' ? MathUtils.smoothstep(time, .1, INCOMPLETE_QUIET_END) : 0
     const memory = (amount: number) => amount === 1 ? 1 : amount * amount * .32 * (1 - quiet)
     u.uMemory.value.set(memory(discoveries.flowers), memory(discoveries.bridge), memory(discoveries.pavilion))
     u.uLight.value = motion.intensity
     u.uFlash.value = motion.catchLight
     u.uCount.value = experienceStore.matchesInBox
-    u.uFinale.value = ending === 'complete' ? MathUtils.smoothstep(time, reducedMotion ? .02 : .15, .91) : 0
+    u.uFinale.value = ending === 'complete' ? MathUtils.smoothstep(time, reducedMotion ? .02 : .15, FINALE_ILLUMINATION_END) : 0
     u.uQuiet.value = quiet
   })
 

@@ -201,7 +201,7 @@ export class ExperienceStore {
 
   // All transitions share the active render clock. Reset replaces its state
   // synchronously, so no callbacks from a previous match or run can fire.
-  tick(seconds: number, x: number, y: number) {
+  tick(seconds: number, x: number, y: number, wideSettled = true) {
     if (this.suspended || seconds <= 0 || !Number.isFinite(seconds)) return
 
     this.frame.elapsed += seconds
@@ -226,12 +226,12 @@ export class ExperienceStore {
         if (this.frame.elapsed < 1.35) break
         if (this.state.matchesRemaining === 0) {
           this.reveal('incomplete')
-        } else {
+        } else if (wideSettled) {
           this.transition('READY_NEXT')
         }
         break
       case 'FINAL_REVEAL':
-        if (this.finaleProgress >= 1) this.transition('COMPLETE', { finaleTitleVisible: true })
+        if (this.finaleProgress >= 1 && wideSettled) this.transition('COMPLETE', { finaleTitleVisible: true })
         else if (this.finaleProgress >= .74 && !this.state.finaleTitleVisible) this.publish({ finaleTitleVisible: true })
         break
     }

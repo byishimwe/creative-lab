@@ -6,8 +6,10 @@ import {
 } from '../experiments/001-one-match/interaction/experienceStore.ts'
 import {
   ARTWORK, BOX, CAMERA_HEIGHT, CAMERA_LEAN, CARRY_Z, THEATRE, LANDMARKS, LANDMARK_CENTERS, LANDMARK_IDS,
-  LANDMARK_PHOTO, boxToWorld, layerY, photoPixel, photoPoint, pixelToUv, stageLayout, uvToWorld, worldToBox, worldToUv,
+  LANDMARK_PHOTO, BOX_BOUNDS, PHOTO_BOX, THEATRE_BOUNDS, boxToWorld, exploreFraming, layerY,
+  photoPixel, photoPoint, pixelToUv, projectPhotoPoint, stageLayout, uvToWorld, worldToBox, worldToUv,
 } from '../experiments/001-one-match/interaction/stageLayout.ts'
+import { CameraComposition } from '../experiments/001-one-match/interaction/cameraComposition.ts'
 import { screenToTableWorld } from '../experiments/001-one-match/interaction/pointerMapping.ts'
 import { createDiscoveryField } from '../experiments/001-one-match/interaction/discoveryField.ts'
 import { referenceLandmarkField } from '../experiments/001-one-match/interaction/referenceLandmarks.ts'
@@ -373,5 +375,138 @@ test('artwork pixels, stage UVs, world points, and offset canvas raycasting agre
       assert.ok(Math.hypot(actual.x - center[0], actual.y - center[1]) < 1e-10)
     }
     assert.equal(screenToTableWorld(0, 0, { ...rect, width: 0 }, camera, CARRY_Z, actual), false)
+  }
+})
+
+function compositionJourney(reducedMotion = false) {
+  const store = new ExperienceStore()
+  const camera = new CameraComposition()
+  store.setReducedMotion(reducedMotion)
+  const step = 1 / 60
+  function advanceComposition(seconds, point = away) {
+    for (let elapsed = 0; elapsed < seconds - 1e-10; elapsed += step) {
+      camera.update(store.getState(), store.frame.elapsed, store.finaleProgress, step)
+      store.tick(step, ...point, camera.wideSettled)
+    }
+  }
+  advanceComposition(.4)
+  return { store, camera, advanceComposition }
+}
+
+test('camera waits for a real strike and restores a pickable box between all three matches', () => {
+  const { store, camera, advanceComposition: play } = compositionJourney()
+  assert.equal(camera.wideSettled, true)
+  assert.equal(store.pickupMatch(), true)
+  store.beginGesture(1, sx, -.25)
+  store.moveGesture(1, sx, -.24)
+  store.cancelGesture()
+  play(.6)
+  assert.equal(store.getState().phase, 'HOLDING')
+  assert.equal(camera.blend, 0)
+  store.ignite()
+
+  for (let match = 1; match <= 3; match++) {
+    play(.45)
+    assert.ok(camera.blend > 0 && camera.blend < 1)
+    play(1.1, LANDMARK_CENTERS.flowers)
+    assert.equal(camera.blend, 1)
+    play(.7, LANDMARK_CENTERS.flowers)
+    assert.equal(store.frame.discoveries.flowers, 1)
+    play(.35, LANDMARK_CENTERS.bridge)
+    const bridge = store.frame.discoveries.bridge
+    play(BURN_DURATION_SECONDS - store.frame.elapsed + 1.5)
+    assert.equal(store.pickupMatch(), false)
+    assert.equal(store.frame.discoveries.bridge, bridge)
+    if (match < 3) {
+      assert.equal(store.getState().phase, 'EXTINGUISHING')
+      assert.ok(camera.blend > 0 && camera.blend < 1)
+      play(.5)
+      assert.equal(store.getState().phase, 'READY_NEXT')
+      assert.equal(camera.wideSettled, true)
+      strike(store)
+    } else {
+      assert.equal(store.getState().phase, 'FINAL_REVEAL')
+      assert.equal(store.getState().ending, 'incomplete')
+      assert.equal(camera.blend, 1)
+      play(4)
+      assert.equal(store.getState().phase, 'COMPLETE')
+      assert.equal(camera.wideSettled, true)
+    }
+  }
+})
+
+test('an early successful reveal holds close, settles wide, and replay cancels a partial reframe', () => {
+  const { store, camera, advanceComposition: play } = compositionJourney()
+  strike(store)
+  play(.7)
+  for (const id of LANDMARK_IDS) play(DISCOVERY_SECONDS + .04, LANDMARK_CENTERS[id])
+  play(1)
+  assert.equal(store.getState().ending, 'complete')
+  assert.equal(store.getState().matchesRemaining, 2)
+  assert.equal(camera.blend, 1)
+  play(4)
+  assert.equal(store.getState().phase, 'FINAL_REVEAL')
+  assert.ok(camera.blend > 0 && camera.blend < 1)
+  play(1.5)
+  assert.equal(store.getState().phase, 'COMPLETE')
+  assert.equal(camera.wideSettled, true)
+  store.resetExperience()
+  play(.4)
+  strike(store)
+  play(.5)
+  assert.ok(camera.blend > 0 && camera.blend < 1)
+  store.resetExperience()
+  play(.4)
+  assert.equal(camera.wideSettled, true)
+  assert.equal(store.getState().phase, 'READY')
+  assert.equal(store.matchesInBox, 3)
+})
+
+test('reduced motion snaps between compositions without skipping recovery', () => {
+  const { store, camera, advanceComposition: play } = compositionJourney(true)
+  strike(store)
+  play(.3)
+  assert.equal(camera.blend, 1)
+  play(BURN_DURATION_SECONDS + 2)
+  assert.equal(camera.wideSettled, true)
+  assert.equal(store.getState().phase, 'READY_NEXT')
+  assert.equal(store.matchesInBox, 2)
+})
+
+test('wide photo bounds share the cluster axis, and close and intermediate cameras map the same cutouts', () => {
+  for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 768], [1024, 768], [390, 844], [375, 667]]) {
+    const aspect = width / height
+    const wide = stageLayout(aspect, height)
+    const close = exploreFraming(aspect, wide.height)
+    const theatreCenter = [(THEATRE_BOUNDS.left + THEATRE_BOUNDS.right) / 2, (THEATRE_BOUNDS.top + THEATRE_BOUNDS.bottom) / 2]
+    const boxOffset = [photoPixel(wide.boxX, wide.boxY, 0), photoPixel(PHOTO_BOX.x, PHOTO_BOX.y, 0)]
+    const boxCorner = (x, y) => projectPhotoPoint([x + boxOffset[0][0] - boxOffset[1][0], y + boxOffset[0][1] - boxOffset[1][1]], wide, aspect)
+    const [left, top] = boxCorner(BOX_BOUNDS.left, BOX_BOUNDS.top)
+    const [right, bottom] = boxCorner(BOX_BOUNDS.right, BOX_BOUNDS.bottom)
+    assert.ok(left > 0 && top > 0 && right < 1 && bottom < 1)
+    if (!wide.stacked) {
+      assert.ok(Math.abs((left + right) / 2 - wide.clusterX) < 1e-10)
+      assert.ok(Math.abs((wide.clusterTop + bottom) / 2 - projectPhotoPoint(theatreCenter, wide, aspect)[1]) < 1e-10)
+    }
+    const [cx, cy] = projectPhotoPoint(theatreCenter, close, aspect)
+    assert.ok(Math.hypot(cx - .5, cy - .5) < 1e-10)
+    assert.ok(close.height < wide.height)
+    const rect = { left: 13, top: 27, width, height }
+    const ray = new Vector3()
+    const composition = new CameraComposition()
+    for (const blend of [0, .4, 1]) {
+      composition.blend = blend
+      const frame = composition.framing(wide, close)
+      const half = frame.height / 2
+      const camera = new OrthographicCamera(-half * aspect, half * aspect, half, -half, .1, 30)
+      camera.position.set(frame.x, frame.y - CAMERA_LEAN, CAMERA_HEIGHT)
+      camera.lookAt(frame.x, frame.y, 0)
+      camera.updateMatrixWorld()
+      for (const id of LANDMARK_IDS) {
+        const screen = projectPhotoPoint(LANDMARK_PHOTO[id], frame, aspect)
+        assert.equal(screenToTableWorld(rect.left + width * screen[0], rect.top + height * screen[1], rect, camera, CARRY_Z, ray), true)
+        assert.ok(ray.distanceTo(new Vector3(...LANDMARK_CENTERS[id], CARRY_Z)) < 1e-10)
+      }
+    }
   }
 })

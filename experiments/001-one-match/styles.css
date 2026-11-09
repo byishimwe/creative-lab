@@ -92,16 +92,27 @@
 .action-control span { color: #ce925f; font-size: 14px; }
 .study-hint { line-height: 1.5; letter-spacing: .025em; }
 
-.study-heading {
+.study-heading, .study-recovery {
   position: absolute;
-  top: 23%;
-  left: var(--inset);
-  max-width: 30%;
+  left: var(--cluster-x, 19%);
+  translate: -50% 0;
+  text-align: center;
+}
+.study-heading {
+  top: var(--cluster-top, 20%);
+  max-width: 28%;
   transition: opacity 300ms ease-out, transform 420ms ease-out;
 }
+.study-recovery {
+  top: calc(var(--box-top, 44%) - clamp(25px, 4.5vh, 48px));
+  color: var(--soft);
+  letter-spacing: .025em;
+  text-shadow: 0 1px 12px #100904;
+}
+[data-phase="extinguishing"] .study-recovery { opacity: var(--recovery-opacity, 0); }
 .study-heading[aria-hidden="true"] { opacity: 0; transform: translateY(-6px); }
 .study-heading h1 {
-  font: 400 clamp(36px, min(6.1vw, 13dvh), 109px)/.94 var(--display-face);
+  font: 400 clamp(25px, min(5.5vw, 11dvh), 103px)/.94 var(--display-face);
   font-kerning: normal;
   font-optical-sizing: auto;
   letter-spacing: -.032em;
@@ -119,8 +130,8 @@
   text-shadow: 0 2px 12px #130b07;
 }
 .study-heading[data-ending], .replay-control { animation: title-in 680ms ease-out both; }
-.study-heading[data-ending] h1 { font-size: clamp(30px, min(4.65vw, 10dvh), 84px); line-height: .99; }
-.study-heading[data-ending="incomplete"] h1 { font-size: clamp(22px, min(3.75vw, 9.5dvh), 67px); }
+.study-heading[data-ending] h1 { font-size: clamp(22px, min(4.25vw, 9dvh), 82px); line-height: .99; }
+.study-heading[data-ending="incomplete"] h1 { font-size: clamp(18px, min(3.4vw, 8dvh), 65px); }
 
 @keyframes title-in {
   from { opacity: 0; transform: translateY(7px); }
@@ -153,21 +164,23 @@
 }
 
 @media (aspect-ratio < 119/100) {
-  .study-heading { top: max(52px, 7.5%); max-width: calc(100% - 2 * var(--inset)); }
+  .study-heading, .study-recovery {
+    top: var(--box-center-y, 74%);
+    left: var(--inset);
+    translate: 0 -50%;
+    text-align: left;
+  }
+  .study-heading { max-width: 65%; }
+  .study-recovery { max-width: 56%; }
   .study-heading h1 { font-size: clamp(34px, min(12vw, 7.4dvh), 72px); }
   .study-heading[data-ending] h1 { font-size: clamp(27px, min(9.5vw, 5.1dvh), 56px); }
+  .study-heading[data-ending="incomplete"] h1 { font-size: clamp(23px, min(8.1vw, 4.8dvh), 49px); }
   .study-deck { margin-top: .35em; font-size: clamp(16px, min(5.1vw, 2.6dvh), 26px); }
   .study-header { top: 1vh; }
   .study-footer { bottom: 1vh; }
 }
 
-@media (7/10 <= aspect-ratio < 119/100) {
-  /* The stacked scene places the matchbox at the lower left. */
-  .study-hint { margin-inline-start: 34vw; }
-}
-
 @media (max-height: 650px) and (7/10 <= aspect-ratio < 119/100) {
-  .study-heading { top: 48px; }
   .study-heading h1 { font-size: clamp(25px, 5.7dvh, 37px); }
   .study-heading[data-ending] h1 { font-size: clamp(22px, 4.5dvh, 29px); }
   .study-deck { margin-top: .15em; font-size: 16px; }
