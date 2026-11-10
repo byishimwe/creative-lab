@@ -52,8 +52,14 @@ export const SIMULATION_CONFIG = {
 
 export const TEXT_CONFIG = {
   maxGraphemes: 24,
-  introPhrase: 'Words are made to move.',
-  samplePhrase: 'HELLO',
+  introSequence: [
+    { text: 'Words', isIntro: true, durationMs: 1800 },
+    { text: 'Are Made', isIntro: true, durationMs: 1800 },
+    { text: 'To Move', isIntro: true, durationMs: 2600 },
+    { text: 'Type Anything', isIntro: false, durationMs: 0 },
+  ],
+  introPhrase: 'Words',
+  samplePhrase: 'Type Anything',
   introFontFamily: "'Instrument Serif', serif",
   activeFontFamily: "'Instrument Sans', sans-serif",
   activeFontWeight: 700,

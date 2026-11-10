@@ -13,6 +13,22 @@ export function countGraphemes(input: string): number {
   return Array.from(input).length
 }
 
+export function deleteLastGrapheme(input: string): string {
+  if (!input) return ''
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    const segments: string[] = []
+    for (const { segment } of segmenter.segment(input)) {
+      segments.push(segment)
+    }
+    if (segments.length <= 1) return ''
+    return segments.slice(0, -1).join('')
+  }
+  const chars = Array.from(input)
+  if (chars.length <= 1) return ''
+  return chars.slice(0, -1).join('')
+}
+
 export function normalizeText(raw: string, maxGraphemes = TEXT_CONFIG.maxGraphemes): string {
   if (!raw) return ''
   // Replace all control chars and newlines with space
@@ -93,10 +109,10 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     }
   }
 
-  // Break text into lines if intro or long
+  // Break text into lines if long or contains explicit newline
   let lines: string[] = []
-  if (isIntro) {
-    lines = ['Words are made', 'to move.']
+  if (text.includes('\n')) {
+    lines = text.split('\n')
   } else if (text.length > 13 && text.includes(' ')) {
     const words = text.split(' ')
     const mid = Math.ceil(words.length / 2)

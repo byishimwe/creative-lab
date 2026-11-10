@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { SIMULATION_CONFIG, TEXT_CONFIG } from './engine/constants.ts'
+import { SIMULATION_CONFIG } from './engine/constants.ts'
 import { integrateForces } from './engine/forces.ts'
 import { GestureRecognizer } from './engine/gestures.ts'
 import { ParticleSystem } from './engine/particles.ts'
@@ -164,7 +164,7 @@ export function Scene({
     const currentVersion = ++fontLoadVersion.current
     const applyTargets = (initialIntro = false) => {
       if (currentVersion !== fontLoadVersion.current || !engine.particles) return
-      const phrase = engine.isIntro ? TEXT_CONFIG.introPhrase : engine.currentText
+      const phrase = engine.currentText
       const layout = sampleTextTargets(phrase, {
         stageWidth: engine.width,
         stageHeight: engine.height,
@@ -224,7 +224,7 @@ export function Scene({
       renderer.resize(nw, nh)
 
       if (particles) {
-        const phrase = engine.isIntro ? TEXT_CONFIG.introPhrase : engine.currentText
+        const phrase = engine.currentText
         const layout = sampleTextTargets(phrase, {
           stageWidth: nw,
           stageHeight: nh,
@@ -256,7 +256,7 @@ export function Scene({
     const engine = engineRef.current
     if (!engine.particles || !engine.isReady) return
 
-    const phrase = isIntro ? TEXT_CONFIG.introPhrase : text
+    const phrase = text
     const layout = sampleTextTargets(phrase, {
       stageWidth: engine.width,
       stageHeight: engine.height,

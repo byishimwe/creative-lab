@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { SIMULATION_CONFIG, TEXT_CONFIG } from '../experiments/002-aftertype/engine/constants.ts'
-import { countGraphemes, normalizeText, sampleTextTargets } from '../experiments/002-aftertype/engine/text.ts'
+import { countGraphemes, deleteLastGrapheme, normalizeText, sampleTextTargets } from '../experiments/002-aftertype/engine/text.ts'
 import { GestureRecognizer } from '../experiments/002-aftertype/engine/gestures.ts'
 import { integrateForces } from '../experiments/002-aftertype/engine/forces.ts'
 import { ParticleSystem } from '../experiments/002-aftertype/engine/particles.ts'
@@ -29,55 +29,89 @@ test('1. Text normalization and 24-grapheme ceiling with emojis and accents', ()
   assert.equal(countGraphemes(normalizeText(accented)), 24)
 })
 
-test('2. Direct typing from intro preserves initial keypress and protects button focus', () => {
-  let appState = 'intro'
-  let phrase = TEXT_CONFIG.samplePhrase
+test('2. Direct typing from intro preserves initial keypress, handles backspace, and protects buttons', () => {
+  let isIntroActive = true
+  let phrase = 'Words'
 
   function onGlobalKeyDown(key, targetTagName = 'BODY', altKey = false, ctrlKey = false, metaKey = false) {
-    const isInteractive = ['BUTTON', 'INPUT', 'A', 'TEXTAREA'].includes(targetTagName)
+    const isInteractive = ['BUTTON', 'A'].includes(targetTagName)
     if (isInteractive || altKey || ctrlKey || metaKey) return
-    if (appState === 'intro' && key.length === 1 && key.trim().length > 0) {
-      phrase = normalizeText(key)
-      appState = 'active'
+
+    if (key === 'Backspace') {
+      isIntroActive = false
+      if (['Words', 'Are Made', 'To Move'].includes(phrase)) {
+        phrase = ''
+      } else {
+        phrase = deleteLastGrapheme(phrase)
+      }
+      return
+    }
+
+    if (key.length === 1 && key.trim().length > 0) {
+      if (isIntroActive && ['Words', 'Are Made', 'To Move'].includes(phrase)) {
+        phrase = normalizeText(key)
+      } else {
+        phrase = normalizeText(phrase + key)
+      }
+      isIntroActive = false
     }
   }
 
   // Ignored shortcuts
   onGlobalKeyDown('r', 'BODY', false, true, false) // Ctrl+R
-  assert.equal(appState, 'intro')
+  assert.equal(isIntroActive, true)
+  assert.equal(phrase, 'Words')
 
   onGlobalKeyDown('c', 'BODY', false, false, true) // Cmd+C
-  assert.equal(appState, 'intro')
+  assert.equal(isIntroActive, true)
 
   // Space on a focused button is NOT hijacked
   onGlobalKeyDown(' ', 'BUTTON')
-  assert.equal(appState, 'intro')
-  assert.equal(phrase, TEXT_CONFIG.samplePhrase)
+  assert.equal(isIntroActive, true)
+  assert.equal(phrase, 'Words')
 
-  // Printable single character 'N' on stage
+  // Printable single character 'N' on stage starts fresh
   onGlobalKeyDown('N', 'BODY')
-  assert.equal(appState, 'active')
+  assert.equal(isIntroActive, false)
   assert.equal(phrase, 'N')
+
+  // Continued typing appends
+  onGlobalKeyDown('i', 'BODY')
+  onGlobalKeyDown('c', 'BODY')
+  onGlobalKeyDown('k', 'BODY')
+  assert.equal(phrase, 'Nick')
+
+  // Backspace deletes
+  onGlobalKeyDown('Backspace', 'BODY')
+  assert.equal(phrase, 'Nic')
 })
 
-test('3. CTA path produces sample HELLO and enters active play', () => {
-  let appState = 'intro'
-  let phrase = ''
-  let inputSelected = false
+test('3. Choreographed intro sequence completes in <= 10 seconds: Words -> Are Made -> To Move -> Type Anything', () => {
+  const seq = TEXT_CONFIG.introSequence
+  assert.equal(seq[0].text, 'Words')
+  assert.equal(seq[1].text, 'Are Made')
+  assert.equal(seq[2].text, 'To Move')
+  assert.equal(seq[3].text, 'Type Anything')
 
-  function onStartPlaying() {
-    phrase = TEXT_CONFIG.samplePhrase
-    appState = 'active'
-    inputSelected = true
-  }
+  // "To Move" lingers longer than the others
+  assert.ok(seq[2].durationMs > seq[0].durationMs)
+  assert.ok(seq[2].durationMs > seq[1].durationMs)
 
-  onStartPlaying()
-  assert.equal(appState, 'active')
-  assert.equal(phrase, 'HELLO')
-  assert.equal(inputSelected, true)
+  // Total time to reach "Type Anything" must be <= 10 seconds
+  const totalElapsedToFinalStep = seq[0].durationMs + seq[1].durationMs + seq[2].durationMs
+  assert.ok(totalElapsedToFinalStep <= 10000, `Intro sequence must be <= 10s (actual: ${totalElapsedToFinalStep}ms)`)
+  assert.equal(totalElapsedToFinalStep, 6200)
 })
 
-test('4. Clear and About state semantics & Alpha fading on Clear', () => {
+test('4. Grapheme cluster deletion and alpha fading on clear', () => {
+  // Grapheme deletion helper
+  assert.equal(deleteLastGrapheme('Type Anything'), 'Type Anythin')
+  assert.equal(deleteLastGrapheme('Type Anythin'), 'Type Anythi')
+  assert.equal(deleteLastGrapheme('A'), '')
+  assert.equal(deleteLastGrapheme(''), '')
+  assert.equal(deleteLastGrapheme('café'), 'caf')
+  assert.equal(deleteLastGrapheme('👨‍👩‍👧‍👦'), '') // multi-codepoint grapheme cleanly deleted
+  assert.equal(deleteLastGrapheme('Hello 🎨'), 'Hello ')
   const particles = new ParticleSystem(100)
   particles.activeCount = 100
   for (let i = 0; i < 100; i++) {
