@@ -8,6 +8,7 @@ export interface ForceBuffers {
   alphas: Float32Array
   sizes: Float32Array
   activeCount: number
+  maxCount: number
 }
 
 export function integrateForces(
@@ -21,7 +22,8 @@ export function integrateForces(
   // Clamp delta time to avoid physics explosion on lag or tab wake
   const clampedDt = Math.max(0.001, Math.min(dt, SIMULATION_CONFIG.maxDeltaTime))
 
-  const count = buffers.activeCount
+  const count = buffers.maxCount
+  const activeCount = buffers.activeCount
   const pos = buffers.positions
   const vel = buffers.velocities
   const target = buffers.targets
@@ -31,9 +33,9 @@ export function integrateForces(
   const shortestDim = Math.min(stageWidth, stageHeight)
 
   // Scale forces for reduced motion
-  const motionFactor = reducedMotion ? 0.35 : 1.0
+  const motionFactor = reducedMotion ? 0.32 : 1.0
 
-  const springK = SIMULATION_CONFIG.springStiffness * (reducedMotion ? 1.4 : 1.0)
+  const springK = SIMULATION_CONFIG.springStiffness * (reducedMotion ? 1.5 : 1.0)
   const dampingC = SIMULATION_CONFIG.damping * (reducedMotion ? 1.3 : 1.0)
 
   const hoverRadius = shortestDim * SIMULATION_CONFIG.hoverRadiusRatio
@@ -52,6 +54,7 @@ export function integrateForces(
 
   const hasBurst = gesture.activeBurst !== null
   const burst = gesture.activeBurst
+  const burstForce = (burst?.force ?? SIMULATION_CONFIG.flickBurstImpulse) * 8.0 * motionFactor
 
   const gx = gesture.currentX
   const gy = gesture.currentY
@@ -71,15 +74,21 @@ export function integrateForces(
     const ty = target[idx + 1]
     const tz = target[idx + 2]
 
-    // If marked sleeping / hidden
-    if (tz < -5000) {
-      alpha[i] = Math.max(0, alpha[i] - clampedDt * 2.5)
-      vel[idx] *= 0.9
-      vel[idx + 1] *= 0.9
+    // If marked sleeping / hidden or beyond current active count
+    if (i >= activeCount || tz < -5000) {
+      if (alpha[i] > 0) {
+        // Smoothly fade out retiring particles
+        alpha[i] = Math.max(0, alpha[i] - clampedDt * 4.5)
+        vel[idx] *= 0.88
+        vel[idx + 1] *= 0.88
+        pos[idx] += vel[idx] * clampedDt
+        pos[idx + 1] += vel[idx + 1] * clampedDt
+      }
       continue
-    } else {
-      alpha[i] = Math.min(1.0, alpha[i] + clampedDt * 3.0)
     }
+
+    // Active particle smoothly rises to full opacity
+    alpha[i] = Math.min(1.0, alpha[i] + clampedDt * 3.5)
 
     let fx = 0
     let fy = 0
@@ -101,34 +110,34 @@ export function integrateForces(
     const dist = Math.sqrt(distSq)
 
     if (isHover && dist < hoverRadius && dist > 0.001) {
-      // Soft radial wake with smooth hermite falloff
+      // Soft radial wake with smooth cubic falloff
       const norm = 1 - dist / hoverRadius
       const falloff = norm * norm * (3 - 2 * norm)
       const push = (hoverForce * falloff) / dist
       fx += dxPointer * push
       fy += dyPointer * push
     } else if (isDrag && dist < dragRadius && dist > 0.001) {
-      // Directional entrainment along drag movement + subtle shear
+      // Directional entrainment along drag movement + perpendicular ribbon shear
       const norm = 1 - dist / dragRadius
       const falloff = norm * norm
-      const pull = (dragForce * falloff) / (gSpeed + 50)
+      const pull = (dragForce * falloff) / (gSpeed + 40)
       fx += gvx * pull
       fy += gvy * pull
 
-      // Perpendicular shear to create ribbon waves
+      // Perpendicular shear to create ribbons
       const perpX = -gvy * dragShear * falloff
       const perpY = gvx * dragShear * falloff
       fx += perpX
       fy += perpY
     } else if (isGather && dist < holdRadius && dist > 0.001) {
-      // Inward attraction toward hold center
+      // Strong inward attraction toward hold center
       const norm = 1 - dist / holdRadius
       const falloff = norm * norm
       const pull = (holdAttraction * falloff) / dist
       fx += -dxPointer * pull
       fy += -dyPointer * pull
 
-      // Gentle orbital breathing
+      // Orbital breathing around the cluster
       const orbitX = -dyPointer * (holdOrbit * falloff) / dist
       const orbitY = dxPointer * (holdOrbit * falloff) / dist
       fx += orbitX
@@ -159,7 +168,7 @@ export function integrateForces(
       if (distBurst < burst.radius && distBurst > 0.001) {
         const norm = 1 - distBurst / burst.radius
         const falloff = norm * norm * norm
-        const push = (burst.force * falloff) / distBurst
+        const push = (burstForce * falloff) / distBurst
         fx += dxBurst * push
         fy += dyBurst * push
       }
@@ -169,12 +178,24 @@ export function integrateForces(
     vel[idx] += fx * clampedDt
     vel[idx + 1] += fy * clampedDt
 
+    // Velocity clamp to prevent runaway motion
+    const speedSq = vel[idx] * vel[idx] + vel[idx + 1] * vel[idx + 1]
+    const maxSpeed = 3200
+    if (speedSq > maxSpeed * maxSpeed) {
+      const scale = maxSpeed / Math.sqrt(speedSq)
+      vel[idx] *= scale
+      vel[idx + 1] *= scale
+    }
+
     // Integrate velocity to position
     pos[idx] += vel[idx] * clampedDt
     pos[idx + 1] += vel[idx + 1] * clampedDt
 
-    // Dynamic point size based on speed for subtle glint
+    // Dynamic point size based on speed for luminous glint
     const speed = Math.hypot(vel[idx], vel[idx + 1])
-    size[i] = Math.min(3.8, 1.8 + speed * 0.0035)
+    size[i] = Math.min(
+      SIMULATION_CONFIG.maxPointSize,
+      SIMULATION_CONFIG.basePointSize + speed * 0.003
+    )
   }
 }

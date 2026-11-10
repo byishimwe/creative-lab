@@ -161,7 +161,7 @@ export class GestureRecognizer {
     this.history = []
   }
 
-  public tick(time = performance.now()): void {
+  public tick(time = performance.now(), dt = 0.016): void {
     // Check pending hold transition
     if (this.state.type === 'pending') {
       const elapsed = time - this.state.startTime
@@ -171,9 +171,10 @@ export class GestureRecognizer {
       }
     }
 
-    // Decay swirl intensity
+    // Time-based decay for swirl intensity (independent of frame rate)
     if (this.state.swirlIntensity > 0) {
-      this.state.swirlIntensity = Math.max(0, this.state.swirlIntensity - 0.05)
+      const decayRate = 2.2 // per second
+      this.state.swirlIntensity = Math.max(0, this.state.swirlIntensity - dt * decayRate)
       if (this.state.swirlIntensity === 0) {
         this.state.swirlDirection = 0
       }
@@ -282,7 +283,7 @@ export class GestureRecognizer {
 
   private triggerBurst(x: number, y: number, vx: number, vy: number, time: number): void {
     this.lastBurstTime = time
-    const radius = Math.min(this.stageWidth, this.stageHeight) * 0.28
+    const radius = Math.min(this.stageWidth, this.stageHeight) * 0.32
     this.state.activeBurst = {
       x,
       y,
@@ -290,7 +291,7 @@ export class GestureRecognizer {
       vy,
       startTime: time,
       radius,
-      force: SIMULATION_CONFIG.flickBurstForce,
+      force: SIMULATION_CONFIG.flickBurstImpulse,
     }
   }
 }

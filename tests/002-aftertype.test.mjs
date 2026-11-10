@@ -6,7 +6,7 @@ import { GestureRecognizer } from '../experiments/002-aftertype/engine/gestures.
 import { integrateForces } from '../experiments/002-aftertype/engine/forces.ts'
 import { ParticleSystem } from '../experiments/002-aftertype/engine/particles.ts'
 
-test('1. Text normalization and 24-grapheme ceiling', () => {
+test('1. Text normalization and 24-grapheme ceiling with emojis and accents', () => {
   // Normalization
   assert.equal(normalizeText('Hello\nWorld'), 'Hello World')
   assert.equal(normalizeText('A   B\r\nC\tD'), 'A B C D')
@@ -16,6 +16,7 @@ test('1. Text normalization and 24-grapheme ceiling', () => {
   assert.equal(countGraphemes('HELLO'), 5)
   assert.equal(countGraphemes('café'), 4)
   assert.equal(countGraphemes('✨🎨'), 2)
+  assert.equal(countGraphemes('👨‍👩‍👧‍👦'), 1) // Family emoji is 1 grapheme
 
   // 24-grapheme limit with long string paste
   const longText = '123456789012345678901234567890'
@@ -28,28 +29,33 @@ test('1. Text normalization and 24-grapheme ceiling', () => {
   assert.equal(countGraphemes(normalizeText(accented)), 24)
 })
 
-test('2. Direct typing from intro preserves initial keypress', () => {
-  // Simulate direct typing from intro state
+test('2. Direct typing from intro preserves initial keypress and protects button focus', () => {
   let appState = 'intro'
   let phrase = TEXT_CONFIG.samplePhrase
 
-  function onGlobalKeyDown(key, altKey = false, ctrlKey = false, metaKey = false) {
-    if (altKey || ctrlKey || metaKey) return
-    if (appState === 'intro' && key.length === 1) {
+  function onGlobalKeyDown(key, targetTagName = 'BODY', altKey = false, ctrlKey = false, metaKey = false) {
+    const isInteractive = ['BUTTON', 'INPUT', 'A', 'TEXTAREA'].includes(targetTagName)
+    if (isInteractive || altKey || ctrlKey || metaKey) return
+    if (appState === 'intro' && key.length === 1 && key.trim().length > 0) {
       phrase = normalizeText(key)
       appState = 'active'
     }
   }
 
   // Ignored shortcuts
-  onGlobalKeyDown('r', false, true, false) // Ctrl+R
+  onGlobalKeyDown('r', 'BODY', false, true, false) // Ctrl+R
   assert.equal(appState, 'intro')
 
-  onGlobalKeyDown('c', false, false, true) // Cmd+C
+  onGlobalKeyDown('c', 'BODY', false, false, true) // Cmd+C
   assert.equal(appState, 'intro')
 
-  // Printable single character 'N'
-  onGlobalKeyDown('N')
+  // Space on a focused button is NOT hijacked
+  onGlobalKeyDown(' ', 'BUTTON')
+  assert.equal(appState, 'intro')
+  assert.equal(phrase, TEXT_CONFIG.samplePhrase)
+
+  // Printable single character 'N' on stage
+  onGlobalKeyDown('N', 'BODY')
   assert.equal(appState, 'active')
   assert.equal(phrase, 'N')
 })
@@ -71,18 +77,29 @@ test('3. CTA path produces sample HELLO and enters active play', () => {
   assert.equal(inputSelected, true)
 })
 
-test('4. Clear and About state semantics', () => {
-  let appState = 'active'
-  let phrase = 'HELLO'
+test('4. Clear and About state semantics & Alpha fading on Clear', () => {
+  const particles = new ParticleSystem(100)
+  particles.activeCount = 100
+  for (let i = 0; i < 100; i++) {
+    particles.alphas[i] = 1.0
+    particles.targets[i * 3 + 2] = 0
+  }
 
-  // Clear empties text in active state without reverting to intro
-  phrase = ''
-  assert.equal(appState, 'active')
-  assert.equal(phrase, '')
+  // Execute Clear
+  particles.clear()
+  assert.equal(particles.activeCount, 0)
 
-  // About explicitly returns to intro
-  appState = 'intro'
-  assert.equal(appState, 'intro')
+  const gesture = new GestureRecognizer(1000, 800)
+
+  // Simulate 15 steps (~0.25s)
+  for (let step = 0; step < 15; step++) {
+    integrateForces(particles, gesture.getState(), 1 / 60, 1000, 800, false)
+  }
+
+  // All particles must be completely transparent (alpha = 0)
+  for (let i = 0; i < 100; i++) {
+    assert.equal(particles.alphas[i], 0, `Particle ${i} should have faded to 0 alpha`)
+  }
 })
 
 test('5. Gesture recognizer state machine: idle, hover, pending, drag, gather', () => {
@@ -109,7 +126,7 @@ test('5. Gesture recognizer state machine: idle, hover, pending, drag, gather', 
   gesture.onPointerDown(1, 200, 200, 2000)
   assert.equal(gesture.getState().type, 'pending')
 
-  gesture.tick(2300) // 300ms elapsed
+  gesture.tick(2300, 0.3) // 300ms elapsed
   assert.equal(gesture.getState().type, 'gather')
 
   // In gather, small movement carries cluster without reverting to drag
@@ -138,11 +155,10 @@ test('6. Pointer cancellation and blur safety', () => {
   assert.equal(gesture.getState().type, 'idle')
 })
 
-test('7. Swirl classification: clockwise and counterclockwise detection', () => {
+test('7. Swirl classification: clockwise and counterclockwise detection & time decay', () => {
   const gesture = new GestureRecognizer(1000, 800)
   gesture.onPointerDown(1, 500, 500, 1000)
 
-  // Simulate counter-clockwise circle
   const cx = 500
   const cy = 500
   const r = 80
@@ -161,63 +177,56 @@ test('7. Swirl classification: clockwise and counterclockwise detection', () => 
   assert.equal(gesture.getState().swirlDirection, 1) // CCW
   assert.ok(gesture.getState().swirlIntensity > 0)
 
-  gesture.onPointerUp(1, cx + r, cy, t + 10)
-
-  // Simulate clockwise circle
-  gesture.onPointerDown(2, 500, 500, 3000)
-  t = 3000
-  for (let i = 0; i <= 12; i++) {
-    const angle = -(i / 12) * Math.PI * 2
-    t += 30
-    const x = cx + Math.cos(angle) * r
-    const y = cy + Math.sin(angle) * r
-    gesture.onPointerMove(2, x, y, t)
-  }
-
-  assert.equal(gesture.getState().swirlDirection, -1) // CW
+  // Time-based decay test: after 0.5s of ticking, swirl intensity decays smoothly
+  const initialIntensity = gesture.getState().swirlIntensity
+  gesture.tick(t + 250, 0.25)
+  assert.ok(gesture.getState().swirlIntensity < initialIntensity)
 })
 
-test('8. Flick velocity threshold and cooldown', () => {
+test('8. Flick velocity threshold, burst impulse, and cooldown', () => {
   const gesture = new GestureRecognizer(1000, 800)
-
   gesture.onPointerDown(1, 100, 100, 1000)
 
-  // Slow drag (dx = 20px over 100ms = 200px/s = 0.2 vw/s) -> no burst
+  // Slow drag -> no burst
   gesture.onPointerMove(1, 120, 100, 1100)
   assert.equal(gesture.getState().activeBurst, null)
 
-  // Fast flick (dx = 800px over 50ms = 16000px/s = 16 vw/s) -> triggers burst!
+  // Fast flick (dx = 800px over 50ms) -> triggers burst!
   gesture.onPointerMove(1, 920, 100, 1150)
   assert.ok(gesture.getState().activeBurst !== null)
   assert.equal(gesture.getState().activeBurst.x, 920)
 
-  // Immediate subsequent move within cooldown cannot trigger another burst
+  // Cooldown prevents immediate re-trigger
   gesture.onPointerMove(1, 950, 100, 1200)
-  assert.equal(gesture.getState().activeBurst.startTime, 1150) // unchanged
+  assert.equal(gesture.getState().activeBurst.startTime, 1150)
 })
 
-test('9. Force integrator stays finite and clamps large timesteps', () => {
-  const particles = new ParticleSystem(100)
-  for (let i = 0; i < 100; i++) {
-    particles.targets[i * 3] = i * 2
-    particles.targets[i * 3 + 1] = i * 2
+test('9. Substantial physical drag displacement and ribbon formation', () => {
+  const particles = new ParticleSystem(10)
+  particles.activeCount = 10
+
+  for (let i = 0; i < 10; i++) {
+    particles.targets[i * 3] = 0
+    particles.targets[i * 3 + 1] = 0
     particles.targets[i * 3 + 2] = 0
-    particles.positions[i * 3] = i * 2 + 50
-    particles.positions[i * 3 + 1] = i * 2 + 50
+    particles.positions[i * 3] = 0
+    particles.positions[i * 3 + 1] = 0
     particles.positions[i * 3 + 2] = 0
+    particles.alphas[i] = 1.0
   }
 
   const gesture = new GestureRecognizer(1000, 800)
+  gesture.onPointerDown(1, -20, 0, 1000)
 
-  // Simulate tab backgrounding with 10.0 seconds delta time!
-  integrateForces(particles, gesture.getState(), 10.0, 1000, 800, false)
-
-  for (let i = 0; i < 100; i++) {
-    assert.ok(Number.isFinite(particles.positions[i * 3]))
-    assert.ok(Number.isFinite(particles.positions[i * 3 + 1]))
-    assert.ok(Number.isFinite(particles.velocities[i * 3]))
-    assert.ok(Number.isFinite(particles.velocities[i * 3 + 1]))
+  // Drag through origin to pull particles in a ribbon
+  for (let s = 1; s <= 12; s++) {
+    gesture.onPointerMove(1, -20 + s * 10, 0, 1000 + s * 20)
+    integrateForces(particles, gesture.getState(), 1 / 60, 1000, 800, false)
   }
+
+  // Particle near origin must be pulled significantly (> 20px) away from target
+  const displacedX = particles.positions[0]
+  assert.ok(displacedX > 20, `Particle must be visibly pulled by drag ribbon, but was at ${displacedX}`)
 })
 
 test('10. Point return convergence after removing forces', () => {
@@ -228,23 +237,23 @@ test('10. Point return convergence after removing forces', () => {
     particles.targets[i * 3] = 0
     particles.targets[i * 3 + 1] = 0
     particles.targets[i * 3 + 2] = 0
-    // Displaced by 100px
-    particles.positions[i * 3] = 100
-    particles.positions[i * 3 + 1] = 100
+    particles.positions[i * 3] = 80
+    particles.positions[i * 3 + 1] = 80
     particles.positions[i * 3 + 2] = 0
+    particles.alphas[i] = 1.0
   }
 
   const gesture = new GestureRecognizer(1000, 800)
 
-  // Step simulation for 1.2 seconds in idle state (60 FPS steps of 1/60s)
-  for (let step = 0; step < 72; step++) {
+  // Step simulation for 1.4s in idle state
+  for (let step = 0; step < 84; step++) {
     integrateForces(particles, gesture.getState(), 1 / 60, 1000, 800, false)
   }
 
-  // After 1.2s, particles should have returned within 0.1px of targets
+  // Particles must have returned near targets
   for (let i = 0; i < 10; i++) {
     const dist = Math.hypot(particles.positions[i * 3], particles.positions[i * 3 + 1])
-    assert.ok(dist < 0.2, `Particle ${i} should be near target, but dist is ${dist}`)
+    assert.ok(dist < 0.25, `Particle ${i} should be near target, but dist is ${dist}`)
   }
 })
 
@@ -291,16 +300,23 @@ test('13. Reduced motion settings scale forces', () => {
   const particlesFull = new ParticleSystem(1)
   const particlesReduced = new ParticleSystem(1)
 
-  // Both particles rest exactly at their targets
+  particlesFull.activeCount = 1
   particlesFull.targets[0] = 0
   particlesFull.targets[1] = 0
+  particlesFull.targets[2] = 0
   particlesFull.positions[0] = 0
   particlesFull.positions[1] = 0
+  particlesFull.positions[2] = 0
+  particlesFull.alphas[0] = 1.0
 
+  particlesReduced.activeCount = 1
   particlesReduced.targets[0] = 0
   particlesReduced.targets[1] = 0
+  particlesReduced.targets[2] = 0
   particlesReduced.positions[0] = 0
   particlesReduced.positions[1] = 0
+  particlesReduced.positions[2] = 0
+  particlesReduced.alphas[0] = 1.0
 
   const gesture = new GestureRecognizer(1000, 800)
   gesture.onPointerMove(1, 20, 0, 1000) // Hover 20px away

@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { Scene } from './Scene'
-import { exportCanvasPng } from './engine/capture'
-import { TEXT_CONFIG } from './engine/constants'
-import { countGraphemes, normalizeText } from './engine/text'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Scene } from './Scene.tsx'
+import { exportCanvasPng } from './engine/capture.ts'
+import { TEXT_CONFIG } from './engine/constants.ts'
+import { countGraphemes, normalizeText } from './engine/text.ts'
 
 export type AppState = 'intro' | 'active'
 
@@ -12,10 +12,19 @@ export function App(): React.JSX.Element {
   const [showHelp, setShowHelp] = useState<boolean>(false)
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false)
   const [reducedMotion, setReducedMotion] = useState<boolean>(false)
+  const [viewportBottomOffset, setViewportBottomOffset] = useState<number>(32)
 
   const inputRef = useRef<HTMLInputElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const invokingHelpBtnRef = useRef<HTMLButtonElement | null>(null)
+  const helpCloseBtnRef = useRef<HTMLButtonElement | null>(null)
+  const helpDialogRef = useRef<HTMLDivElement | null>(null)
+
+  // Stable callback for canvas reference
+  const handleCanvasRef = useCallback((canvas: HTMLCanvasElement | null) => {
+    canvasRef.current = canvas
+  }, [])
 
   // Detect OS reduced motion preference on mount
   useEffect(() => {
@@ -28,24 +37,53 @@ export function App(): React.JSX.Element {
     }
   }, [])
 
-  // Global listener for direct typing from intro
+  // Track visual viewport to lift controls above virtual keyboard on mobile
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.visualViewport) {
+      const handleVisualResize = () => {
+        const vv = window.visualViewport
+        if (!vv) return
+        const kbOffset = window.innerHeight - vv.height
+        setViewportBottomOffset(Math.max(32, kbOffset + 16))
+      }
+      window.visualViewport.addEventListener('resize', handleVisualResize)
+      window.visualViewport.addEventListener('scroll', handleVisualResize)
+      return () => {
+        window.visualViewport?.removeEventListener('resize', handleVisualResize)
+        window.visualViewport?.removeEventListener('scroll', handleVisualResize)
+      }
+    }
+  }, [])
+
+  // Global listener for direct typing from intro (without hijacking buttons or inputs)
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      // Ignore if user is already typing in an input or holding modifier keys
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-        return
-      }
-      if (e.altKey || e.ctrlKey || e.metaKey) {
-        return
-      }
-
-      if (e.key === 'Escape' && showHelp) {
-        setShowHelp(false)
+      // If help modal is open, let its focus trap handle keys
+      if (showHelp) {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          closeHelp()
+        }
         return
       }
 
-      // If in intro and a single printable character is typed
-      if (appState === 'intro' && e.key.length === 1) {
+      // Never intercept keys when focus is inside interactive elements
+      const target = e.target as HTMLElement | null
+      const isInteractive =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'BUTTON' ||
+          target.tagName === 'A' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+
+      if (isInteractive || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) {
+        return
+      }
+
+      // If in intro and a printable non-whitespace character is typed
+      if (appState === 'intro' && e.key.length === 1 && e.key.trim().length > 0) {
         e.preventDefault()
         const initialChar = normalizeText(e.key)
         setPhrase(initialChar)
@@ -55,13 +93,63 @@ export function App(): React.JSX.Element {
             inputRef.current.focus()
             inputRef.current.setSelectionRange(initialChar.length, initialChar.length)
           }
-        }, 10)
+        }, 15)
       }
     }
 
     window.addEventListener('keydown', handleGlobalKeyDown)
     return () => window.removeEventListener('keydown', handleGlobalKeyDown)
   }, [appState, showHelp])
+
+  // Open Help with focus save
+  const openHelp = (e: React.MouseEvent<HTMLButtonElement>) => {
+    invokingHelpBtnRef.current = e.currentTarget
+    setShowHelp(true)
+    setTimeout(() => {
+      helpCloseBtnRef.current?.focus()
+    }, 20)
+  }
+
+  // Close Help with focus restoration
+  const closeHelp = () => {
+    setShowHelp(false)
+    setTimeout(() => {
+      invokingHelpBtnRef.current?.focus()
+    }, 20)
+  }
+
+  // Focus trap inside Help dialog
+  const handleHelpKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      closeHelp()
+      return
+    }
+
+    if (e.key === 'Tab') {
+      const dialog = helpDialogRef.current
+      if (!dialog) return
+      const focusable = dialog.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      )
+      if (focusable.length === 0) return
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+  }
 
   // Entry pathway A: Click "Start playing"
   const handleStartPlaying = () => {
@@ -72,10 +160,10 @@ export function App(): React.JSX.Element {
         inputRef.current.focus()
         inputRef.current.select()
       }
-    }, 20)
+    }, 25)
   }
 
-  // Handle live input change
+  // Live input change with strict grapheme ceiling
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = normalizeText(e.target.value, TEXT_CONFIG.maxGraphemes)
     setPhrase(next)
@@ -114,7 +202,7 @@ export function App(): React.JSX.Element {
   const isIntro = appState === 'intro'
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-[#090A0A] text-[#F3F1EA] select-none">
+    <main className="relative w-screen h-[100dvh] overflow-hidden bg-[#090A0A] text-[#F3F1EA] select-none">
       {/* Semantic accessible header for screen readers */}
       <h1 className="sr-only">AFTERTYPE — Words are made to move. Interactive Typography Playground</h1>
       <div className="sr-only" aria-live="polite">
@@ -130,9 +218,7 @@ export function App(): React.JSX.Element {
         text={phrase}
         isIntro={isIntro}
         reducedMotion={reducedMotion}
-        canvasRefCallback={(c) => {
-          canvasRef.current = c
-        }}
+        canvasRefCallback={handleCanvasRef}
         stageRef={stageRef}
       />
 
@@ -169,7 +255,7 @@ export function App(): React.JSX.Element {
           )}
 
           <button
-            onClick={() => setShowHelp(true)}
+            onClick={openHelp}
             aria-label="Help and gesture guide"
             className="text-xs text-[#A4A5A0] hover:text-[#F3F1EA] transition-colors focus:outline-none"
           >
@@ -180,9 +266,9 @@ export function App(): React.JSX.Element {
 
       {/* Intro Presentation Layer */}
       {isIntro && (
-        <div className="absolute inset-0 flex flex-col justify-between items-center py-20 px-6 pointer-events-none z-10">
-          <div className="pt-6 md:pt-10 text-center">
-            <span className="text-xs tracking-widest text-[#A4A5A0] uppercase">
+        <div className="absolute inset-0 flex flex-col justify-between items-center py-16 md:py-20 px-6 pointer-events-none z-10">
+          <div className="pt-4 md:pt-8 text-center">
+            <span className="text-xs tracking-widest text-[#A4A5A0] uppercase font-mono">
               Interactive Typography Playground
             </span>
           </div>
@@ -191,7 +277,7 @@ export function App(): React.JSX.Element {
           <div className="my-auto h-32 md:h-44" aria-hidden="true" />
 
           {/* Bottom CTA Block */}
-          <div className="flex flex-col items-center space-y-4 max-w-md text-center pointer-events-auto">
+          <div className="flex flex-col items-center space-y-4 max-w-md text-center pointer-events-auto pb-4">
             <p className="text-xs md:text-sm text-[#A4A5A0] leading-relaxed">
               Turn anything you type into thousands of living particles. Push them, pull them, scatter them — and watch them return.
             </p>
@@ -199,7 +285,7 @@ export function App(): React.JSX.Element {
             <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
               <button
                 onClick={handleStartPlaying}
-                className="px-6 py-2.5 rounded-full bg-[#F3F1EA] text-[#090A0A] font-medium text-xs md:text-sm hover:bg-[#D8C9AD] transition-colors shadow-lg focus:outline-none"
+                className="px-6 py-2.5 rounded-full bg-[#F3F1EA] text-[#090A0A] font-semibold text-xs md:text-sm hover:bg-[#D8C9AD] transition-colors shadow-lg focus:outline-none"
               >
                 Start playing
               </button>
@@ -208,7 +294,7 @@ export function App(): React.JSX.Element {
               </span>
             </div>
 
-            <div className="pt-4 text-[10px] md:text-xs tracking-wider text-[#676A68] uppercase">
+            <div className="pt-3 text-[10px] md:text-xs tracking-wider text-[#676A68] uppercase font-mono">
               Type to create · Move to disturb · Drag to reshape · Release to reform
             </div>
           </div>
@@ -217,8 +303,11 @@ export function App(): React.JSX.Element {
 
       {/* Active Play Interface */}
       {appState === 'active' && (
-        <div className="absolute bottom-8 left-0 right-0 flex flex-col items-center px-4 pointer-events-none z-10">
-          <div className="w-full max-w-md flex items-center bg-[#090A0A]/85 backdrop-blur-sm border border-[#676A68]/40 rounded-full px-4 py-2 pointer-events-auto shadow-2xl focus-within:border-[#D8C9AD]">
+        <div
+          className="absolute left-0 right-0 flex flex-col items-center px-4 pointer-events-none z-10 transition-all duration-150"
+          style={{ bottom: `${viewportBottomOffset}px` }}
+        >
+          <div className="w-full max-w-md flex items-center bg-[#090A0A]/85 backdrop-blur-md border border-[#676A68]/40 rounded-full px-4 py-2 pointer-events-auto shadow-2xl focus-within:border-[#D8C9AD]">
             <input
               ref={inputRef}
               type="text"
@@ -226,7 +315,6 @@ export function App(): React.JSX.Element {
               onChange={handleInputChange}
               onKeyDown={handleInputKeyDown}
               placeholder="Type something."
-              maxLength={TEXT_CONFIG.maxGraphemes}
               aria-label="Text to render as particles"
               className="flex-1 bg-transparent border-none text-sm text-[#F3F1EA] placeholder-[#676A68] focus:outline-none px-2"
             />
@@ -246,18 +334,20 @@ export function App(): React.JSX.Element {
             </span>
           </div>
 
-          <div className="mt-3 text-[10px] tracking-wider text-[#676A68] uppercase pointer-events-none">
+          <div className="mt-3 text-[10px] tracking-wider text-[#676A68] uppercase font-mono pointer-events-none">
             {phrase ? 'Move · Drag · Hold · Circle · Flick · Release' : 'Type something to begin'}
           </div>
         </div>
       )}
 
-      {/* Accessible Help Modal */}
+      {/* Accessible Help Modal with Focus Trap */}
       {showHelp && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="help-title"
+          ref={helpDialogRef}
+          onKeyDown={handleHelpKeyDown}
           className="absolute inset-0 bg-[#090A0A]/90 backdrop-blur-md flex items-center justify-center p-6 z-50 pointer-events-auto"
         >
           <div className="max-w-md w-full bg-[#090A0A] border border-[#676A68]/50 rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl">
@@ -266,7 +356,8 @@ export function App(): React.JSX.Element {
                 How to play with AFTERTYPE
               </h2>
               <button
-                onClick={() => setShowHelp(false)}
+                ref={helpCloseBtnRef}
+                onClick={closeHelp}
                 aria-label="Close help"
                 className="text-sm text-[#A4A5A0] hover:text-[#F3F1EA] p-1 focus:outline-none"
               >
@@ -293,8 +384,8 @@ export function App(): React.JSX.Element {
               </button>
 
               <button
-                onClick={() => setShowHelp(false)}
-                className="px-4 py-1.5 rounded-full bg-[#F3F1EA] text-[#090A0A] text-xs font-medium hover:bg-[#D8C9AD] transition-colors focus:outline-none"
+                onClick={closeHelp}
+                className="px-4 py-1.5 rounded-full bg-[#F3F1EA] text-[#090A0A] text-xs font-semibold hover:bg-[#D8C9AD] transition-colors focus:outline-none"
               >
                 Got it
               </button>
@@ -307,4 +398,3 @@ export function App(): React.JSX.Element {
 }
 
 export default App
-

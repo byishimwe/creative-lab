@@ -47,6 +47,29 @@ export interface SampleOptions {
   pixelRatio?: number
 }
 
+// Reusable offscreen canvas across calls to prevent heap churn
+let sharedCanvas: HTMLCanvasElement | OffscreenCanvas | null = null
+let sharedCtx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null = null
+
+function getSharedCanvas(width: number, height: number): [HTMLCanvasElement | OffscreenCanvas | null, CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null] {
+  if (typeof OffscreenCanvas !== 'undefined') {
+    if (!sharedCanvas || sharedCanvas.width !== width || sharedCanvas.height !== height) {
+      sharedCanvas = new OffscreenCanvas(width, height)
+      sharedCtx = sharedCanvas.getContext('2d', { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D | null
+    }
+    return [sharedCanvas, sharedCtx]
+  } else if (typeof document !== 'undefined') {
+    if (!sharedCanvas || sharedCanvas.width !== width || sharedCanvas.height !== height) {
+      sharedCanvas = document.createElement('canvas')
+      sharedCanvas.width = width
+      sharedCanvas.height = height
+      sharedCtx = (sharedCanvas as HTMLCanvasElement).getContext('2d', { willReadFrequently: true })
+    }
+    return [sharedCanvas, sharedCtx]
+  }
+  return [null, null]
+}
+
 export function sampleTextTargets(text: string, options: SampleOptions): TextTargetLayout {
   const {
     stageWidth,
@@ -54,7 +77,7 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     targetCount,
     isIntro = false,
     fontFamily = isIntro ? TEXT_CONFIG.introFontFamily : TEXT_CONFIG.activeFontFamily,
-    fontWeight = isIntro ? 'normal' : 800,
+    fontWeight = isIntro ? 'normal' : TEXT_CONFIG.activeFontWeight,
     pixelRatio = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1,
   } = options
 
@@ -74,7 +97,7 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
   let lines: string[] = []
   if (isIntro) {
     lines = ['Words are made', 'to move.']
-  } else if (text.length > 14 && text.includes(' ')) {
+  } else if (text.length > 13 && text.includes(' ')) {
     const words = text.split(' ')
     const mid = Math.ceil(words.length / 2)
     lines = [words.slice(0, mid).join(' '), words.slice(mid).join(' ')]
@@ -82,35 +105,27 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     lines = [text]
   }
 
-  // Calculate suitable font size based on stage bounds
-  const maxWidthAllowed = stageWidth * (isIntro ? 0.72 : 0.78)
-  const maxHeightAllowed = stageHeight * (isIntro ? 0.36 : 0.44)
+  // Generous editorial typography bounds
+  const maxWidthAllowed = stageWidth * (isIntro ? 0.76 : 0.82)
+  const maxHeightAllowed = stageHeight * (isIntro ? 0.40 : 0.48)
 
-  // Use OffscreenCanvas if available, else standard HTMLCanvasElement
-  let canvas: HTMLCanvasElement | OffscreenCanvas | null = null
-  let ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null = null
+  const cWidth = Math.max(200, Math.floor(stageWidth * pixelRatio))
+  const cHeight = Math.max(200, Math.floor(stageHeight * pixelRatio))
 
-  if (typeof OffscreenCanvas !== 'undefined') {
-    canvas = new OffscreenCanvas(Math.max(200, Math.floor(stageWidth * pixelRatio)), Math.max(200, Math.floor(stageHeight * pixelRatio)))
-    ctx = canvas.getContext('2d', { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D | null
-  } else if (typeof document !== 'undefined') {
-    canvas = document.createElement('canvas')
-    canvas.width = Math.max(200, Math.floor(stageWidth * pixelRatio))
-    canvas.height = Math.max(200, Math.floor(stageHeight * pixelRatio))
-    ctx = canvas.getContext('2d', { willReadFrequently: true })
-  }
+  const [canvas, ctx] = getSharedCanvas(cWidth, cHeight)
 
   if (!ctx || !canvas) {
-    // Fallback for non-canvas environments (e.g., pure node unit tests)
+    // Fallback for non-canvas environments (e.g. pure node test)
     return generateDeterministicFallbackTargets(text, targetCount, stageWidth, stageHeight)
   }
 
-  // Binary search or iterative fit for font size
-  let low = 16
-  let high = Math.min(stageWidth * 0.28, stageHeight * 0.45)
+  // Binary search for optimal, prominent editorial font size
+  let low = 18
+  let high = Math.min(stageWidth * 0.32, stageHeight * 0.48)
   let bestFontSize = low
+  let measuredMaxLineWidth = 0
 
-  for (let iter = 0; iter < 8; iter++) {
+  for (let iter = 0; iter < 9; iter++) {
     const mid = (low + high) / 2
     ctx.font = `${fontWeight} ${mid * pixelRatio}px ${fontFamily}`
     let maxLineWidth = 0
@@ -122,18 +137,17 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
 
     if (maxLineWidth <= maxWidthAllowed * pixelRatio && totalHeight <= maxHeightAllowed * pixelRatio) {
       bestFontSize = mid
+      measuredMaxLineWidth = maxLineWidth
       low = mid
     } else {
       high = mid
     }
   }
 
-  const chosenFontSize = Math.max(24, Math.floor(bestFontSize))
+  const chosenFontSize = Math.max(26, Math.floor(bestFontSize))
   const scaledFontSize = chosenFontSize * pixelRatio
-  const lineHeight = scaledFontSize * (isIntro ? 1.18 : 1.12)
+  const lineHeight = scaledFontSize * (isIntro ? 1.20 : 1.12)
 
-  const cWidth = canvas.width
-  const cHeight = canvas.height
   ctx.clearRect(0, 0, cWidth, cHeight)
   ctx.fillStyle = '#FFFFFF'
   ctx.textAlign = 'center'
@@ -148,7 +162,21 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     ctx.fillText(lines[i], cWidth / 2, lineY)
   }
 
-  const imgData = ctx.getImageData(0, 0, cWidth, cHeight)
+  // Scan only the bounded bounding box of text for 5x performance
+  const scanPadX = Math.ceil(scaledFontSize * 0.5)
+  const scanPadY = Math.ceil(scaledFontSize * 0.4)
+  const scanMinX = Math.max(0, Math.floor(cWidth / 2 - measuredMaxLineWidth / 2 - scanPadX))
+  const scanMaxX = Math.min(cWidth, Math.ceil(cWidth / 2 + measuredMaxLineWidth / 2 + scanPadX))
+  const scanMinY = Math.max(0, Math.floor(startY - scanPadY))
+  const scanMaxY = Math.min(cHeight, Math.ceil(startY + (lines.length - 1) * lineHeight + scanPadY))
+  const scanW = scanMaxX - scanMinX
+  const scanH = scanMaxY - scanMinY
+
+  if (scanW <= 0 || scanH <= 0) {
+    return generateDeterministicFallbackTargets(text, targetCount, stageWidth, stageHeight)
+  }
+
+  const imgData = ctx.getImageData(scanMinX, scanMinY, scanW, scanH)
   const data = imgData.data
 
   // Collect filled pixels
@@ -158,16 +186,18 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
   let minY = cHeight
   let maxY = 0
 
-  for (let y = 0; y < cHeight; y += 1) {
-    for (let x = 0; x < cWidth; x += 1) {
-      const idx = (y * cWidth + x) * 4
+  for (let y = 0; y < scanH; y += 1) {
+    const globalY = scanMinY + y
+    for (let x = 0; x < scanW; x += 1) {
+      const globalX = scanMinX + x
+      const idx = (y * scanW + x) * 4
       const alpha = data[idx + 3]
-      if (alpha > 50) {
-        filledPixels.push(x, y, alpha)
-        if (x < minX) minX = x
-        if (x > maxX) maxX = x
-        if (y < minY) minY = y
-        if (y > maxY) maxY = y
+      if (alpha > 48) {
+        filledPixels.push(globalX, globalY, alpha)
+        if (globalX < minX) minX = globalX
+        if (globalX > maxX) maxX = globalX
+        if (globalY < minY) minY = globalY
+        if (globalY > maxY) maxY = globalY
       }
     }
   }
@@ -178,7 +208,7 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
   }
 
   // Sample target positions with stratified jitter
-  const activeCount = Math.min(targetCount, totalFilled > 0 ? targetCount : 0)
+  const activeCount = Math.min(targetCount, totalFilled)
   const step = totalFilled / activeCount
 
   // Seeded deterministic pseudo-random generator
@@ -194,22 +224,22 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     const px = filledPixels[pxIdx]
     const py = filledPixels[pxIdx + 1]
 
-    // Convert canvas coords (0 to cWidth, 0 to cHeight) to centered stage coords (-stageWidth/2 to stageWidth/2, etc.)
-    const jitterX = (nextRand() - 0.5) * 1.2
-    const jitterY = (nextRand() - 0.5) * 1.2
+    // Convert canvas coords (0 to cWidth, 0 to cHeight) to centered stage coords
+    const jitterX = (nextRand() - 0.5) * 1.4
+    const jitterY = (nextRand() - 0.5) * 1.4
 
-    const stageX = ((px + jitterX) / pixelRatio) - (stageWidth / 2)
+    const stageX = (px + jitterX) / pixelRatio - stageWidth / 2
     // Flip Y for WebGL coordinates
-    const stageY = ((stageHeight / 2) - ((py + jitterY) / pixelRatio))
+    const stageY = stageHeight / 2 - (py + jitterY) / pixelRatio
 
     targets[i * 3] = stageX
     targets[i * 3 + 1] = stageY
     targets[i * 3 + 2] = 0
   }
 
-  // Any surplus targets beyond activeCount are placed near random active targets but marked sleeping
+  // Any surplus targets beyond activeCount are placed near active targets but marked sleeping (-9999)
   for (let i = activeCount; i < targetCount; i++) {
-    const source = (i % activeCount) * 3
+    const source = (i % Math.max(1, activeCount)) * 3
     targets[i * 3] = targets[source] + (nextRand() - 0.5) * 4
     targets[i * 3 + 1] = targets[source + 1] + (nextRand() - 0.5) * 4
     targets[i * 3 + 2] = -9999 // indicator for sleeping/dim
@@ -221,10 +251,10 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     bounds: {
       width: (maxX - minX) / pixelRatio,
       height: (maxY - minY) / pixelRatio,
-      minX: (minX / pixelRatio) - (stageWidth / 2),
-      maxX: (maxX / pixelRatio) - (stageWidth / 2),
-      minY: (stageHeight / 2) - (maxY / pixelRatio),
-      maxY: (stageHeight / 2) - (minY / pixelRatio),
+      minX: minX / pixelRatio - stageWidth / 2,
+      maxX: maxX / pixelRatio - stageWidth / 2,
+      minY: stageHeight / 2 - maxY / pixelRatio,
+      maxY: stageHeight / 2 - minY / pixelRatio,
     },
     fontSize: chosenFontSize,
     lines,
@@ -239,7 +269,7 @@ function generateDeterministicFallbackTargets(
 ): TextTargetLayout {
   const targets = new Float32Array(targetCount * 3)
   const charCount = Math.max(1, text.length)
-  const charWidth = Math.min(60, stageWidth * 0.7 / charCount)
+  const charWidth = Math.min(70, (stageWidth * 0.75) / charCount)
   const startX = -(charCount * charWidth) / 2
 
   for (let i = 0; i < targetCount; i++) {

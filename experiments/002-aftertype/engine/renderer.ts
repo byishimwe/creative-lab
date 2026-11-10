@@ -26,7 +26,6 @@ export class AftertypeRenderer {
   private velocityAttr: BufferAttribute
 
   constructor(canvas: HTMLCanvasElement, width: number, height: number, particles: ParticleSystem) {
-
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: true,
@@ -66,6 +65,7 @@ export class AftertypeRenderer {
       uniforms: {
         uColorBase: { value: new Color(PALETTE.primary) },
         uColorAccent: { value: new Color(PALETTE.accent) },
+        uPixelRatio: { value: dpr },
       },
       vertexShader: `
         in float aAlpha;
@@ -73,6 +73,7 @@ export class AftertypeRenderer {
         in vec3 aVelocity;
         out float vAlpha;
         out float vEnergy;
+        uniform float uPixelRatio;
 
         void main() {
           vAlpha = aAlpha;
@@ -80,7 +81,7 @@ export class AftertypeRenderer {
           vEnergy = clamp(speed / 450.0, 0.0, 1.0);
           vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mvPosition;
-          gl_PointSize = aSize * (1.0 + vEnergy * 0.4);
+          gl_PointSize = aSize * uPixelRatio * (1.0 + vEnergy * 0.45);
         }
       `,
       fragmentShader: `
@@ -93,11 +94,12 @@ export class AftertypeRenderer {
 
         void main() {
           vec2 coord = gl_PointCoord - vec2(0.5);
-          float distSq = dot(coord, coord);
-          if (distSq > 0.25) discard;
+          float dist = length(coord);
+          if (dist > 0.5 || vAlpha <= 0.005) discard;
 
-          float edge = smoothstep(0.5, 0.35, sqrt(distSq));
-          vec3 col = mix(uColorBase, uColorAccent, vEnergy * 0.45);
+          // Mathematically well-defined antialiased circular edge (no reversed smoothstep)
+          float edge = 1.0 - smoothstep(0.28, 0.5, dist);
+          vec3 col = mix(uColorBase, uColorAccent, vEnergy * 0.5);
           fragColor = vec4(col, vAlpha * edge);
         }
       `,
@@ -120,6 +122,7 @@ export class AftertypeRenderer {
     const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2.0)
     this.renderer.setPixelRatio(dpr)
     this.renderer.setSize(width, height)
+    this.material.uniforms.uPixelRatio.value = dpr
   }
 
   public render(): void {

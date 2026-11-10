@@ -8,36 +8,46 @@ export const PALETTE = {
 
 export const SIMULATION_CONFIG = {
   desktopParticleCount: 14000,
-  mobileParticleCount: 6000,
+  mobileParticleCount: 6500,
   minParticleCount: 4000,
   maxParticleCount: 16000,
 
-  springStiffness: 160.0,
-  damping: 13.5,
+  // Dynamics: Balanced for dramatic, expressive distortion and satisfying ~0.8s recovery
+  springStiffness: 52.0,
+  damping: 9.8,
 
-  hoverRadiusRatio: 0.11,
-  hoverForce: 340.0,
+  // Hover: Smooth, perceptible wake through letters
+  hoverRadiusRatio: 0.16,
+  hoverForce: 3200.0,
 
-  dragRadiusRatio: 0.16,
-  dragForce: 520.0,
-  dragShear: 0.22,
+  // Drag: Pulls flowing ribbons tens of pixels away
+  dragRadiusRatio: 0.22,
+  dragForce: 3800.0,
+  dragShear: 0.36,
 
+  // Hold: Tight, swirling gravitational cluster
   holdDelayMs: 280,
-  holdRadiusRatio: 0.18,
-  holdAttraction: 580.0,
-  holdOrbitForce: 190.0,
+  holdRadiusRatio: 0.22,
+  holdAttraction: 3400.0,
+  holdOrbitForce: 850.0,
 
-  vortexRadiusRatio: 0.22,
-  vortexStrength: 720.0,
+  // Vortex: Strong, unmistakable clockwise/counterclockwise whorl
+  vortexRadiusRatio: 0.28,
+  vortexStrength: 4800.0,
   vortexHeadingWindowMs: 400,
 
+  // Flick: Crisp, localized velocity shockwave
   flickVelocityThreshold: 0.85,
-  flickBurstForce: 1150.0,
-  burstDurationMs: 260,
+  flickBurstImpulse: 620.0,
+  burstDurationMs: 280,
   burstCooldownMs: 320,
 
+  // Point rendering aesthetics
+  basePointSize: 3.2,
+  maxPointSize: 5.6,
+
   maxDeltaTime: 1 / 30,
-  returnConvergenceEpsilon: 0.001,
+  returnConvergenceEpsilon: 0.15,
 } as const
 
 export const TEXT_CONFIG = {
@@ -46,4 +56,5 @@ export const TEXT_CONFIG = {
   samplePhrase: 'HELLO',
   introFontFamily: "'Instrument Serif', serif",
   activeFontFamily: "'Instrument Sans', sans-serif",
+  activeFontWeight: 700,
 } as const
