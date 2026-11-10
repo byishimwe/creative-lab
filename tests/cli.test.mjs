@@ -35,7 +35,7 @@ test('generator creates independent DOM, WebGL and Hybrid entries and verifies t
     for (const folder of folders) {
       const location = join(temp, 'experiments', folder)
       const { title } = JSON.parse(readFileSync(join(location, 'metadata.json'), 'utf8'))
-      const readme = readFileSync(join(location, 'README.md'), 'utf8')
+      const readme = readFileSync(join(location, 'README.md'), 'utf8').replaceAll('\r\n', '\n')
       assert.ok(readme.startsWith(`# ${title}\n`))
       assert.ok(readme.includes(`http://localhost:5173/experiments/${folder}/`))
       assert.deepEqual([...readme.matchAll(/^## (.+)$/gm)].map((match) => match[1]), [
