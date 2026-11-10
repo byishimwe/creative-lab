@@ -1,0 +1,21 @@
+{
+  "id": 2,
+  "slug": "002-aftertype",
+  "title": "Aftertype",
+  "type": "hybrid",
+  "date": "2026-11-10",
+  "description": "Type anything and shape thousands of living particles with your hands.",
+  "status": "draft",
+  "cover": "/covers/002-aftertype.webp",
+  "demoUrl": null,
+  "postUrl": null,
+  "publishedAt": null,
+  "tags": [
+    "typography",
+    "particles",
+    "interaction",
+    "motion",
+    "creative-coding"
+  ],
+  "notes": "Interactive typography that responds to push, drag, gather, swirl, flick and reassembly."
+}
