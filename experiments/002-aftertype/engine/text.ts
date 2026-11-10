@@ -164,7 +164,6 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
   let high = Math.min(stageWidth * 0.32, stageHeight * 0.48)
   let bestFontSize = low
   let bestLines: string[] = [text]
-  let measuredMaxLineWidth = 0
 
   for (let iter = 0; iter < 12; iter++) {
     const mid = (low + high) / 2
@@ -173,7 +172,6 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     if (maxLineWidth <= maxWidthAllowed * pixelRatio && totalHeight <= maxHeightAllowed * pixelRatio) {
       bestFontSize = mid
       bestLines = wrappedLines
-      measuredMaxLineWidth = maxLineWidth
       low = mid
     } else {
       high = mid
@@ -199,13 +197,52 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     ctx.fillText(lines[i], cWidth / 2, lineY)
   }
 
-  // Scan only the bounded bounding box of text for 5x performance
-  const scanPadX = Math.ceil(scaledFontSize * 0.5)
-  const scanPadY = Math.ceil(scaledFontSize * 0.4)
-  const scanMinX = Math.max(0, Math.floor(cWidth / 2 - measuredMaxLineWidth / 2 - scanPadX))
-  const scanMaxX = Math.min(cWidth, Math.ceil(cWidth / 2 + measuredMaxLineWidth / 2 + scanPadX))
-  const scanMinY = Math.max(0, Math.floor(startY - scanPadY))
-  const scanMaxY = Math.min(cHeight, Math.ceil(startY + (lines.length - 1) * lineHeight + scanPadY))
+  // Calculate precise, measured pixel-accurate glyph bounds using actualBoundingBox metrics
+  const safetyMargin = Math.max(4, Math.ceil(pixelRatio * 4))
+  let left = Infinity
+  let right = -Infinity
+  let top = Infinity
+  let bottom = -Infinity
+  let metricsSupported = true
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    const lineY = startY + i * lineHeight
+    const m = ctx.measureText(line)
+    const values = [
+      m.actualBoundingBoxLeft,
+      m.actualBoundingBoxRight,
+      m.actualBoundingBoxAscent,
+      m.actualBoundingBoxDescent,
+    ]
+    if (!values.every(Number.isFinite)) {
+      metricsSupported = false
+      break
+    }
+    left = Math.min(left, cWidth / 2 - m.actualBoundingBoxLeft)
+    right = Math.max(right, cWidth / 2 + m.actualBoundingBoxRight)
+    top = Math.min(top, lineY - m.actualBoundingBoxAscent)
+    bottom = Math.max(bottom, lineY + m.actualBoundingBoxDescent)
+  }
+
+  let scanMinX: number
+  let scanMaxX: number
+  let scanMinY: number
+  let scanMaxY: number
+
+  if (metricsSupported && Number.isFinite(left) && Number.isFinite(right) && Number.isFinite(top) && Number.isFinite(bottom)) {
+    scanMinX = Math.max(0, Math.floor(left - safetyMargin))
+    scanMaxX = Math.min(cWidth, Math.ceil(right + safetyMargin))
+    scanMinY = Math.max(0, Math.floor(top - safetyMargin))
+    scanMaxY = Math.min(cHeight, Math.ceil(bottom + safetyMargin))
+  } else {
+    // Reliable fallback for browsers without actualBoundingBox metrics: scan full canvas or generous extent
+    scanMinX = 0
+    scanMaxX = cWidth
+    scanMinY = 0
+    scanMaxY = cHeight
+  }
+
   const scanW = scanMaxX - scanMinX
   const scanH = scanMaxY - scanMinY
 

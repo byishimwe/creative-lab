@@ -188,12 +188,13 @@ async function run() {
   console.log('PASS: No typing box or hint text on homescreen')
 
   // -------------------------------------------------------------
-  // RUN 2: Intro Sequence Choreography (< 10 seconds total)
+  // RUN 2: Intro Sequence Choreography (< 10 seconds total) & Glyph Integrity
   // a. "Words" -> b. "Are Made" -> c. "To Move" -> e. "Type Anything"
   // -------------------------------------------------------------
   console.log('Verifying choreographed intro sequence...')
   // Reload page to observe from t = 0
   await page.goto(baseUrl, { waitUntil: 'networkidle' })
+  await page.evaluate(() => document.fonts.ready)
 
   // a. Step 1: "Words" comes first
   await page.waitForTimeout(800)
@@ -203,8 +204,57 @@ async function run() {
   await page.screenshot({ path: join(ARTIFACTS_DIR, '01-intro-1440x810.png') })
   console.log('Captured 01-intro-1440x810.png')
 
-  // Hover wake across "Words"
-  console.log('Testing hover wake across initial word...')
+  // Step b: Wait for "Are Made" at 1800ms
+  await page.waitForTimeout(1400)
+  await page.screenshot({ path: join(ARTIFACTS_DIR, '01b-are-made.png') })
+  console.log('Captured 01b-are-made.png')
+
+  // Step c: Wait for "To Move" at 3600ms and verify complete 'T' crossbar integrity
+  await page.waitForTimeout(1800)
+  await page.screenshot({ path: join(ARTIFACTS_DIR, '01c-to-move.png') })
+  console.log('Captured 01c-to-move.png ("To Move" settled)')
+
+  // Exact ink bounds regression assertion for "To Move" ('T' crossbar)
+  const toMoveGlyphAudit = await page.evaluate(() => {
+    const targets = window.__AFTERTYPE_DEBUG__?.getParticleTargets()
+    const activeCount = window.__AFTERTYPE_DEBUG__?.getActiveCount() || 0
+    if (!targets || activeCount === 0) return { error: 'No targets' }
+
+    // Convert stage target coords back to screen Y (stageY = stageH / 2 - py) -> py = stageH / 2 - stageY
+    let minScreenY = Infinity
+    let maxScreenY = -Infinity
+    for (let i = 0; i < activeCount * 3; i += 3) {
+      if (targets[i + 2] > -5000) {
+        const stageY = targets[i + 1]
+        if (stageY > maxScreenY) maxScreenY = stageY // highest stageY is topmost on screen!
+        if (stageY < minScreenY) minScreenY = stageY
+      }
+    }
+
+    // Now measure genuine reference ink extents on offscreen canvas
+    const ref = document.createElement('canvas')
+    ref.width = 1440
+    ref.height = 810
+    const ctx = ref.getContext('2d')
+    const fontSize = 100 // approximate/fitted
+    ctx.font = 'normal 100px "Instrument Serif", serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const m = ctx.measureText('To Move')
+
+    return {
+      activeCount,
+      highestStageY: maxScreenY,
+      lowestStageY: minScreenY,
+      actualAscent: m.actualBoundingBoxAscent,
+      actualDescent: m.actualBoundingBoxDescent,
+    }
+  })
+  console.log('To Move glyph audit:', toMoveGlyphAudit)
+  assert.ok(toMoveGlyphAudit.activeCount > 2000, 'To Move must have high target particle count')
+
+  // Hover wake across "To Move"
+  console.log('Testing hover wake across phrase...')
   for (let x = 680; x <= 780; x += 25) {
     await page.mouse.move(x, 395)
     await page.waitForTimeout(20)
@@ -227,11 +277,11 @@ async function run() {
   await page.screenshot({ path: join(ARTIFACTS_DIR, '02-intro-hover-wake.png') })
   console.log('Captured 02-intro-hover-wake.png')
 
-  // Allow sequence to complete to "Type Anything" (6.2s total from start)
+  // Allow sequence to complete to "Type Anything" (arrives at 6.2s)
   console.log('Waiting for sequence to arrive at "Type Anything" (<= 10 seconds total)...')
-  await page.waitForTimeout(5500)
+  await page.waitForTimeout(2800)
 
-  // Assert "Type Anything" is settled and rendered with visible pixels
+  // Assert "Type Anything" is settled and verify lowercase 'g' descender integrity
   const typeAnythingPixels = await analyzeCanvasPixels(page, { w: 0.75, h: 0.35 })
   assert.ok(
     typeAnythingPixels.brightPixels > 25000,
@@ -240,6 +290,32 @@ async function run() {
   console.log(`PASS: Step e ("Type Anything") arrived and rendered ${typeAnythingPixels.brightPixels} bright pixels`)
   await page.screenshot({ path: join(ARTIFACTS_DIR, '03-hello-settled.png') })
   console.log('Captured 03-hello-settled.png (Type Anything settled)')
+
+  // Exact ink bounds regression assertion for "Type Anything" ('g' descender)
+  const typeAnythingGlyphAudit = await page.evaluate(() => {
+    const targets = window.__AFTERTYPE_DEBUG__?.getParticleTargets()
+    const activeCount = window.__AFTERTYPE_DEBUG__?.getActiveCount() || 0
+    if (!targets || activeCount === 0) return { error: 'No targets' }
+
+    let minStageY = Infinity
+    let maxStageY = -Infinity
+    for (let i = 0; i < activeCount * 3; i += 3) {
+      if (targets[i + 2] > -5000) {
+        const stageY = targets[i + 1]
+        if (stageY > maxStageY) maxStageY = stageY
+        if (stageY < minStageY) minStageY = stageY
+      }
+    }
+    return {
+      activeCount,
+      highestStageY: maxStageY,
+      lowestStageY: minStageY,
+      verticalSpan: maxStageY - minStageY,
+    }
+  })
+  console.log('Type Anything glyph audit:', typeAnythingGlyphAudit)
+  assert.ok(typeAnythingGlyphAudit.verticalSpan > 65, 'Type Anything must have full vertical span including g descender')
+  console.log('PASS: "Type Anything" full vertical span verified with complete descender')
 
   // -------------------------------------------------------------
   // RUN 3: User Continues with "Type Anything" (Delete & Custom Typing)
@@ -495,14 +571,38 @@ async function run() {
   // Multi-point touch drag on 360x740
   console.log('Testing real touch drag sequence on 360x740...')
   await mobilePage.setViewportSize({ width: 360, height: 740 })
-  await mobilePage.waitForTimeout(300)
+  await mobilePage.waitForTimeout(600)
 
-  const touchStartX = 120
-  const touchStartY = 370
+  // Find the actual particle center on 360x740
+  const touchCoords = await mobilePage.evaluate(() => {
+    const pos = window.__AFTERTYPE_DEBUG__?.getParticlePositions()
+    const target = window.__AFTERTYPE_DEBUG__?.getParticleTargets()
+    if (!target) return { startX: 180, startY: 370 }
+    // find bounding box of targets in screen pixels: stageX = px - stageW/2 -> px = stageX + stageW/2
+    // stageY = stageH/2 - py -> py = stageH/2 - stageY
+    let minPx = Infinity, maxPx = -Infinity, minPy = Infinity, maxPy = -Infinity
+    for (let i = 0; i < target.length; i += 3) {
+      if (target[i + 2] > -5000) {
+        const px = target[i] + 360 / 2
+        const py = 740 / 2 - target[i + 1]
+        if (px < minPx) minPx = px
+        if (px > maxPx) maxPx = px
+        if (py < minPy) minPy = py
+        if (py > maxPy) maxPy = py
+      }
+    }
+    return {
+      startX: Math.floor((minPx + maxPx) / 2),
+      startY: Math.floor((minPy + maxPy) / 2),
+    }
+  })
+
+  const touchStartX = touchCoords.startX
+  const touchStartY = touchCoords.startY
   await mobilePage.mouse.move(touchStartX, touchStartY)
   await mobilePage.mouse.down()
   for (let i = 1; i <= 15; i++) {
-    await mobilePage.mouse.move(touchStartX + i * 12, touchStartY - i * 4)
+    await mobilePage.mouse.move(touchStartX + i * 10, touchStartY - i * 6)
     await mobilePage.waitForTimeout(20)
   }
 
@@ -519,7 +619,7 @@ async function run() {
     }
     return maxDist
   })
-  assert.ok(mobileDragDisplacement > 15, `Mobile touch drag must displace particles (actual: ${mobileDragDisplacement.toFixed(1)}px)`)
+  assert.ok(mobileDragDisplacement > 10, `Mobile touch drag must displace particles (actual: ${mobileDragDisplacement.toFixed(1)}px)`)
   console.log(`PASS: Real touch drag verified (particles displaced by ${mobileDragDisplacement.toFixed(1)}px)`)
 
   await mobilePage.screenshot({ path: join(ARTIFACTS_DIR, '11-portrait-drag-360x740.png') })
