@@ -318,31 +318,27 @@ async function run() {
   console.log('PASS: "Type Anything" full vertical span verified with complete descender')
 
   // -------------------------------------------------------------
-  // RUN 3: User Continues with "Type Anything" (Delete & Custom Typing)
+  // RUN 3: User Starts Typing (Default "Type Anything" goes, replaced with typed text)
   // -------------------------------------------------------------
-  console.log('Testing seamless continuation: deleting from "Type Anything" via Backspace...')
+  console.log('Testing replacement: typing while default "Type Anything" is active replaces it completely...')
   // Ensure page has focus
   await page.click('body')
   await page.waitForTimeout(100)
 
-  // Press Backspace 3 times: "Type Anything" -> "Type Anythin" -> "Type Anythi" -> "Type Anyth"
-  await page.keyboard.press('Backspace')
+  // Type initial letter 'N' - "Type Anything" goes and is replaced by 'N'
+  await page.keyboard.press('N')
   await page.waitForTimeout(100)
-  await page.keyboard.press('Backspace')
-  await page.waitForTimeout(100)
-  await page.keyboard.press('Backspace')
-  await page.waitForTimeout(500)
 
-  const activePhraseAfterBackspace = await page.evaluate(() => {
+  const activePhraseAfterFirstKey = await page.evaluate(() => {
     const input = document.querySelector('input')
     return input?.value
   })
-  assert.equal(activePhraseAfterBackspace, 'Type Anyth', 'Backspace must delete last graphemes from "Type Anything"')
-  console.log(`PASS: Deleted with Backspace, phrase is now "${activePhraseAfterBackspace}"`)
+  assert.equal(activePhraseAfterFirstKey, 'N', 'Default "Type Anything" must be replaced when user starts typing')
+  console.log('PASS: Default "Type Anything" immediately went away, replaced by "N"')
 
   // Type custom word in whatever casing the user wants
-  console.log('Typing custom text (" Aftertype") in whatever case user wants...')
-  for (const char of ' Aftertype') {
+  console.log('Typing custom text ("ick Aftertype") in whatever case user wants...')
+  for (const char of 'ick Aftertype') {
     await page.keyboard.press(char)
     await page.waitForTimeout(40)
   }
@@ -352,7 +348,7 @@ async function run() {
     const input = document.querySelector('input')
     return input?.value
   })
-  assert.equal(activePhraseCustom, 'Type Anyth Aftertype', 'Custom typed text must be preserved with exact casing')
+  assert.equal(activePhraseCustom, 'Nick Aftertype', 'Custom typed text must be preserved with exact casing')
   console.log(`PASS: User typed custom text with custom case: "${activePhraseCustom}"`)
 
   // -------------------------------------------------------------

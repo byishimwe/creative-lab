@@ -1,70 +1,79 @@
-# AFTERTYPE
-> **Words are made to move.**  
-> Creative Lab 002 — Interactive Typography Playground
+# Aftertype
 
-AFTERTYPE turns anything you type into thousands of living, tactile particles. It is not an animation reel, a generic particle benchmark, or an effect switcher with sliders and presets. It is an interactive material artwork where words behave as elastic, responsive substance: they yield to a passing cursor, stretch into long ribbons along a drag path, gather into swirling clusters when held, whorl under circular gestures, and burst outward under a fast flick — and then, with exquisite spring-damper recovery, reform into crisp, legible typography.
+Creative Lab · Experiment 002 · In Review (feat/002-aftertype)
 
----
+## Live Experience and Route
 
-## 1. Interaction Guide
+- Direct route: `/experiments/002-aftertype/`
+- Local URL: [http://localhost:5173/experiments/002-aftertype/](http://localhost:5173/experiments/002-aftertype/)
+- Base branch: `main`
+- Feature branch: `feat/002-aftertype`
 
-AFTERTYPE requires no mode buttons. Behaviors emerge naturally from gesture dynamics, velocity, and timing:
+## Concept
 
-- **Type / Retype:** Type directly into the visible, accessible field beneath the word, or begin typing printable characters directly from the opening introduction. Existing particles smoothly retarget and morph into the new glyph geometry without tearing or resetting.
-- **Move to Disturb (Hover):** Moving across the letters without pressing creates a soft, elastic wake that separates points and heals as the cursor passes.
-- **Drag to Reshape:** Press and drag to entrain nearby points along your stroke path. Directional momentum and subtle shear forces stretch the word into flowing ribbons.
-- **Hold to Gather:** Rest your pointer or finger in place (~280ms). Nearby points are drawn inward, forming a swirling, breathing cluster around the contact point. Moving slightly while holding carries the cluster.
-- **Circle to Swirl (Vortex):** Move in continuous curves or circles. The gesture engine detects trajectory curvature and rotational direction, driving a localized clockwise or counterclockwise vortex.
-- **Flick to Scatter (Burst):** A rapid swipe across the letters triggers a localized radial shockwave with bounded radius and immediate elastic recovery.
-- **Release to Reform:** Release or stop pointer movement. Damped springs draw every point home into sharp letterforms with zero residual jitter.
+*Words are made to move.* Aftertype turns anything you type into thousands of living, tactile particles. Words behave as an elastic, responsive material: they yield to a passing cursor, stretch into long ribbons along a drag path, gather into swirling clusters when held, whorl under circular gestures, and burst outward under a fast flick — and then, with exquisite spring-damper recovery, reform into crisp, legible typography.
 
-### Keyboard & Accessibility Agency
-- **Tab Sequence:** Natural keyboard navigation between Home, Input, Stage, Help, Clear, and PNG Save actions.
-- **Stage Navigation:** Focus the interactive canvas region to control a virtual pointer using arrow keys, emit a radial pulse with `Space`, or attract points with `Shift + Arrow`.
-- **Text Editing:** Native text editing semantics in the input (Arrow keys, Home/End, Backspace, Selection, Copy/Paste, IME composition). `Enter` commits and blurs focus to the stage without clearing text.
-- **Clear Action:** The `Clear` button empties text, sets an active prompt ("Type something."), and refocuses the field.
-- **About Action:** The `About` button explicitly returns to the introductory headline.
+## Creative Direction
 
----
+The screen is stripped down to pure tactile interaction: no input boxes, no help/about modals, and no hint cards. The stage uses an ultra-deep charcoal background (`#090A0A`) with warm off-white typography particles (`#F3F1EA`) and a prominent primary **Save image** button. 
 
-## 2. Technical Architecture
+The typography features self-hosted Google Fonts:
+- **Instrument Serif** sets the opening poetic sequence: *Words* → *Are Made* → *To Move*.
+- **Instrument Sans (Bold)** sets the interactive user text, beginning with *Type Anything*.
 
-- **WebGL Point Pipeline:** High-performance point rendering powered by Three.js `Points`, `BufferGeometry`, and a bespoke GLSL `ShaderMaterial`. Smooth antialiased circular micro-points rendered with `gl_PointCoord`, `smoothstep`, and velocity-responsive warm glints.
-- **Persistent Buffer Model:** Zero per-frame heap allocations in the physics loop. Position, velocity, target, alpha, and size buffers persist across phrases and resizes.
-- **Typography Sampling Kernel:** Offscreen 2D Canvas rasterization with high DPR support. Balanced 1-line or 2-line layout engine. Stratified jitter / blue-noise sampling inside filled glyph shapes (`alpha > 50`) preserves open counters (`O`, `P`, `B`, `e`) and baseline sharpness.
-- **Force Integrator:** Second-order spring-damper equations ($F = -k \Delta x - c v$) coupled with localized radial repulsion, path-aligned entrainment, vortex cross-products, and impulse bursts. Fixed-step / clamped delta time ($\le 1/30\text{s}$) guarantees stability upon tab resume or frame drops.
-- **Adaptive Density:** ~14,000 active points on desktop viewports; automatically calibrated to 4,000–8,000 points on mobile viewports for fluid 60 FPS performance.
+## Choreographed Opening & Discovery
 
----
+The experience opens with an unhurried, choreographed poetic sequence lasting under 10 seconds:
+1. **Words** (1800ms)
+2. **Are Made** (1800ms)
+3. **To Move** (2600ms lingering pause)
+4. **Type Anything** settles into place.
 
-## 3. Visual Identity & Art Direction
+Visitors discover the tactile typography playground naturally:
+- When the visitor starts typing any letter or character, the default prompt *Type Anything* immediately vanishes and is replaced by the visitor's typed text.
+- Alternatively, pressing **Backspace** clears the prompt to a clean canvas.
+- Visitors can type in any casing they wish (Title Case, uppercase, lowercase, mixed, or emojis).
+- There is **no limit** to the number of words or characters. As phrases grow longer, Aftertype's layout engine automatically wraps lines and scales the typography down smoothly so everything remains centered and visible without requiring any scrolling.
 
-- **Palette:**
-  - Stage Canvas: `#090A0A` (deep near-black)
-  - Primary Points & Copy: `#F3F1EA` (warm off-white)
-  - Secondary Copy: `#A4A5A0` (refined neutral)
-  - Rules & Hairlines: `#676A68` (quiet structure)
-  - Interaction Glint: `#D8C9AD` (subtle warm accent on energetic particles)
-- **Typography:**
-  - Introductory Display: *Instrument Serif* (OFL 1.1), conveying editorial elegance.
-  - Active User Words: *Instrument Sans* (OFL 1.1), bold grotesque letterforms engineered for legible point distribution.
-  - All font assets are bundled locally offline (`.woff2`) with zero external Google Fonts CDN runtime dependencies.
+## Interaction Design & Physics
 
----
+Behaviors emerge naturally from cursor and finger dynamics without mode buttons:
 
-## 4. Local Commands & Route
+| Gesture / Input | Interaction & Physical Response |
+| --- | --- |
+| **Direct Typing** | Type anywhere on the page. On mobile, tap anywhere on the canvas stage to summon the virtual keyboard. Existing particles retarget and morph continuously without tearing or resetting WebGL state. |
+| **Hover Wake** | Moving across the letters without pressing parts the particles into a soft, elastic wake that heals as the cursor passes. |
+| **Drag Ribbon** | Press and drag through the letters to entrain nearby points along your stroke path, stretching the glyphs into long, fluid ribbons. |
+| **Hold to Gather** | Hold in place (~280ms) to gravitationally draw nearby points into a dense, breathing cluster around the pointer. |
+| **Vortex / Swirl** | Trace continuous curves or circles to create a localized clockwise or counterclockwise vortex that whorls points along the gesture heading. |
+| **Flick / Burst** | A rapid swipe across the letters triggers a localized radial shockwave with velocity-responsive warm glints (`#D8C9AD`). |
+| **Spring Reassembly** | Release the pointer and damped springs ($F = -k\Delta x - c v$) draw every particle home into sharp letterforms with zero residual jitter. |
+| **Primary Save Image** | Click or tap the primary **Save image** button in the header to download a high-resolution PNG of your artwork. |
+
+## Technical Architecture
+
+- **Three.js & Custom GLSL Points:** High-performance point rendering with `Points`, `BufferGeometry`, and a bespoke `ShaderMaterial` with antialiased circular micro-points via `gl_PointCoord` and `smoothstep`.
+- **Frustum Culling & Bounding Volume Safety:** `frustumCulled = false` and an infinite bounding sphere guarantee that particles are never culled when moving across screen space.
+- **Measured Pixel-Accurate Glyph Sampling:** `ctx.measureText()` using `actualBoundingBoxLeft`, `actualBoundingBoxRight`, `actualBoundingBoxAscent`, and `actualBoundingBoxDescent` ensures complete typography silhouettes with no clipped serifs, crossbars (such as capital `T`), or descenders (such as lowercase `g`).
+- **Dynamic Multi-Line Wrapping & Binary-Search Fitting:** Word wrapping and multi-iteration binary search guarantee any phrase fits both horizontally ($\le 84\%$) and vertically ($\le 65\%$) across all viewport sizes.
+- **Continuous Buffer Model:** Positions, velocities, targets, and alpha buffers are preserved across phrases. Keystrokes never destroy or recreate the `WebGLRenderer`.
+- **Mobile Touch Emulation:** Responsive `100dvh` layout with touch drag support across mobile portrait (390×844, 360×740), phone landscape (844×390), and tablet (1024×768).
+
+## Local Development & Verification
+
+From the repository root:
 
 ```bash
-# Verify structure and metadata
+# Verify experiment structure and metadata
 npm run lab:check
 
 # Run unit tests
 npm test
 
-# Verify TypeScript
+# Verify TypeScript without emitting
 npm run typecheck
 
-# Full CI check (lab:check + test + typecheck)
+# Full CI validation
 npm run check
 
 # Production build
@@ -72,14 +81,16 @@ npm run build
 
 # Start preview server
 npm run preview
+
+# Comprehensive browser test suite (with real pixel sampling & touch emulation)
+node tests/002-aftertype.browser.mjs
 ```
 
-- Direct Route: `http://localhost:5173/experiments/002-aftertype/`
-- Production Dist Entry: `dist/experiments/002-aftertype/index.html`
+## Experiment Metadata
 
----
-
-## 5. Licensing & Attribution
-
-- **Instrument Serif & Instrument Sans:** Released under the SIL Open Font License 1.1. Locally bundled in `assets/fonts/`.
-- **Artwork & Engine Implementation:** Original creative coding work engineered for Creative Lab.
+- **ID:** `2`
+- **Slug:** `002-aftertype`
+- **Title:** `Aftertype`
+- **Type:** `hybrid`
+- **Status:** `draft` (unmerged on `feat/002-aftertype`, ready for creative review)
+- **Cover:** `/covers/002-aftertype.webp` (high-density WebP capture)

@@ -103,8 +103,8 @@ export default function App(): React.JSX.Element {
         setIsIntro(false)
 
         setPhrase((prev) => {
-          // If still in the intro sequence ("Words", "Are Made", "To Move"), clear to empty
-          if (wasSequenceActive && ['Words', 'Are Made', 'To Move'].includes(prev)) {
+          // If still in the intro sequence or displaying default "Type Anything", clear to empty on backspace
+          if ((wasSequenceActive && ['Words', 'Are Made', 'To Move'].includes(prev)) || prev === 'Type Anything') {
             if (inputRef.current) inputRef.current.value = ''
             return ''
           }
@@ -123,8 +123,8 @@ export default function App(): React.JSX.Element {
         setIsIntro(false)
 
         setPhrase((prev) => {
-          // If user begins typing while intro words are showing, start fresh with typed key
-          if (wasSequenceActive && ['Words', 'Are Made', 'To Move'].includes(prev)) {
+          // If user begins typing while intro words or the default "Type Anything" are showing, start fresh with the typed key
+          if ((wasSequenceActive && ['Words', 'Are Made', 'To Move'].includes(prev)) || prev === 'Type Anything') {
             const initial = normalizeText(e.key, TEXT_CONFIG.maxGraphemes)
             if (inputRef.current) inputRef.current.value = initial
             return initial
@@ -145,7 +145,18 @@ export default function App(): React.JSX.Element {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     cancelIntroTimers()
     setIsIntro(false)
-    const next = normalizeText(e.target.value, TEXT_CONFIG.maxGraphemes)
+    const val = e.target.value
+    // If the input was "Type Anything" and user typed a character, or typed from fresh
+    if (phrase === 'Type Anything' && val !== 'Type Anything') {
+      // If user typed one character while it was "Type Anything"
+      const typedChar = val.replace('Type Anything', '')
+      const freshVal = typedChar.length > 0 ? typedChar : val
+      const next = normalizeText(freshVal, TEXT_CONFIG.maxGraphemes)
+      setPhrase(next)
+      if (inputRef.current) inputRef.current.value = next
+      return
+    }
+    const next = normalizeText(val, TEXT_CONFIG.maxGraphemes)
     setPhrase(next)
   }
 

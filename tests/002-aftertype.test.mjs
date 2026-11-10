@@ -34,7 +34,7 @@ test('1. Text normalization without length limit (preserves emojis and accents, 
   assert.equal(normalizeText(accented), accented)
 })
 
-test('2. Direct typing from intro preserves initial keypress, handles backspace, and protects buttons', () => {
+test('2. Direct typing from intro and default phrase replaces prompt, handles backspace, and protects buttons', () => {
   let isIntroActive = true
   let phrase = 'Words'
 
@@ -43,17 +43,17 @@ test('2. Direct typing from intro preserves initial keypress, handles backspace,
     if (isInteractive || altKey || ctrlKey || metaKey) return
 
     if (key === 'Backspace') {
-      isIntroActive = false
-      if (['Words', 'Are Made', 'To Move'].includes(phrase)) {
+      if ((isIntroActive && ['Words', 'Are Made', 'To Move'].includes(phrase)) || phrase === 'Type Anything') {
         phrase = ''
       } else {
         phrase = deleteLastGrapheme(phrase)
       }
+      isIntroActive = false
       return
     }
 
     if (key.length === 1 && key.trim().length > 0) {
-      if (isIntroActive && ['Words', 'Are Made', 'To Move'].includes(phrase)) {
+      if ((isIntroActive && ['Words', 'Are Made', 'To Move'].includes(phrase)) || phrase === 'Type Anything') {
         phrase = normalizeText(key)
       } else {
         phrase = normalizeText(phrase + key)
@@ -75,20 +75,27 @@ test('2. Direct typing from intro preserves initial keypress, handles backspace,
   assert.equal(isIntroActive, true)
   assert.equal(phrase, 'Words')
 
-  // Printable single character 'N' on stage starts fresh
-  onGlobalKeyDown('N', 'BODY')
-  assert.equal(isIntroActive, false)
-  assert.equal(phrase, 'N')
+  // When default 'Type Anything' is showing, typing a letter replaces it completely
+  phrase = 'Type Anything'
+  isIntroActive = false
+  onGlobalKeyDown('H', 'BODY')
+  assert.equal(phrase, 'H', 'Typing while "Type Anything" is displayed must replace it with the new letter')
 
   // Continued typing appends
-  onGlobalKeyDown('i', 'BODY')
-  onGlobalKeyDown('c', 'BODY')
-  onGlobalKeyDown('k', 'BODY')
-  assert.equal(phrase, 'Nick')
+  onGlobalKeyDown('E', 'BODY')
+  onGlobalKeyDown('L', 'BODY')
+  onGlobalKeyDown('L', 'BODY')
+  onGlobalKeyDown('O', 'BODY')
+  assert.equal(phrase, 'HELLO')
 
   // Backspace deletes
   onGlobalKeyDown('Backspace', 'BODY')
-  assert.equal(phrase, 'Nic')
+  assert.equal(phrase, 'HELL')
+
+  // Backspacing directly from default 'Type Anything' clears it cleanly
+  phrase = 'Type Anything'
+  onGlobalKeyDown('Backspace', 'BODY')
+  assert.equal(phrase, '', 'Backspacing while "Type Anything" is displayed must clear it to empty')
 })
 
 test('3. Choreographed intro sequence completes in <= 10 seconds: Words -> Are Made -> To Move -> Type Anything', () => {
