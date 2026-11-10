@@ -1,13 +1,16 @@
 # Aftertype
 
-Creative Lab · Experiment 002 · In Review (feat/002-aftertype)
+Creative Lab · Experiment 002 · Published November 10, 2026
 
-## Live Experience and Route
+## Live Experience and Posts
 
-- Direct route: `/experiments/002-aftertype/`
-- Local URL: [http://localhost:5173/experiments/002-aftertype/](http://localhost:5173/experiments/002-aftertype/)
-- Base branch: `main`
-- Feature branch: `feat/002-aftertype`
+- **Public experience:** [Play Aftertype](https://creative-lab-byishimwe.vercel.app/experiments/002-aftertype/)
+- **LinkedIn publication:** [Watch the showcase](https://lnkd.in/p/dYeePcJi)
+- **X publication:** [Watch the showcase](https://x.com/byishimwe/status/2120243681923846362)
+- **Instagram:** No published link recorded yet.
+- **Source:** [Merged PR #2](https://github.com/byishimwe/creative-lab/pull/2) · [Creative Lab](https://github.com/byishimwe/creative-lab)
+- **Direct route:** `/experiments/002-aftertype/`
+- **Local URL:** [http://localhost:5173/experiments/002-aftertype/](http://localhost:5173/experiments/002-aftertype/)
 
 ## Concept
 
@@ -92,5 +95,12 @@ node tests/002-aftertype.browser.mjs
 - **Slug:** `002-aftertype`
 - **Title:** `Aftertype`
 - **Type:** `hybrid`
-- **Status:** `draft` (unmerged on `feat/002-aftertype`, ready for creative review)
+- **Status:** `published` (merged into `main`, with verified public demo and X/LinkedIn publication URLs)
 - **Cover:** `/covers/002-aftertype.webp` (high-density WebP capture)
+
+## Release record
+
+- **Release date:** November 10, 2026 (Africa/Kigali).
+- **Metadata post URL:** [X](https://x.com/byishimwe/status/2120243681923846362) is the canonical `postUrl` used for gallery publication.
+- **Additional social evidence:** [LinkedIn](https://lnkd.in/p/dYeePcJi). Instagram remains unrecorded until a live post URL is available.
+- **Release metadata timestamp:** 2026-11-10T19:58:50.846Z (time entered in GitHub, not an assertion of the social post's exact publication time).
