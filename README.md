@@ -6,6 +6,10 @@ Creative Lab is a collection of standalone experiments in motion, interaction, a
 
 [By Firelight](experiments/001-by-firelight/README.md) is Creative Lab's first published artwork: a WebGL shadow theatre explored by the light of three matches. [Experience it live](https://creative-lab-byishimwe.vercel.app/experiments/001-by-firelight/). Its technical slug is `001-by-firelight`.
 
+## Experiment 002 · Aftertype (Draft)
+
+[Aftertype](experiments/002-aftertype/README.md) is Creative Lab's second artwork, currently in draft: an interactive typography playground where words turn into thousands of living particles that respond to push, drag, gather, swirl, flick, and reassembly. Its direct local route is `/experiments/002-aftertype/`.
+
 ## Run locally
 
 Use Node.js 22.12 or later and npm. By Firelight requires a WebGL-capable browser.
