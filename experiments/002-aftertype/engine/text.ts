@@ -29,20 +29,23 @@ export function deleteLastGrapheme(input: string): string {
   return chars.slice(0, -1).join('')
 }
 
-export function normalizeText(raw: string, maxGraphemes = TEXT_CONFIG.maxGraphemes): string {
+export function normalizeText(raw: string, maxGraphemes: number = TEXT_CONFIG.maxGraphemes): string {
   if (!raw) return ''
   // Replace all control chars and newlines with space
   const normalized = raw.replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ')
-  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-    const segments: string[] = []
-    for (const { segment } of segmenter.segment(normalized)) {
-      segments.push(segment)
-      if (segments.length >= maxGraphemes) break
+  if (maxGraphemes !== Infinity && Number.isFinite(maxGraphemes)) {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+      const segments: string[] = []
+      for (const { segment } of segmenter.segment(normalized)) {
+        segments.push(segment)
+        if (segments.length >= maxGraphemes) break
+      }
+      return segments.join('')
     }
-    return segments.join('')
+    return Array.from(normalized).slice(0, maxGraphemes).join('')
   }
-  return Array.from(normalized).slice(0, maxGraphemes).join('')
+  return normalized
 }
 
 export interface TextTargetLayout {
@@ -109,21 +112,9 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     }
   }
 
-  // Break text into lines if long or contains explicit newline
-  let lines: string[] = []
-  if (text.includes('\n')) {
-    lines = text.split('\n')
-  } else if (text.length > 13 && text.includes(' ')) {
-    const words = text.split(' ')
-    const mid = Math.ceil(words.length / 2)
-    lines = [words.slice(0, mid).join(' '), words.slice(mid).join(' ')]
-  } else {
-    lines = [text]
-  }
-
-  // Generous editorial typography bounds
-  const maxWidthAllowed = stageWidth * (isIntro ? 0.76 : 0.82)
-  const maxHeightAllowed = stageHeight * (isIntro ? 0.40 : 0.48)
+  // Break text into lines dynamically so that text can wrap naturally across multiple lines if needed
+  const maxWidthAllowed = stageWidth * (isIntro ? 0.76 : 0.84)
+  const maxHeightAllowed = stageHeight * (isIntro ? 0.40 : 0.65)
 
   const cWidth = Math.max(200, Math.floor(stageWidth * pixelRatio))
   const cHeight = Math.max(200, Math.floor(stageHeight * pixelRatio))
@@ -135,24 +126,53 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     return generateDeterministicFallbackTargets(text, targetCount, stageWidth, stageHeight)
   }
 
-  // Binary search for optimal, prominent editorial font size
-  let low = 18
+  // Helper to wrap text into lines for a given font size
+  function wrapText(fontSize: number): { lines: string[]; maxLineWidth: number; totalHeight: number } {
+    if (!ctx) return { lines: [text], maxLineWidth: 0, totalHeight: 0 }
+    ctx.font = `${fontWeight} ${fontSize * pixelRatio}px ${fontFamily}`
+    const maxLinePx = maxWidthAllowed * pixelRatio
+    const words = text.split(' ')
+    const wrapped: string[] = []
+    let currentLine = ''
+
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i]
+      const testLine = currentLine ? `${currentLine} ${word}` : word
+      const metrics = ctx.measureText(testLine)
+      if (metrics.width > maxLinePx && currentLine) {
+        wrapped.push(currentLine)
+        currentLine = word
+      } else {
+        currentLine = testLine
+      }
+    }
+    if (currentLine) {
+      wrapped.push(currentLine)
+    }
+
+    let maxW = 0
+    for (const l of wrapped) {
+      const w = ctx.measureText(l).width
+      if (w > maxW) maxW = w
+    }
+    const totalH = wrapped.length * fontSize * (isIntro ? 1.20 : 1.12) * pixelRatio
+    return { lines: wrapped, maxLineWidth: maxW, totalHeight: totalH }
+  }
+
+  // Binary search for optimal font size that fits both horizontally and vertically
+  let low = 8
   let high = Math.min(stageWidth * 0.32, stageHeight * 0.48)
   let bestFontSize = low
+  let bestLines: string[] = [text]
   let measuredMaxLineWidth = 0
 
-  for (let iter = 0; iter < 9; iter++) {
+  for (let iter = 0; iter < 12; iter++) {
     const mid = (low + high) / 2
-    ctx.font = `${fontWeight} ${mid * pixelRatio}px ${fontFamily}`
-    let maxLineWidth = 0
-    for (const line of lines) {
-      const metrics = ctx.measureText(line)
-      if (metrics.width > maxLineWidth) maxLineWidth = metrics.width
-    }
-    const totalHeight = lines.length * mid * 1.15 * pixelRatio
+    const { lines: wrappedLines, maxLineWidth, totalHeight } = wrapText(mid)
 
     if (maxLineWidth <= maxWidthAllowed * pixelRatio && totalHeight <= maxHeightAllowed * pixelRatio) {
       bestFontSize = mid
+      bestLines = wrappedLines
       measuredMaxLineWidth = maxLineWidth
       low = mid
     } else {
@@ -160,7 +180,8 @@ export function sampleTextTargets(text: string, options: SampleOptions): TextTar
     }
   }
 
-  const chosenFontSize = Math.max(26, Math.floor(bestFontSize))
+  const lines = bestLines
+  const chosenFontSize = Math.max(6, Math.floor(bestFontSize))
   const scaledFontSize = chosenFontSize * pixelRatio
   const lineHeight = scaledFontSize * (isIntro ? 1.20 : 1.12)
 

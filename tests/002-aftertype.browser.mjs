@@ -140,13 +140,20 @@ async function run() {
   await page.goto(baseUrl, { waitUntil: 'networkidle' })
   await page.waitForTimeout(600)
 
-  // 1. Assert Brand Name uses Title Case: "Aftertype"
+  // 1. Assert Brand Name and Document Title use Title Case: "Aftertype"
   const brandText = await page.evaluate(() => {
     const btn = document.querySelector('header button[aria-label="Aftertype home"]')
     return btn?.textContent?.trim()
   })
   assert.equal(brandText, 'Aftertype', 'Brand name must use Title Case "Aftertype"')
   console.log('PASS: Brand name displayed in Title Case ("Aftertype")')
+
+  const docTitle = await page.title()
+  assert.ok(
+    docTitle.startsWith('Aftertype'),
+    `Document title must use Title Case "Aftertype" (actual: "${docTitle}")`
+  )
+  console.log(`PASS: Document title is Title Case ("${docTitle}")`)
 
   // 2. Assert "Save image" is a primary button
   const saveBtnClasses = await page.evaluate(() => {

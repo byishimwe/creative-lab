@@ -6,7 +6,7 @@ import { GestureRecognizer } from '../experiments/002-aftertype/engine/gestures.
 import { integrateForces } from '../experiments/002-aftertype/engine/forces.ts'
 import { ParticleSystem } from '../experiments/002-aftertype/engine/particles.ts'
 
-test('1. Text normalization and 24-grapheme ceiling with emojis and accents', () => {
+test('1. Text normalization without length limit (preserves emojis and accents, auto-scales)', () => {
   // Normalization
   assert.equal(normalizeText('Hello\nWorld'), 'Hello World')
   assert.equal(normalizeText('A   B\r\nC\tD'), 'A B C D')
@@ -18,15 +18,20 @@ test('1. Text normalization and 24-grapheme ceiling with emojis and accents', ()
   assert.equal(countGraphemes('✨🎨'), 2)
   assert.equal(countGraphemes('👨‍👩‍👧‍👦'), 1) // Family emoji is 1 grapheme
 
-  // 24-grapheme limit with long string paste
-  const longText = '123456789012345678901234567890'
-  const normalized = normalizeText(longText, 24)
-  assert.equal(countGraphemes(normalized), 24)
-  assert.equal(normalized, '123456789012345678901234')
+  // Without limit (maxGraphemes = Infinity default), long text is preserved in full
+  const longText = '1234567890123456789012345678901234567890'
+  const normalizedInfinite = normalizeText(longText)
+  assert.equal(normalizedInfinite, longText)
+  assert.equal(countGraphemes(normalizedInfinite), 40)
+
+  // Explicit limit parameter still supported if passed
+  const normalizedLimited = normalizeText(longText, 24)
+  assert.equal(countGraphemes(normalizedLimited), 24)
+  assert.equal(normalizedLimited, '123456789012345678901234')
 
   // Complex multi-byte characters and accents preserved
-  const accented = 'Élégance Pure et Simple!'
-  assert.equal(countGraphemes(normalizeText(accented)), 24)
+  const accented = 'Élégance Pure et Simple Sans Limite!'
+  assert.equal(normalizeText(accented), accented)
 })
 
 test('2. Direct typing from intro preserves initial keypress, handles backspace, and protects buttons', () => {

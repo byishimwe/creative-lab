@@ -51,7 +51,7 @@ export const SIMULATION_CONFIG = {
 } as const
 
 export const TEXT_CONFIG = {
-  maxGraphemes: 24,
+  maxGraphemes: Infinity,
   introSequence: [
     { text: 'Words', isIntro: true, durationMs: 1800 },
     { text: 'Are Made', isIntro: true, durationMs: 1800 },
