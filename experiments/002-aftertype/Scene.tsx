@@ -26,6 +26,7 @@ declare global {
       getParticleTargets: () => Float32Array | null
       getParticleAlphas: () => Float32Array | null
       getGestureState: () => unknown
+      getRendererInfo?: () => unknown
     }
   }
 }
@@ -118,6 +119,19 @@ export function Scene({
           getParticleTargets: () => particles ? new Float32Array(particles.targets) : null,
           getParticleAlphas: () => particles ? new Float32Array(particles.alphas) : null,
           getGestureState: () => gesture?.getState() || null,
+          getRendererInfo: () => renderer ? {
+            pointsRendered: renderer.renderer.info.render.points,
+            calls: renderer.renderer.info.render.calls,
+            frustumCulled: renderer.points.frustumCulled,
+            boundingSphere: renderer.geometry.boundingSphere ? {
+              center: [
+                renderer.geometry.boundingSphere.center.x,
+                renderer.geometry.boundingSphere.center.y,
+                renderer.geometry.boundingSphere.center.z,
+              ],
+              radius: renderer.geometry.boundingSphere.radius,
+            } : null,
+          } : null,
         }
       }
 

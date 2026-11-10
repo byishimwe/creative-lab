@@ -7,6 +7,8 @@ import {
   Points,
   Scene,
   ShaderMaterial,
+  Sphere,
+  Vector3,
   WebGLRenderer,
 } from 'three'
 import { PALETTE } from './constants.ts'
@@ -109,6 +111,12 @@ export class AftertypeRenderer {
     })
 
     this.points = new Points(this.geometry, this.material)
+    // CRITICAL: Disable frustum culling. This dynamic 2D typography point simulation covers
+    // the full viewport. When sleeping particles initialize off-screen or off-frustum (z = -9999),
+    // Three.js computes and caches an initial bounding sphere at z = -9999 and subsequently culls all points permanently.
+    // Disabling frustum culling and assigning an infinite bounding volume guarantees points are always rendered.
+    this.points.frustumCulled = false
+    this.geometry.boundingSphere = new Sphere(new Vector3(0, 0, 0), Infinity)
     this.scene.add(this.points)
   }
 
