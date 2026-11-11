@@ -4,18 +4,28 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: creative-lab-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install dependencies
+          cache: npm
+      - name: Install locked dependencies
         run: npm ci
-      - name: Validate experiments and tooling
+      - name: Validate experiment metadata, tests and types
         run: npm run check
-      - name: Build all experiment pages
+      - name: Build and check all experiment routes and assets
         run: npm run build
