@@ -1,0 +1,15 @@
+{
+  "id": 3,
+  "slug": "003-floodplain",
+  "title": "Floodplain",
+  "type": "dom",
+  "date": "2026-11-11",
+  "description": "Carve the land while water flows and bring three thirsty groves back to life.",
+  "status": "draft",
+  "cover": null,
+  "demoUrl": null,
+  "postUrl": null,
+  "publishedAt": null,
+  "tags": ["interactive-landscape", "hydrology", "creative-coding", "sculpting", "simulation"],
+  "notes": "Interaction-first prototype. Continuous water flow, editable terrain and hydrology-driven garden growth. No publication claim."
+}
