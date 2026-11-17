@@ -17,8 +17,8 @@ The gallery's identity, visitor narrative, horizontal exhibition format, visual 
 Use Node.js 22.12 or later and npm. By Firelight requires a WebGL-capable browser.
 
 ~~~sh
-`npm ci`
-`npm run dev`
+npm ci
+npm run dev
 ~~~
 
 Open the gallery at [`localhost:5173`](http://`localhost:5173`/) or go directly to [By Firelight](http://`localhost:5173`/`experiments/``001-by-firelight`/). The development gallery includes drafts. The production gallery lists published experiments, while the build still includes direct routes for drafts.
