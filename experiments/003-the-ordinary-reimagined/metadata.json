@@ -1,0 +1,24 @@
+{
+  "id": 3,
+  "slug": "003-the-ordinary-reimagined",
+  "title": "The Ordinary, Reimagined",
+  "type": "dom",
+  "date": "2026-11-27",
+  "description": "A familiar product is introduced through familiar website conventions, before those conventions give way to a completely different way of experiencing the same product.",
+  "status": "draft",
+  "cover": null,
+  "demoUrl": null,
+  "postUrl": null,
+  "publishedAt": null,
+  "tags": [
+    "cinematic",
+    "distortion",
+    "product-presentation",
+    "interaction",
+    "narrative",
+    "lighting",
+    "AUREN"
+  ],
+  "notes": "An exploration of conventional vs extraordinary product presentation through progressive spatial distortion. Light as Space."
+}
+
