@@ -31,6 +31,12 @@ body {
   font-family: 'Instrument Serif', Georgia, serif;
 }
 
+.auren-wordmark {
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
 /* Preserve 2.5D perspective planes during Remedy-inspired spatial distortion */
 [data-conventional-website] [data-distort-anchor] {
   transform-style: preserve-3d;

@@ -12,91 +12,24 @@
  * - Subtle ambient luminous breathing (image remains static on cursor move)
  */
 
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
 import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.jpg'
-import collectionFloorLamp from '../assets/collection-floor-lamp.jpg'
-import collectionPendant from '../assets/collection-pendant.jpg'
-import collectionWallLight from '../assets/collection-wall-light.jpg'
 
 const NAV_ITEMS = ['Products', 'About', 'Journal', 'Support'] as const
-
-interface CollectionItem {
-  id: string
-  name: string
-  description: string
-  image: string
-}
-
-const COLLECTION_ITEMS: readonly CollectionItem[] = [
-  {
-    id: 'table-lamp',
-    name: 'Auren Table Lamp',
-    description: 'Warm, intimate light for desks, bedside tables, and quiet corners.',
-    image: extraordinaryLampHero,
-  },
-  {
-    id: 'floor-lamp',
-    name: 'Auren Floor Lamp',
-    description: 'Tall, architectural illumination scaled for open living areas.',
-    image: collectionFloorLamp,
-  },
-  {
-    id: 'pendant',
-    name: 'Auren Pendant',
-    description: 'Focused overhead warmth designed for dining tables and gatherings.',
-    image: collectionPendant,
-  },
-  {
-    id: 'wall-light',
-    name: 'Auren Wall Light',
-    description: 'Soft, directional glow that sculpts hallways and vertical surfaces.',
-    image: collectionWallLight,
-  },
-] as const
 
 export function ExtraordinaryWebsite() {
   const rootRef = useRef<HTMLDivElement>(null)
   const ambientHaloRef = useRef<HTMLDivElement>(null)
   const lightSweepRef = useRef<HTMLDivElement>(null)
-  const productsMenuRef = useRef<HTMLLIElement>(null)
-  const openedByClickRef = useRef(false)
-  const productsMenuId = useId()
-
-  const [productsOpen, setProductsOpen] = useState(false)
 
   const transitionTo = useExperienceStore((s) => s.transitionTo)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     e.preventDefault()
-    setProductsOpen(false)
-    openedByClickRef.current = false
   }
-
-  // Close Products dropdown on outside click or Escape
-  useEffect(() => {
-    if (!productsOpen) return
-    const handlePointerDown = (e: PointerEvent) => {
-      if (productsMenuRef.current && !productsMenuRef.current.contains(e.target as Node)) {
-        setProductsOpen(false)
-        openedByClickRef.current = false
-      }
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setProductsOpen(false)
-        openedByClickRef.current = false
-      }
-    }
-    window.addEventListener('pointerdown', handlePointerDown)
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown)
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [productsOpen])
 
   // 1. Coordinated reveal choreography from Breaking -> Revelation -> Final
   useEffect(() => {
@@ -280,120 +213,24 @@ export function ExtraordinaryWebsite() {
           <a
             href="#auren"
             onClick={handleNavClick}
-            className="font-serif text-[26px] sm:text-[30px] tracking-[0.02em] text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+            className="auren-wordmark text-[22px] sm:text-[25px] text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
           >
             Auren
           </a>
 
           <div className="flex items-center gap-6 sm:gap-8 lg:gap-10">
             <ul className="flex items-center gap-5 sm:gap-8 lg:gap-10 text-[13px] font-medium tracking-[0.01em] text-[#F2E5D2]/75">
-              {NAV_ITEMS.map((item) =>
-                item === 'Products' ? (
-                  <li
-                    key={item}
-                    ref={productsMenuRef}
-                    className="relative"
-                    onMouseEnter={() => {
-                      if (!openedByClickRef.current) setProductsOpen(true)
-                    }}
-                    onMouseLeave={() => {
-                      if (!openedByClickRef.current) setProductsOpen(false)
-                    }}
+              {NAV_ITEMS.map((item) => (
+                <li key={item} className={item === 'Products' ? '' : 'hidden md:block'}>
+                  <a
+                    href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
+                    onClick={handleNavClick}
+                    className="py-1 border-b border-transparent hover:text-[#F2E5D2] hover:border-[#E7B775]/45 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
                   >
-                    <button
-                      type="button"
-                      aria-expanded={productsOpen}
-                      aria-haspopup="menu"
-                      aria-controls={productsMenuId}
-                      onClick={() => {
-                        if (productsOpen && openedByClickRef.current) {
-                          openedByClickRef.current = false
-                          setProductsOpen(false)
-                        } else {
-                          openedByClickRef.current = true
-                          setProductsOpen(true)
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 py-1 border-b border-transparent hover:text-[#F2E5D2] hover:border-[#E7B775]/45 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
-                    >
-                      <span>Products</span>
-                      <svg
-                        width="11"
-                        height="11"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                        className={`transition-transform duration-200 ${productsOpen ? 'rotate-180' : ''}`}
-                      >
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                    </button>
-
-                    {/* Light as Space Art-Directed Products Dropdown (2x2 Grid directly below Products) */}
-                    <div
-                      id={productsMenuId}
-                      role="menu"
-                      aria-label="Auren Lighting Collection"
-                      className={`fixed md:absolute left-4 right-4 md:left-1/2 md:right-auto md:-translate-x-1/2 top-16 md:top-full md:pt-3 md:w-[440px] transition-all duration-200 ease-out ${
-                        productsOpen
-                          ? 'opacity-100 translate-y-0 pointer-events-auto'
-                          : 'opacity-0 -translate-y-1.5 pointer-events-none'
-                      }`}
-                    >
-                      <div className="rounded-[14px] border border-[#F2E5D2]/12 bg-[#140F0C]/95 backdrop-blur-xl p-3 sm:p-3.5 shadow-[0_32px_80px_rgba(0,0,0,0.75)]">
-                        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                          {COLLECTION_ITEMS.map((product) => (
-                            <a
-                              key={product.id}
-                              role="menuitem"
-                              href={`#${product.id}`}
-                              onClick={handleNavClick}
-                              className="group relative block text-left rounded-[10px] overflow-hidden border border-[#F2E5D2]/12 bg-[#18120E]/88 hover:bg-[#1D1510] transition-colors duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7B775]"
-                            >
-                              <div className="h-24 sm:h-28 w-full overflow-hidden bg-[#100C09] border-b border-[#F2E5D2]/8">
-                                <img
-                                  src={product.image}
-                                  alt={product.name}
-                                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
-                                />
-                              </div>
-
-                              <div className="p-2.5 sm:p-3">
-                                <div className="flex items-center justify-between gap-2 font-serif text-[14px] sm:text-[15px] leading-tight text-[#F2E5D2] mb-1">
-                                  <span>{product.name}</span>
-                                  <span
-                                    aria-hidden="true"
-                                    className="font-sans text-[12px] text-[#F2E5D2]/50 group-hover:text-[#F2E5D2]/90 group-hover:translate-x-0.5 transition-all duration-200"
-                                  >
-                                    →
-                                  </span>
-                                </div>
-                                <p className="text-[11px] leading-[1.4] text-[#F2E5D2]/68">
-                                  {product.description}
-                                </p>
-                              </div>
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                ) : (
-                  <li key={item} className="hidden md:block">
-                    <a
-                      href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
-                      onClick={handleNavClick}
-                      className="py-1 border-b border-transparent hover:text-[#F2E5D2] hover:border-[#E7B775]/45 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
-                    >
-                      {item}
-                    </a>
-                  </li>
-                )
-              )}
+                    {item}
+                  </a>
+                </li>
+              ))}
             </ul>
 
             <a

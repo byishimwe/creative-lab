@@ -26,16 +26,11 @@ interface DistortNode {
 }
 
 const NAV_ITEMS = ['Products', 'About', 'Journal', 'Support'] as const
-const PRODUCT_LINKS = ['Table Lamp', 'Floor Lamp', 'Pendant', 'Wall Light'] as const
 
 export function ConventionalWebsite() {
   const rootRef = useRef<HTMLDivElement>(null)
-  const productsMenuRef = useRef<HTMLLIElement>(null)
-  const openedByClickRef = useRef(false)
   const mobileMenuId = useId()
-  const productsMenuId = useId()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [productsOpen, setProductsOpen] = useState(false)
 
   const currentState = useExperienceStore((s) => s.currentState)
   const transitionTo = useExperienceStore((s) => s.transitionTo)
@@ -45,40 +40,9 @@ export function ConventionalWebsite() {
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     e.preventDefault()
     setMobileMenuOpen(false)
-    setProductsOpen(false)
-    openedByClickRef.current = false
   }
 
-  // Close menus on outside click or Escape
-  useEffect(() => {
-    if (!productsOpen) return
-    const handlePointerDown = (e: PointerEvent) => {
-      if (productsMenuRef.current && !productsMenuRef.current.contains(e.target as Node)) {
-        setProductsOpen(false)
-        openedByClickRef.current = false
-      }
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setProductsOpen(false)
-        openedByClickRef.current = false
-      }
-    }
-    window.addEventListener('pointerdown', handlePointerDown)
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown)
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [productsOpen])
-
-  // Close menus if distortion or breaking begins
-  useEffect(() => {
-    if (currentState === 'distortion' || currentState === 'breaking') {
-      setMobileMenuOpen(false)
-      setProductsOpen(false)
-    }
-  }, [currentState])
+  // Close mobile menu if distortion or breaking begins
   useEffect(() => {
     if (currentState === 'distortion' || currentState === 'breaking') {
       setMobileMenuOpen(false)
@@ -360,97 +324,23 @@ export function ConventionalWebsite() {
           <a
             href="#auren"
             onClick={handleNavClick}
-            className="font-serif text-[22px] sm:text-[25px] tracking-[0.02em] text-[#1F1B17] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+            className="auren-wordmark text-[22px] sm:text-[25px] text-[#1F1B17] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
           >
             Auren
           </a>
 
           <ul className="hidden md:flex items-center gap-8 lg:gap-10 text-[13px] font-medium tracking-[0.01em] text-[#4C453D]">
-            {NAV_ITEMS.map((item) =>
-              item === 'Products' ? (
-                <li
-                  key={item}
-                  ref={productsMenuRef}
-                  className="relative"
-                  onMouseEnter={() => {
-                    if (!openedByClickRef.current) setProductsOpen(true)
-                  }}
-                  onMouseLeave={() => {
-                    if (!openedByClickRef.current) setProductsOpen(false)
-                  }}
+            {NAV_ITEMS.map((item) => (
+              <li key={item}>
+                <a
+                  href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
+                  onClick={handleNavClick}
+                  className="py-1 border-b border-transparent hover:text-[#1F1B17] hover:border-[#1F1B17]/40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
                 >
-                  <button
-                    type="button"
-                    aria-expanded={productsOpen}
-                    aria-haspopup="menu"
-                    aria-controls={productsMenuId}
-                    onClick={() => {
-                      if (productsOpen && openedByClickRef.current) {
-                        openedByClickRef.current = false
-                        setProductsOpen(false)
-                      } else {
-                        openedByClickRef.current = true
-                        setProductsOpen(true)
-                      }
-                    }}
-                    className="inline-flex items-center gap-1.5 py-1 border-b border-transparent hover:text-[#1F1B17] hover:border-[#1F1B17]/40 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
-                  >
-                    <span>Products</span>
-                    <svg
-                      width="11"
-                      height="11"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      className={`transition-transform duration-200 ${productsOpen ? 'rotate-180' : ''}`}
-                    >
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
-                  </button>
-
-                  {/* Conventional Products Dropdown */}
-                  <div
-                    id={productsMenuId}
-                    role="menu"
-                    aria-label="Products"
-                    className={`absolute left-0 top-full pt-2.5 w-48 transition-all duration-200 ease-out ${
-                      productsOpen
-                        ? 'opacity-100 translate-y-0 pointer-events-auto'
-                        : 'opacity-0 -translate-y-1 pointer-events-none'
-                    }`}
-                  >
-                    <ul className="rounded-[16px] border border-[#221E1A]/12 bg-[#FAF8F3] p-2 space-y-1 shadow-[0_12px_32px_rgba(34,30,26,0.08)]">
-                      {PRODUCT_LINKS.map((product) => (
-                        <li key={product} role="none">
-                          <a
-                            role="menuitem"
-                            href={`#${product.toLowerCase().replace(/\s+/g, '-')}`}
-                            onClick={handleNavClick}
-                            className="block rounded-full px-4 py-2 text-[13px] font-medium text-[#4C453D] hover:bg-[#221E1A]/[0.06] hover:text-[#1F1B17] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#7D5A36]"
-                          >
-                            {product}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </li>
-              ) : (
-                <li key={item}>
-                  <a
-                    href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
-                    onClick={handleNavClick}
-                    className="py-1 border-b border-transparent hover:text-[#1F1B17] hover:border-[#1F1B17]/40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
-                  >
-                    {item}
-                  </a>
-                </li>
-              )
-            )}
+                  {item}
+                </a>
+              </li>
+            ))}
           </ul>
 
           <div className="flex items-center gap-4">
@@ -520,19 +410,6 @@ export function ConventionalWebsite() {
                     className="block py-1 hover:text-[#1F1B17] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D5A36]"
                   >
                     {item}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-[#221E1A]/8 text-[12px] text-[#6A5F53]">
-              {PRODUCT_LINKS.map((product) => (
-                <li key={product}>
-                  <a
-                    href={`#${product.toLowerCase().replace(/\s+/g, '-')}`}
-                    onClick={handleNavClick}
-                    className="block py-0.5 hover:text-[#1F1B17]"
-                  >
-                    {product}
                   </a>
                 </li>
               ))}

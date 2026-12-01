@@ -165,7 +165,7 @@ export function Prologue() {
 
       {/* Beat 01 — Brand Wordmark (top-left framing) */}
       <div className="beat-brand opacity-0 absolute top-10 left-8 md:top-14 md:left-16">
-        <span className="text-sm md:text-base font-semibold tracking-[0.24em] text-[#F2E5D2]">
+        <span className="auren-wordmark text-sm md:text-base text-[#F2E5D2]">
           Auren
         </span>
       </div>
