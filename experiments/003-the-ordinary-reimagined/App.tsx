@@ -21,8 +21,8 @@ import type { ExperienceState } from './types'
 
 const LIVE_ANNOUNCEMENTS: Partial<Record<ExperienceState, string>> = {
   question: 'What if there was another way?',
-  conventional: 'AUREN — Auren Table Lamp. A little more light for everyday living.',
-  revelation: 'AUREN — Auren Table Lamp. Give the moment its own light.',
+  conventional: 'Auren — Auren Table Lamp. A little more light for everyday living.',
+  revelation: 'Auren — Auren Table Lamp. Give the moment its own light.',
 }
 
 export default function App() {
@@ -85,7 +85,7 @@ export default function App() {
           onClick={revealAlternative}
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-5 focus:py-3 focus:rounded-full focus:bg-[#F2E5D2] focus:text-[#29231F] focus:text-sm focus:font-medium focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-[#E7B775]"
         >
-          Reveal the alternative AUREN presentation.
+          Reveal the alternative Auren presentation.
         </button>
       )}
 
