@@ -345,11 +345,26 @@ export function ConventionalWebsite() {
 
           <div className="flex items-center gap-4">
             <a
-              href="#bag"
+              href="#cart"
+              aria-label="Shopping cart"
               onClick={handleNavClick}
-              className="text-[13px] font-medium tracking-[0.02em] text-[#221E1A] hover:text-[#6E563B] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+              className="p-1.5 text-[#221E1A] hover:text-[#6E563B] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
             >
-              Bag (0)
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="20" r="1.25" />
+                <circle cx="17" cy="20" r="1.25" />
+                <path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.48 1.2h8.6a1.5 1.5 0 0 0 1.45-1.12L20.5 7.5H6.2" />
+              </svg>
             </a>
 
             <button
@@ -469,7 +484,7 @@ export function ConventionalWebsite() {
             <button
               type="button"
               onClick={handleNavClick}
-              className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-[4px] bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] hover:bg-[#3A332C] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+              className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] hover:bg-[#3A332C] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
             >
               <span>Shop the Lamp</span>
               <span
@@ -483,7 +498,7 @@ export function ConventionalWebsite() {
             <button
               type="button"
               onClick={handleNavClick}
-              className="inline-flex items-center px-5 py-3 rounded-[4px] border border-[#221E1A]/22 text-[#221E1A] text-[13px] font-medium tracking-[0.02em] hover:border-[#221E1A]/55 hover:bg-[#221E1A]/[0.04] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+              className="inline-flex items-center px-5 py-3 rounded-full border border-[#221E1A]/22 text-[#221E1A] text-[13px] font-medium tracking-[0.02em] hover:border-[#221E1A]/55 hover:bg-[#221E1A]/[0.04] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
             >
               Learn More
             </button>
@@ -491,7 +506,7 @@ export function ConventionalWebsite() {
             <div
               data-temporal-ghost
               aria-hidden="true"
-              className="opacity-0 pointer-events-none absolute inset-0 rounded-[4px] border border-[#8C6239]/45"
+              className="opacity-0 pointer-events-none absolute inset-0 rounded-full border border-[#8C6239]/45"
             />
           </div>
 

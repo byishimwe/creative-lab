@@ -3,22 +3,25 @@
  *
  * Creative territory: Light as Space (2D/2.5D Architectural Presentation).
  *
- * - Full-viewport dark architectural composition (#14100D / #171310 / #30231B)
- * - The exact same 2.5D Auren Table Lamp anchors the lower-left foreground
- * - Warm amber light (#E7B775 -> #F2E5D2) sweeps across the curved architectural space
- * - Integrated dark navbar and spatially placed typography
- * - Completely self-contained & readable independently of the prologue/distortion
+ * - Full-viewport photorealistic Light as Space composition (`extraordinary-lamp-hero.jpg`)
+ *   featuring the exact same canonical dome Auren Table Lamp as the ordinary hero
+ * - Restrained top navigation (`Auren`, `Products`, `About`, `Journal`, `Support`, `Bag (0)`)
+ * - Left-aligned editorial typography (`Auren Table Lamp` + `50% Off`, `"Give the moment its own light."`,
+ *   supporting copy, and two rounded pill CTAs: `Shop the Lamp` + `Learn More`)
+ * - Subtle 2.5D pointer parallax & ambient luminous breathing (zero React re-renders)
  */
 
 import { useEffect, useRef, type MouseEvent } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
-import { AurenLamp } from './AurenLamp'
+import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.jpg'
 
-const NAV_ITEMS = ['Shop', 'Our Story', 'Journal', 'Contact'] as const
+const NAV_ITEMS = ['Products', 'About', 'Journal', 'Support'] as const
 
 export function ExtraordinaryWebsite() {
   const rootRef = useRef<HTMLDivElement>(null)
+  const ambientHaloRef = useRef<HTMLDivElement>(null)
+
   const transitionTo = useExperienceStore((s) => s.transitionTo)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
@@ -26,6 +29,7 @@ export function ExtraordinaryWebsite() {
     e.preventDefault()
   }
 
+  // 1. Coordinated reveal choreography from Breaking -> Revelation -> Final
   useEffect(() => {
     if (!rootRef.current) return
 
@@ -40,45 +44,45 @@ export function ExtraordinaryWebsite() {
         tl.fromTo(
           '.extra-reveal',
           { opacity: 0 },
-          { opacity: 1, duration: 0.65, stagger: 0.08, ease: 'power2.out' }
+          { opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power2.out' }
         )
         return
       }
 
       tl.fromTo(
-        '.extra-lamp-wrap',
-        { opacity: 0, x: 40, y: 24, scale: 0.94 },
-        { opacity: 1, x: 0, y: 0, scale: 1, duration: 1.25, ease: 'power3.out' }
+        '.extra-hero-photo',
+        { opacity: 0, scale: 1.04 },
+        { opacity: 1, scale: 1, duration: 1.45, ease: 'power3.out' }
       )
         .fromTo(
           '.extra-navbar',
           { opacity: 0, y: -14 },
-          { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' },
-          '-=0.95'
+          { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out' },
+          '-=1.05'
         )
         .fromTo(
           '.extra-label',
           { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-          '-=0.75'
+          { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' },
+          '-=0.72'
         )
         .fromTo(
           '.extra-headline-line',
           { yPercent: 108, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 1.1, ease: 'power4.out', stagger: 0.12 },
-          '-=0.55'
+          { yPercent: 0, opacity: 1, duration: 1.05, ease: 'power4.out', stagger: 0.12 },
+          '-=0.52'
         )
         .fromTo(
           '.extra-description',
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out' },
-          '-=0.55'
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
+          '-=0.52'
         )
         .fromTo(
           '.extra-cta',
-          { opacity: 0, y: 14, scale: 0.96 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: 'power3.out' },
-          '-=0.5'
+          { opacity: 0, y: 12, scale: 0.97 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.72, ease: 'power3.out' },
+          '-=0.48'
         )
     }, rootRef)
 
@@ -87,38 +91,97 @@ export function ExtraordinaryWebsite() {
     }
   }, [transitionTo, reducedMotion])
 
+  // 2. Subtle ambient luminous breathing only (image remains completely static on cursor move)
+  useEffect(() => {
+    if (reducedMotion) return
+
+    let rafId = 0
+    const start = performance.now()
+
+    const tick = (now: number) => {
+      const elapsed = (now - start) / 1000
+      const breath = Math.sin(elapsed * 0.75) * 0.045
+
+      if (ambientHaloRef.current) {
+        ambientHaloRef.current.style.opacity = `${(0.75 + breath * 1.6).toFixed(3)}`
+      }
+
+      rafId = window.requestAnimationFrame(tick)
+    }
+
+    rafId = window.requestAnimationFrame(tick)
+
+    return () => {
+      window.cancelAnimationFrame(rafId)
+    }
+  }, [reducedMotion])
+
   return (
     <div
       ref={rootRef}
       data-extraordinary-website
-      className="fixed inset-0 z-10 flex flex-col justify-between overflow-hidden text-[#F2E5D2] pointer-events-none"
+      className="fixed inset-0 z-10 flex flex-col justify-between overflow-hidden bg-[#120E0B] text-[#F2E5D2] pointer-events-none"
     >
-      {/* Extraordinary Integrated Navbar */}
+      {/* === PHOTOREALISTIC LIGHT AS SPACE STAGE === */}
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="extra-hero-photo extra-reveal opacity-0 absolute left-0 right-0 bottom-0 h-[50vh] md:inset-0 md:h-auto">
+          <img
+            src={extraordinaryLampHero}
+            alt=""
+            className="w-full h-full object-cover object-[76%_70%] md:object-[72%_center]"
+          />
+        </div>
+
+        {/* Subtle living amber light glow aligned with the lamp & arch */}
+        <div
+          ref={ambientHaloRef}
+          className="absolute right-[4%] md:right-[10%] bottom-[8%] md:top-[20%] w-[78vw] md:w-[44vw] aspect-square rounded-full mix-blend-screen pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(235, 182, 112, 0.22) 0%, rgba(178, 116, 58, 0.08) 44%, rgba(18, 14, 11, 0) 72%)',
+            filter: 'blur(26px)',
+          }}
+        />
+
+        {/* Readability vignette: deep espresso on left (desktop) & top (mobile) */}
+        <div
+          className="hidden md:block absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(94deg, rgba(16, 12, 9, 0.88) 0%, rgba(16, 12, 9, 0.62) 34%, rgba(16, 12, 9, 0.14) 60%, rgba(16, 12, 9, 0.05) 100%)',
+          }}
+        />
+        <div
+          className="md:hidden absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(18, 14, 11, 1) 0%, rgba(18, 14, 11, 1) 44%, rgba(18, 14, 11, 0.45) 56%, rgba(18, 14, 11, 0) 70%)',
+          }}
+        />
+      </div>
+
+      {/* === A. NAVIGATION LAYER === */}
       <header className="extra-navbar extra-reveal opacity-0 relative z-20 w-full pointer-events-auto">
         <nav
           aria-label="Primary navigation"
-          className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-16 md:h-24 flex items-center justify-between"
+          className="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 h-16 md:h-20 flex items-center justify-between"
         >
           <a
             href="#auren"
             onClick={handleNavClick}
-            className="inline-flex items-center gap-3 text-sm sm:text-base font-semibold tracking-[0.24em] text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+            className="font-serif text-[26px] sm:text-[30px] tracking-[0.02em] text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
           >
-            <span
-              aria-hidden="true"
-              className="w-1.5 h-1.5 rounded-full bg-[#E7B775] shadow-[0_0_10px_#E7B775]"
-            />
-            <span>Auren</span>
+            Auren
           </a>
 
-          <div className="flex items-center gap-7 lg:gap-11">
-            <ul className="hidden md:flex items-center gap-8 lg:gap-10 text-[13px] font-normal tracking-[0.06em] text-[#F2E5D2]/72">
+          <div className="flex items-center gap-8 lg:gap-10">
+            <ul className="hidden md:flex items-center gap-8 lg:gap-10 text-[13px] font-medium tracking-[0.01em] text-[#F2E5D2]/75">
               {NAV_ITEMS.map((item) => (
                 <li key={item}>
                   <a
                     href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
                     onClick={handleNavClick}
-                    className="hover:text-[#F2E5D2] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+                    className="py-1 border-b border-transparent hover:text-[#F2E5D2] hover:border-[#E7B775]/45 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
                   >
                     {item}
                   </a>
@@ -127,67 +190,94 @@ export function ExtraordinaryWebsite() {
             </ul>
 
             <a
-              href="#bag"
+              href="#cart"
+              aria-label="Shopping cart"
               onClick={handleNavClick}
-              className="text-[13px] font-medium tracking-[0.06em] text-[#E7B775] hover:text-[#F2E5D2] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+              className="p-1.5 text-[#F2E5D2]/85 hover:text-[#E7B775] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
-              Bag
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="20" r="1.25" />
+                <circle cx="17" cy="20" r="1.25" />
+                <path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.48 1.2h8.6a1.5 1.5 0 0 0 1.45-1.12L20.5 7.5H6.2" />
+              </svg>
             </a>
           </div>
         </nav>
       </header>
 
-      {/* Extraordinary Spatial Hero — Lamp anchors lower-left; light & typography define the space */}
+      {/* === B. CONTENT LAYER (Left Editorial Typography & Two Rounded Pill CTAs) === */}
       <section
         aria-label="Auren Table Lamp — Light as Space"
-        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 flex flex-col-reverse md:flex-row items-start md:items-center justify-between pt-4 sm:pt-8 md:pt-0 pb-4 md:pb-8"
+        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 flex items-start md:items-center pt-4 sm:pt-8 md:pt-0 pb-10"
       >
-        {/* Lower-left: 2.5D Auren Table Lamp as the physical source of illumination */}
-        <div className="extra-lamp-wrap extra-reveal opacity-0 relative w-full md:w-[42%] flex justify-center md:justify-start items-end self-end pb-[2vh] md:pb-[5vh]">
-          <AurenLamp
-            className="w-[200px] sm:w-[250px] md:w-[340px] lg:w-[400px] aspect-[420/520]"
-            glowIntensity={1.45}
-          />
-        </div>
+        <div className="w-full md:w-[50%] lg:w-[46%] max-w-[540px] relative z-20">
+          <div className="extra-label extra-reveal opacity-0 inline-flex flex-wrap items-center gap-2 mb-3.5 sm:mb-5">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E7B775]/28 text-[11px] sm:text-xs font-medium tracking-[0.04em] text-[#E7B775]">
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#E7B775]" />
+              <span>Auren Table Lamp</span>
+            </span>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#E7B775] text-[#1C140F] text-[11px] sm:text-xs font-semibold tracking-[0.03em]">
+              50% Off
+            </span>
+          </div>
 
-        {/* Center-right: Typography integrated into the illuminated architectural space */}
-        <div className="w-full md:w-[54%] lg:w-[52%] max-w-2xl md:pl-6 lg:pl-10 relative z-20">
-          <p className="extra-label extra-reveal opacity-0 inline-flex items-center gap-3 text-xs sm:text-[13px] font-medium tracking-[0.16em] text-[#E7B775] mb-3.5 md:mb-6">
-            <span aria-hidden="true" className="w-7 h-px bg-[#E7B775]/60" />
-            <span>Auren Table Lamp</span>
-          </p>
-
-          <h1 className="font-serif text-[clamp(2.75rem,6.1vw,5.65rem)] leading-[0.94] tracking-[-0.02em] text-[#F2E5D2] mb-4 md:mb-8">
-            <span className="block overflow-hidden pb-1">
+          <h1 className="font-serif text-[clamp(2.45rem,5.7vw,5.25rem)] leading-[0.95] tracking-[-0.02em] text-[#F2E5D2] mb-4 sm:mb-6">
+            <span className="block overflow-hidden pb-0.5">
               <span className="extra-headline-line extra-reveal opacity-0 block">
                 Give the moment
               </span>
             </span>
-            <span className="block overflow-hidden pb-2">
-              <span className="extra-headline-line extra-reveal opacity-0 block italic text-[#F5DFC2]">
+            <span className="block overflow-hidden pb-1.5">
+              <span className="extra-headline-line extra-reveal opacity-0 block italic text-[#F4D9B4]">
                 its own light.
               </span>
             </span>
           </h1>
 
-          <p className="extra-description extra-reveal opacity-0 text-sm sm:text-base md:text-[17px] leading-[1.7] text-[#F2E5D2]/82 max-w-lg mb-6 md:mb-10">
+          <p className="extra-description extra-reveal opacity-0 text-[13.5px] sm:text-[15.5px] md:text-[17px] leading-[1.65] text-[#F2E5D2]/82 max-w-[44ch] mb-5 sm:mb-8">
             Auren Table Lamp brings warm, comfortable illumination to the spaces you call home,
             helping everyday surroundings feel more welcoming.
           </p>
 
-          <div className="extra-cta extra-reveal opacity-0 pointer-events-auto">
+          <div className="extra-cta extra-reveal opacity-0 flex flex-wrap items-center gap-3 pointer-events-auto">
             <button
               type="button"
               onClick={handleNavClick}
-              className="group inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-[#F2E5D2] text-[#29231F] text-xs sm:text-[13px] font-semibold tracking-[0.06em] hover:bg-[#E7B775] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+              className="group relative overflow-hidden inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#E7B775] text-[#1C140F] text-[13px] font-semibold tracking-[0.03em] transition-transform duration-300 ease-out hover:scale-[1.02] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
-              <span>Shop The Lamp</span>
               <span
                 aria-hidden="true"
-                className="transition-transform duration-300 group-hover:translate-x-1"
+                className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/45 to-transparent"
+              />
+              <span className="relative">Shop the Lamp</span>
+              <span
+                aria-hidden="true"
+                className="relative transition-transform duration-300 group-hover:translate-x-1"
               >
                 →
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNavClick}
+              className="group relative overflow-hidden inline-flex items-center px-6 py-3.5 rounded-full border border-[#E7B775] text-[#E7B775] text-[13px] font-medium tracking-[0.02em] transition-transform duration-300 ease-out hover:scale-[1.02] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-[#E7B775]/20 to-transparent"
+              />
+              <span className="relative">Learn More</span>
             </button>
           </div>
         </div>
