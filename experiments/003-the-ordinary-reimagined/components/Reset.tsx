@@ -1,24 +1,25 @@
 /**
- * Reset - Act 02
- * Complete blank state between prologue and question
+ * Reset — Moment 02: Nothing Remains
+ *
+ * Complete, intentional blank dark-umber viewport separating
+ * the prologue from the central narrative question.
  */
 
 import { useEffect } from 'react'
 import { useExperienceStore } from '../experienceStore'
 
 export function Reset() {
-  const { transitionTo } = useExperienceStore()
-  
+  const transitionTo = useExperienceStore((s) => s.transitionTo)
+  const reducedMotion = useExperienceStore((s) => s.reducedMotion)
+
   useEffect(() => {
-    // Hold the blank state for 1.5 seconds, then show question
-    const timer = setTimeout(() => {
+    const duration = reducedMotion ? 800 : 1400
+    const timer = window.setTimeout(() => {
       transitionTo('question')
-    }, 1500)
-    
-    return () => clearTimeout(timer)
-  }, [transitionTo])
-  
-  return (
-    <div className="fixed inset-0 bg-[#F1EDE5]" />
-  )
+    }, duration)
+
+    return () => window.clearTimeout(timer)
+  }, [transitionTo, reducedMotion])
+
+  return <div aria-hidden="true" className="fixed inset-0 z-20 bg-[#14100D]" />
 }

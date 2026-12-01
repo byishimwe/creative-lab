@@ -1,96 +1,92 @@
 /**
- * Central experience state management using Zustand
+ * Central Experience State Machine (Zustand)
+ *
+ * Explicitly coordinates the 10-moment narrative sequence:
+ * prologue -> reset -> question -> conventional -> stillness -> distortion -> breaking -> revelation -> final
+ *
+ * Strict ordering prevents incompatible states or premature triggers.
  */
 
 import { create } from 'zustand'
-import type { ExperienceState, AccumulatedDistortion, ExperienceConfig } from './types'
+import { distortionEngine } from './distortionEngine'
+import type { ExperienceConfig, ExperienceState, PrologueBeat } from './types'
 
-interface ExperienceStore {
-  currentState: ExperienceState
-  accumulatedDistortion: AccumulatedDistortion
-  config: ExperienceConfig
-  interactionEnabled: boolean
-  reducedMotion: boolean
-  transitionTo: (state: ExperienceState) => void
-  addDistortion: (x: number, y: number, intensity: number) => void
-  resetDistortion: () => void
-  enableInteraction: () => void
-  disableInteraction: () => void
-  checkBreakingPoint: () => boolean
+const STATE_ORDER: Record<ExperienceState, number> = {
+  prologue: 0,
+  reset: 1,
+  question: 2,
+  conventional: 3,
+  stillness: 4,
+  distortion: 5,
+  breaking: 6,
+  revelation: 7,
+  final: 8,
 }
 
 const DEFAULT_CONFIG: ExperienceConfig = {
-  stillnessDuration: 3000,
-  breakingThreshold: 100,
-  distortionSensitivity: 0.5,
-  propagationRadius: 150,
+  stillnessDuration: 3200,
+  breakingDuration: 2300,
+  revelationDuration: 1900,
+}
+
+interface ExperienceStore {
+  currentState: ExperienceState
+  prologueBeat: PrologueBeat
+  questionHalo: number
+  config: ExperienceConfig
+  reducedMotion: boolean
+  /** True when the visitor used the keyboard accessibility reveal shortcut */
+  usedAccessibleReveal: boolean
+
+  transitionTo: (next: ExperienceState) => void
+  setPrologueBeat: (beat: PrologueBeat) => void
+  setQuestionHalo: (value: number) => void
+  revealAlternative: () => void
+  setReducedMotion: (value: boolean) => void
+}
+
+function detectReducedMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 export const useExperienceStore = create<ExperienceStore>((set, get) => ({
   currentState: 'prologue',
-  accumulatedDistortion: {
-    globalIntensity: 0,
-    regions: new Map(),
-    history: [],
-  },
+  prologueBeat: 'brand',
+  questionHalo: 0,
   config: DEFAULT_CONFIG,
-  interactionEnabled: false,
-  reducedMotion: typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  reducedMotion: detectReducedMotion(),
+  usedAccessibleReveal: false,
 
-  transitionTo: (state) => {
-    set({ currentState: state })
-    
-    if (state === 'final' || state === 'breaking' || state === 'revelation') {
-      get().disableInteraction()
+  transitionTo: (next) => {
+    const current = get().currentState
+    if (current === next) return
+    // Prevent moving backwards or skipping illegally (except explicit revealAlternative)
+    if (STATE_ORDER[next] < STATE_ORDER[current]) return
+
+    if (next === 'distortion') {
+      distortionEngine.setEnabled(true)
+    } else if (next === 'breaking' || next === 'revelation' || next === 'final') {
+      distortionEngine.setEnabled(false)
     }
-    if (state === 'distortion') {
-      get().enableInteraction()
-    }
+
+    set({ currentState: next })
   },
 
-  addDistortion: (x, y, intensity) => {
-    const { accumulatedDistortion, config, interactionEnabled } = get()
-    if (!interactionEnabled) return
-    
-    const newHistory = [...accumulatedDistortion.history, { x, y, intensity, timestamp: Date.now() }]
-    if (newHistory.length > 100) newHistory.shift()
-    
-    const regionKey = `${Math.floor(x / 100)},${Math.floor(y / 100)}`
-    const currentRegional = accumulatedDistortion.regions.get(regionKey) || 0
-    const newRegional = Math.min(currentRegional + intensity * config.distortionSensitivity, 20)
-    
-    const newRegions = new Map(accumulatedDistortion.regions)
-    newRegions.set(regionKey, newRegional)
-    
-    let globalIncrease = intensity * config.distortionSensitivity
-    if (newRegional > 10) globalIncrease *= 1.5
-    
-    const newGlobal = Math.min(accumulatedDistortion.globalIntensity + globalIncrease, config.breakingThreshold)
-    
+  setPrologueBeat: (beat) => set({ prologueBeat: beat }),
+
+  setQuestionHalo: (value) => set({ questionHalo: value }),
+
+  revealAlternative: () => {
+    const current = get().currentState
+    if (current === 'revelation' || current === 'final') return
+    distortionEngine.setEnabled(false)
+    distortionEngine.forceMax()
     set({
-      accumulatedDistortion: {
-        globalIntensity: newGlobal,
-        regions: newRegions,
-        history: newHistory,
-      },
+      usedAccessibleReveal: true,
+      currentState: 'revelation',
     })
   },
 
-  resetDistortion: () => {
-    set({
-      accumulatedDistortion: {
-        globalIntensity: 0,
-        regions: new Map(),
-        history: [],
-      },
-    })
-  },
-
-  enableInteraction: () => set({ interactionEnabled: true }),
-  disableInteraction: () => set({ interactionEnabled: false }),
-
-  checkBreakingPoint: () => {
-    const { accumulatedDistortion, config } = get()
-    return accumulatedDistortion.globalIntensity >= config.breakingThreshold
-  },
+  setReducedMotion: (value) => set({ reducedMotion: value }),
 }))

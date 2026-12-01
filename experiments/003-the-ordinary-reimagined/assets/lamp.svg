@@ -1,37 +1,56 @@
-<svg width="300" height="400" viewBox="0 0 300 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Base -->
-  <ellipse cx="150" cy="385" rx="60" ry="12" fill="#D9CFC0" opacity="0.6"/>
-  <ellipse cx="150" cy="380" rx="55" ry="15" fill="#F1EDE5"/>
-  <path d="M 95 380 Q 95 365 150 365 Q 205 365 205 380" fill="#E5DDD0" stroke="#D9CFC0" stroke-width="1"/>
-  
-  <!-- Stem -->
-  <rect x="145" y="180" width="10" height="185" fill="#A48A6C" rx="2"/>
-  <rect x="144" y="180" width="12" height="185" fill="url(#stemGradient)" rx="2" opacity="0.7"/>
-  
-  <!-- Lampshade -->
-  <path d="M 150 180 L 230 80 Q 230 70 220 70 L 80 70 Q 70 70 70 80 Z" fill="#F2E5D2"/>
-  <path d="M 150 180 L 230 80 Q 230 70 220 70 L 80 70 Q 70 70 70 80 Z" fill="url(#shadeGradient)" opacity="0.4"/>
-  <ellipse cx="150" cy="70" rx="75" ry="8" fill="#E5DDD0"/>
-  
-  <!-- Inner light glow -->
-  <ellipse cx="150" cy="120" rx="50" ry="40" fill="#E7B775" opacity="0.3" filter="url(#glow)"/>
-  
+<svg width="360" height="460" viewBox="0 0 360 460" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="stemGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#8B7355;stop-opacity:1" />
-      <stop offset="50%" style="stop-color:#C4A57B;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#8B7355;stop-opacity:1" />
+    <radialGradient id="ambientGlow" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#E7B775" stop-opacity="0.46" />
+      <stop offset="55%" stop-color="#E7B775" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#E7B775" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="shadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4EBDC" />
+      <stop offset="55%" stop-color="#EADAC2" />
+      <stop offset="100%" stop-color="#DFC8A6" />
     </linearGradient>
-    <linearGradient id="shadeGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" style="stop-color:#E5DDD0;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#C4B5A0;stop-opacity:0" />
+    <radialGradient id="shadeInnerGlow" cx="50%" cy="76%" r="58%">
+      <stop offset="0%" stop-color="#FFDA9E" stop-opacity="0.72" />
+      <stop offset="65%" stop-color="#E7B775" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#E7B775" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#876F53" />
+      <stop offset="42%" stop-color="#C4AA88" />
+      <stop offset="100%" stop-color="#7B644A" />
     </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="15" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    <radialGradient id="baseGrad" cx="42%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#F6F1E8" />
+      <stop offset="65%" stop-color="#E5DDD0" />
+      <stop offset="100%" stop-color="#C9BEB0" />
+    </radialGradient>
   </defs>
+
+  <!-- Soft ambient illumination around shade -->
+  <circle cx="180" cy="182" r="158" fill="url(#ambientGlow)" />
+
+  <!-- Grounded table shadow -->
+  <ellipse cx="180" cy="412" rx="76" ry="12" fill="#29231F" fill-opacity="0.18" />
+
+  <!-- Discreet neutral power cable -->
+  <path d="M126 406 C92 406 66 410 24 408" stroke="#C5BBB0" stroke-width="3.5" stroke-linecap="round" />
+
+  <!-- Low weighted circular matte ivory ceramic base -->
+  <path
+    d="M116 392 C116 364 134 344 180 344 C226 344 244 364 244 392 C244 406 226 412 180 412 C134 412 116 406 116 392 Z"
+    fill="url(#baseGrad)"
+  />
+
+  <!-- Brushed bronze neck collar & slender stem -->
+  <rect x="169" y="338" width="22" height="9" rx="3" fill="url(#stemGrad)" />
+  <rect x="174.5" y="218" width="11" height="122" rx="2" fill="url(#stemGrad)" />
+
+  <!-- Underside glow of shade -->
+  <ellipse cx="180" cy="222" rx="92" ry="13" fill="#F2C885" fill-opacity="0.72" />
+
+  <!-- Gently tapered natural oatmeal linen lampshade -->
+  <path d="M114 78 L246 78 L274 222 L86 222 Z" fill="url(#shadeGrad)" />
+  <path d="M114 78 L246 78 L274 222 L86 222 Z" fill="url(#shadeInnerGlow)" />
+  <ellipse cx="180" cy="78" rx="66" ry="6.5" fill="#E3D6C3" />
 </svg>

@@ -4,7 +4,7 @@
   "title": "The Ordinary, Reimagined",
   "type": "dom",
   "date": "2026-11-27",
-  "description": "A familiar product is introduced through familiar website conventions, before those conventions give way to a completely different way of experiencing the same product.",
+  "description": "A familiar everyday table lamp is introduced through polished commercial conventions before progressive spatial instability gives way to Light as Space.",
   "status": "draft",
   "cover": null,
   "demoUrl": null,
@@ -13,12 +13,12 @@
   "tags": [
     "cinematic",
     "distortion",
-    "product-presentation",
+    "lighting",
     "interaction",
     "narrative",
-    "lighting",
-    "AUREN"
+    "gsap",
+    "2d",
+    "auren"
   ],
-  "notes": "An exploration of conventional vs extraordinary product presentation through progressive spatial distortion. Light as Space."
+  "notes": "AUREN Table Lamp — one navbar, one hero, two radically different 2D/2.5D presentations in a consistent dark atmosphere connected by persistent spatial memory."
 }
-

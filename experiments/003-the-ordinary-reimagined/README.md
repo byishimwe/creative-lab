@@ -1,143 +1,62 @@
 # The Ordinary, Reimagined
 
-**Experiment 003 — AUREN Table Lamp**
+**Experiment 003 — AUREN Table Lamp**  
+**Status:** Draft (unpublished)
 
 ## Concept
 
-A complete narrative website experience that explores the relationship between conventional product presentation and creative expression.
+A single-viewport 2D/2.5D interactive website experiment in a consistent dark atmosphere exploring the contrast between conventional product presentation and imaginative creative direction.
 
-**Central idea:** What if we presented a product the way everybody expects, only to transform that presentation into something much more imaginative?
+**Central proposition:** *What if we presented a product the way everybody expects, only to transform that presentation into something much more imaginative?*
 
-The experience begins by introducing AUREN (a contemporary table lamp brand) through familiar website conventions. After establishing this credible commercial presentation, the visitor's interaction progressively introduces spatial disturbances into the composition. The accumulated instability eventually causes the conventional website to give way, revealing a radically different interpretation of the same product—where light itself becomes the central visual and spatial language.
+The product is **Auren Table Lamp** by **AUREN** — an ordinary, mains-powered everyday indoor table lamp. Its identity, materials, and practical purpose never change. Only how the website communicates its value transforms: from presenting **the lamp as an object** to presenting **Light as Space**.
 
-## The Product
+## Visitor Journey (10 Moments, 1 Viewport)
 
-**Brand:** AUREN  
-**Product:** Auren Table Lamp  
-**Positioning:** Thoughtful lighting for everyday spaces
+1. **Prologue (`Prologue.tsx`)** — Six choreographed editorial beats in a dark umber atmosphere using familiar website elements (brand wordmark, eyebrow + promise headline, supporting statement, masked 2.5D close-up of the Auren Table Lamp, product attributes + `Discover Auren` CTA, and closing line `"You know how this goes."`).
+2. **Reset (`Reset.tsx`)** — Complete, intentional blank dark-umber (`#14100D`) viewport with no residual UI or indicators.
+3. **The Question (`Question.tsx`)** — Isolated display typography: `"What if there was another way?"` followed by a subtle warm amber halo emergence.
+4. **Conventional Website (`ConventionalWebsite.tsx`)** — Controlled construction of a credible dark-atmosphere AUREN navbar (`Shop`, `Our Story`, `Journal`, `Contact`, `Bag`) and asymmetric editorial hero over a warm dark domestic interior (`AtmosphereStage.tsx`) featuring the 2.5D Auren Table Lamp (`AurenLamp.tsx`).
+5. **Stillness** — A 3.2-second undisturbed observation period where pointer movement is ignored so the visitor accepts the conventional presentation as complete.
+6. **Progressive Distortion (`DistortionLayer.tsx` + `distortionEngine.ts`)** — Natural pointer movement (or single-finger touch drag) deposits persistent spatial instability without any visible instructions or cursor trails.
+7. **Accumulation** — Disturbances persist and propagate across a `16 × 10` spatial memory grid, separating the lamp's 2.5D depth layers (shade, stem, base, contact shadow, temporal echo), placing DOM typography on conflicting 2.5D perspective planes, and introducing organic architectural refraction strata.
+8. **Breaking Point (`Breaking.tsx`)** — Earned strictly when accumulated global instability reaches threshold. The conventional DOM fractures and recedes while architectural dark planes sweep and part.
+9. **Revelation (`ExtraordinaryWebsite.tsx`)** — Continuous emergence of the **Light as Space** architectural presentation.
+10. **Final State** — A resolved, independent extraordinary AUREN navbar and hero where the exact same 2.5D lamp anchors the lower-left foreground and its warm amber illumination defines a sweeping curved architectural light plane across the dark space. Distortion stops permanently until a fresh page load.
 
-Auren is an ordinary, everyday table lamp designed for bedside tables, living spaces, and reading corners. The product is intentionally familiar—it doesn't need extraordinary technology or unusual functionality to deserve an extraordinary website.
+## Two Interpretations (Consistent Dark Atmosphere)
 
-## Narrative Structure
+| Aspect | Conventional (The Object) | Extraordinary (Light as Space) |
+|---|---|---|
+| Atmosphere | Dark domestic interior (`#14100D` / `#2D2119`), subtle window-light shadows, dark timber tabletop | Deep umber architectural space (`#14100D` / `#30231B`), sweeping curved warm-amber light arc (`#E7B775` / `#F2E5D2`) |
+| Composition | Horizontal commercial navbar + asymmetric left-copy / right-lamp hero | Integrated dark architectural navbar + full-viewport spatial composition (lamp lower-left, illuminated space center-right) |
+| Headline | *"A little more light for everyday living."* | *"Give the moment its own light."* |
+| CTA | `Shop the lamp` | `Shop the lamp` |
 
-### Act 01 — Prologue
-Familiar website elements (brand, headline, product image, copy, button) appear progressively to tell a story about conventional product presentation.
+## Technical Architecture (Pure 2D / 2.5D — No 3D)
 
-### Act 02 — Reset  
-Everything disappears. Complete blank state.
+- **Entry (`experiments/003-the-ordinary-reimagined/`):** Independent Vite HTML entry point (`"type": "dom"`).
+- **2.5D Lamp (`AurenLamp.tsx`):** Multi-layered SVG + CSS depth planes (ambient glow, temporal echo, contact shadow, fabric cord, matte warm-ivory ceramic base, brushed bronze stem/collar/toggle, woven linen shade with warm subsurface diffusion).
+- **2D/2.5D Environment (`AtmosphereStage.tsx`):** Persistent dark backdrop transitioning seamlessly from Prologue/Reset/Question to the domestic room and finally to the Light as Space architectural curve.
+- **State Machine (`experienceStore.ts`):** Explicit Zustand state machine enforcing strict narrative ordering.
+- **Spatial Memory (`distortionEngine.ts`):** 60fps mutable `16 × 10` grid (`Float32Array`) outside React state.
+- **Motion (`gsap`):** Timeline choreography with `gsap.context()` cleanup.
 
-### Act 03 — The Question
-"What if there was another way?"
+## Accessibility & Performance
 
-### Act 04 — Conventional Website
-A polished, credible AUREN product website constructs itself. One navbar, one hero, familiar commercial layout.
+- **Keyboard reveal:** Visually hidden focusable button (`"Reveal the alternative AUREN presentation."`) provides direct keyboard access to the final state.
+- **Screen readers:** Semantic landmarks, polite `aria-live` state announcements, and `aria-hidden` decorative/echo layers.
+- **Reduced motion:** Subscribes to `prefers-reduced-motion: reduce`, simplifying choreography to calm opacity crossfades.
+- **Performance:** Zero 3D/WebGL overhead, zero React state updates inside `requestAnimationFrame` loops, and strict `100dvh` / `overflow-hidden` single-viewport layout.
 
-### Act 05 — Stillness
-The conventional website settles. The visitor has time to examine and understand it.
-
-### Act 06 — Progressive Distortion
-Ordinary pointer movement introduces persistent spatial disturbances that accumulate.
-
-### Act 07 — Accumulation
-Distortion intensifies. The website's visual reality becomes increasingly unstable.
-
-### Act 08 — Breaking Point
-The accumulated instability reaches critical threshold. The conventional presentation gives way.
-
-### Act 09 — Revelation
-The extraordinary presentation emerges. Same lamp, different approach: **Light as Space**.
-
-### Act 10 — Final State
-The final AUREN website resolves. The environment is organized around the lamp's light and the atmosphere it creates.
-
-## Two Interpretations
-
-**Conventional:** Presents the lamp as an object  
-- Familiar commercial product hero layout
-- Warm, editorial color palette (#F1EDE5, #29231F, #796F65)
-- Asymmetric grid composition
-- Product-focused imagery
-
-**Extraordinary:** Presents light as an experience  
-- Dark architectural environment (#171310, #30231B)
-- Warm illumination (#E7B775, #F2E5D2)
-- Full-viewport spatial composition
-- Light and shadow define the space
-
-## Interaction Model
-
-**Primary input:** Mouse/pointer movement
-
-The visitor's ordinary movements introduce localized disturbances into a persistent spatial field. As interaction continues, disturbances accumulate and propagate. The website remembers the visitor's movement—previous distortions do not disappear. Eventually, accumulated instability reaches a critical threshold that triggers the transformation.
-
-**Key principle:** The visitor doesn't control an animation. They disturb the visual reality of the website.
-
-## Artistic Direction
-
-**Cinematic storytelling** (Ubisoft / Assassin's Creed inspiration):
-- Deliberate framing and composition
-- Controlled entrances and exits
-- Cut-ins and cut-outs with purpose
-- Cinematic pacing and anticipation
-
-**Reality distortion** (Remedy Entertainment inspiration):
-- Spatial deformation and displacement
-- Unstable geometry
-- Temporal irregularities
-- Structural breakdown affecting underlying composition
-
-## Technical Architecture
-
-- **State management:** Zustand for experience state machine
-- **Animation:** GSAP for timeline orchestration and choreography
-- **Rendering:** DOM/CSS/Canvas (no 3D/ThreeJS per requirements)
-- **Typography:** Instrument Serif (display), Manrope (interface)
-- **Interaction:** Pointer tracking with accumulation system
-- **Accessibility:** Keyboard skip control, reduced-motion support
-
-## Typography
-
-- **Instrument Serif:** Display headlines, editorial moments
-- **Manrope:** Navigation, body text, interface elements
-
-## Color Palette
-
-**Conventional (Warm Editorial):**
-- Background: #F1EDE5 (Warm ivory)
-- Text: #29231F (Deep espresso)
-- Secondary: #796F65 (Warm grey)
-- Accent: #A48A6C (Muted bronze)
-
-**Extraordinary (Dark Architecture):**
-- Environment: #171310 (Deep umber)
-- Surfaces: #30231B (Dark brown)
-- Light: #E7B775 (Warm amber)
-- Illuminated: #F2E5D2 (Warm ivory)
-
-## Credits
-
-**Creative Direction:** Based on five-stage approved specification documents  
-**Implementation:** Complete DOM-based experience without 3D dependency  
-**Brand:** AUREN (conceptual lighting brand for this experiment)
-
-## Development
+## Local Development
 
 ```bash
-# Run local dev server
+# Start local dev server
 npm run dev
+# Open: http://localhost:5173/experiments/003-the-ordinary-reimagined/
 
-# Navigate to
-http://localhost:5173/experiments/003-the-ordinary-reimagined/
-
-# Build
+# Validate & build
+npm run check
 npm run build
-
-# Type check
-npm run typecheck
 ```
-
-## Notes
-
-This experiment demonstrates that an ordinary product doesn't need extraordinary technology to deserve an extraordinary presentation. The value comes from reimagining how we communicate what a familiar object does—in this case, how a simple table lamp transforms the atmosphere and experience of everyday spaces through its light.
-
-**The conventional presentation makes you look at Auren. The extraordinary presentation makes you experience Auren's light.**

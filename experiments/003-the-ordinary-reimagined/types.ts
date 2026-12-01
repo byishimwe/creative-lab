@@ -1,5 +1,6 @@
 /**
- * Experience state machine types for The Ordinary, Reimagined
+ * Experience state machine & spatial distortion types
+ * Experiment 003 — The Ordinary, Reimagined (AUREN Table Lamp)
  */
 
 export type ExperienceState =
@@ -13,27 +14,31 @@ export type ExperienceState =
   | 'revelation'
   | 'final'
 
-export interface DistortionAccumulation {
-  x: number
-  y: number
-  intensity: number
-  timestamp: number
-}
-
-export interface PointerTrail {
-  points: Array<{ x: number; y: number; timestamp: number }>
-  maxPoints: number
-}
-
-export interface AccumulatedDistortion {
-  globalIntensity: number
-  regions: Map<string, number>
-  history: DistortionAccumulation[]
-}
+export type PrologueBeat =
+  | 'brand'
+  | 'promise'
+  | 'explanation'
+  | 'object'
+  | 'attributes'
+  | 'closing'
+  | 'complete'
 
 export interface ExperienceConfig {
+  /** Genuine stillness duration (ms) after conventional website settles */
   stillnessDuration: number
-  breakingThreshold: number
-  distortionSensitivity: number
-  propagationRadius: number
+  /** Breaking point duration (ms) for continuous architectural transition */
+  breakingDuration: number
+  /** Revelation duration (ms) as extraordinary UI resolves */
+  revelationDuration: number
+}
+
+export interface SpatialSample {
+  /** Local accumulated disturbance at sampled coordinate (0..1) */
+  local: number
+  /** Horizontal shear vector (-1..1) */
+  shearX: number
+  /** Vertical shear vector (-1..1) */
+  shearY: number
+  /** Global structural instability (0..1) */
+  global: number
 }

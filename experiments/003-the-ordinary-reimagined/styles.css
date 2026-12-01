@@ -1,4 +1,4 @@
-/* Typography - Instrument Serif and Manrope */
+/* Typography — Instrument Serif (Display) & Manrope (Interface/Body) */
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&display=swap');
 
 @import "../../src/styles/global.css";
@@ -10,56 +10,41 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+html,
+body,
+#root {
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: #14100d;
+}
+
 body {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  color: #f2e5d2;
 }
 
 .font-serif {
-  font-family: 'Instrument Serif', serif;
+  font-family: 'Instrument Serif', Georgia, serif;
 }
 
-/* Ensure full viewport height */
-html, body, #root {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-/* Smooth perspective transitions */
-[data-conventional-website] {
+/* Preserve 2.5D perspective planes during Remedy-inspired spatial distortion */
+[data-conventional-website] [data-distort-anchor] {
   transform-style: preserve-3d;
-  transition: transform 0.3s ease-out, filter 0.3s ease-out, opacity 0.3s ease-out;
+  will-change: transform;
 }
 
-/* Screen reader only utility */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
-/* Gradient utilities */
-.bg-gradient-radial {
-  background-image: radial-gradient(var(--tw-gradient-stops));
-}
-
-/* Prevent text selection during distortion */
-[data-conventional-website] * {
+[data-experience-state='distortion'] [data-conventional-website] {
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Respect safe areas on mobile devices */
+@supports (padding: max(0px)) {
+  header nav {
+    padding-top: env(safe-area-inset-top);
   }
 }
