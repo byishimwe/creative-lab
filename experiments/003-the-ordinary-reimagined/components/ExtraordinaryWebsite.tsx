@@ -102,13 +102,13 @@ export function ExtraordinaryWebsite() {
           <a
             href="#auren"
             onClick={handleNavClick}
-            className="inline-flex items-center gap-3 text-xs sm:text-sm font-semibold tracking-[0.38em] uppercase text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+            className="inline-flex items-center gap-3 text-sm sm:text-base font-semibold tracking-[0.24em] text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
           >
             <span
               aria-hidden="true"
               className="w-1.5 h-1.5 rounded-full bg-[#E7B775] shadow-[0_0_10px_#E7B775]"
             />
-            <span>AUREN</span>
+            <span>Auren</span>
           </a>
 
           <div className="flex items-center gap-7 lg:gap-11">
@@ -129,7 +129,7 @@ export function ExtraordinaryWebsite() {
             <a
               href="#bag"
               onClick={handleNavClick}
-              className="text-[12px] sm:text-[13px] font-medium tracking-[0.12em] uppercase text-[#E7B775] hover:text-[#F2E5D2] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+              className="text-[13px] font-medium tracking-[0.06em] text-[#E7B775] hover:text-[#F2E5D2] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
               Bag
             </a>
@@ -152,7 +152,7 @@ export function ExtraordinaryWebsite() {
 
         {/* Center-right: Typography integrated into the illuminated architectural space */}
         <div className="w-full md:w-[54%] lg:w-[52%] max-w-2xl md:pl-6 lg:pl-10 relative z-20">
-          <p className="extra-label extra-reveal opacity-0 inline-flex items-center gap-3 text-[11px] sm:text-xs font-medium tracking-[0.26em] uppercase text-[#E7B775] mb-3.5 md:mb-6">
+          <p className="extra-label extra-reveal opacity-0 inline-flex items-center gap-3 text-xs sm:text-[13px] font-medium tracking-[0.16em] text-[#E7B775] mb-3.5 md:mb-6">
             <span aria-hidden="true" className="w-7 h-px bg-[#E7B775]/60" />
             <span>Auren Table Lamp</span>
           </p>
@@ -179,9 +179,9 @@ export function ExtraordinaryWebsite() {
             <button
               type="button"
               onClick={handleNavClick}
-              className="group inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-[#F2E5D2] text-[#29231F] text-xs sm:text-[13px] font-semibold tracking-[0.12em] uppercase hover:bg-[#E7B775] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+              className="group inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-[#F2E5D2] text-[#29231F] text-xs sm:text-[13px] font-semibold tracking-[0.06em] hover:bg-[#E7B775] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
-              <span>Shop the lamp</span>
+              <span>Shop The Lamp</span>
               <span
                 aria-hidden="true"
                 className="transition-transform duration-300 group-hover:translate-x-1"

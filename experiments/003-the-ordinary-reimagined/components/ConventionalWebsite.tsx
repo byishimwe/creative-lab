@@ -290,9 +290,9 @@ export function ConventionalWebsite() {
           <a
             href="#auren"
             onClick={handleNavClick}
-            className="text-xs sm:text-sm font-semibold tracking-[0.34em] uppercase text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+            className="text-sm sm:text-base font-semibold tracking-[0.22em] text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
           >
-            AUREN
+            Auren
           </a>
 
           <ul className="hidden md:flex items-center gap-9 text-[13px] font-medium tracking-[0.02em] text-[#F2E5D2]/75">
@@ -329,7 +329,7 @@ export function ConventionalWebsite() {
           <p
             data-distort-anchor="0.22,0.34"
             data-distort-weight="0.95"
-            className="conv-label conv-reveal opacity-0 text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#C9B399] mb-3.5 md:mb-5"
+            className="conv-label conv-reveal opacity-0 text-xs sm:text-[13px] font-medium tracking-[0.14em] text-[#C9B399] mb-3.5 md:mb-5"
           >
             Auren Table Lamp
           </p>
@@ -379,9 +379,9 @@ export function ConventionalWebsite() {
             <button
               type="button"
               onClick={handleNavClick}
-              className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-[#F2E5D2] text-[#29231F] text-xs sm:text-[13px] font-semibold tracking-[0.12em] uppercase hover:bg-[#E7B775] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+              className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-[#F2E5D2] text-[#29231F] text-xs sm:text-[13px] font-semibold tracking-[0.06em] hover:bg-[#E7B775] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
-              <span>Shop the lamp</span>
+              <span>Shop The Lamp</span>
               <span
                 aria-hidden="true"
                 className="transition-transform duration-300 group-hover:translate-x-1"
