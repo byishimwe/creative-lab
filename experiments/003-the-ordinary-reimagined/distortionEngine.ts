@@ -16,16 +16,6 @@ export const GRID_COLS = 16
 export const GRID_ROWS = 10
 const CELL_COUNT = GRID_COLS * GRID_ROWS
 
-export interface DistortionSnapshot {
-  globalInstability: number
-  smoothedInstability: number
-  pointerX: number
-  pointerY: number
-  pointerVelocity: number
-  coverage: number
-  breakingTriggered: boolean
-}
-
 class SpatialDistortionEngine {
   /** Persistent scalar disturbance per grid cell (0..1) */
   readonly cells = new Float32Array(CELL_COUNT)

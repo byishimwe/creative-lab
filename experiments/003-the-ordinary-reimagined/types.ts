@@ -1,6 +1,6 @@
 /**
  * Experience state machine & spatial distortion types
- * Experiment 003 — The Ordinary, Reimagined (AUREN Table Lamp)
+ * Experiment 003 — The Ordinary, Reimagined (Auren Table Lamp)
  */
 
 export type ExperienceState =
@@ -14,22 +14,11 @@ export type ExperienceState =
   | 'revelation'
   | 'final'
 
-export type PrologueBeat =
-  | 'brand'
-  | 'promise'
-  | 'explanation'
-  | 'object'
-  | 'attributes'
-  | 'closing'
-  | 'complete'
-
 export interface ExperienceConfig {
   /** Genuine stillness duration (ms) after conventional website settles */
   stillnessDuration: number
   /** Breaking point duration (ms) for continuous architectural transition */
   breakingDuration: number
-  /** Revelation duration (ms) as extraordinary UI resolves */
-  revelationDuration: number
 }
 
 export interface SpatialSample {

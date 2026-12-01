@@ -16,7 +16,6 @@ import { AurenLamp } from './AurenLamp'
 export function Prologue() {
   const rootRef = useRef<HTMLDivElement>(null)
   const transitionTo = useExperienceStore((s) => s.transitionTo)
-  const setPrologueBeat = useExperienceStore((s) => s.setPrologueBeat)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
   useEffect(() => {
@@ -25,28 +24,21 @@ export function Prologue() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         onComplete: () => {
-          setPrologueBeat('complete')
           transitionTo('reset')
         },
       })
 
       if (reducedMotion) {
-        tl.call(() => setPrologueBeat('brand'))
-          .fromTo('.beat-brand', { opacity: 0 }, { opacity: 1, duration: 0.4 })
+        tl.fromTo('.beat-brand', { opacity: 0 }, { opacity: 1, duration: 0.4 })
           .to('.beat-brand', { opacity: 0, duration: 0.3 }, '+=0.9')
-          .call(() => setPrologueBeat('promise'))
           .fromTo('.beat-promise', { opacity: 0 }, { opacity: 1, duration: 0.4 })
           .to('.beat-promise', { opacity: 0, duration: 0.3 }, '+=1.3')
-          .call(() => setPrologueBeat('explanation'))
           .fromTo('.beat-explanation', { opacity: 0 }, { opacity: 1, duration: 0.4 })
           .to('.beat-explanation', { opacity: 0, duration: 0.3 }, '+=1.3')
-          .call(() => setPrologueBeat('object'))
           .fromTo('.beat-object', { opacity: 0 }, { opacity: 1, duration: 0.45 })
           .to('.beat-object', { opacity: 0, duration: 0.4 }, '+=1.4')
-          .call(() => setPrologueBeat('attributes'))
           .fromTo('.beat-attributes', { opacity: 0 }, { opacity: 1, duration: 0.4 })
           .to('.beat-attributes', { opacity: 0, duration: 0.3 }, '+=1.3')
-          .call(() => setPrologueBeat('closing'))
           .fromTo('.beat-closing', { opacity: 0 }, { opacity: 1, duration: 0.4 })
           .to('.beat-closing', { opacity: 0, duration: 0.3 }, '+=1.2')
         return
@@ -54,7 +46,6 @@ export function Prologue() {
 
       // === BEAT 01: THE NAME (tightly framed top-left editorial cut-in) ===
       tl.addLabel('brand')
-        .call(() => setPrologueBeat('brand'))
         .fromTo(
           '.beat-brand',
           { opacity: 0, x: -18, letterSpacing: '0.52em' },
@@ -64,7 +55,6 @@ export function Prologue() {
 
       // === BEAT 02: THE PROMISE (asymmetric left-framed display typography) ===
       tl.addLabel('promise', '+=0.15')
-        .call(() => setPrologueBeat('promise'))
         .set('.beat-promise', { opacity: 1 })
         .fromTo(
           '.promise-eyebrow',
@@ -81,7 +71,6 @@ export function Prologue() {
 
       // === BEAT 03: THE EXPLANATION (right-framed against subtle warm architectural light) ===
       tl.addLabel('explanation', '+=0.15')
-        .call(() => setPrologueBeat('explanation'))
         .set('.beat-explanation', { opacity: 1 })
         .fromTo(
           '.prologue-light-shaft',
@@ -102,7 +91,6 @@ export function Prologue() {
 
       // === BEAT 04: THE OBJECT (cinematic 2.5D close-up cut-in of the Auren Table Lamp) ===
       tl.addLabel('object', '+=0.1')
-        .call(() => setPrologueBeat('object'))
         .set('.beat-object', { opacity: 1 })
         .fromTo(
           '.prologue-lamp-frame',
@@ -125,7 +113,6 @@ export function Prologue() {
 
       // === BEAT 05: ATTRIBUTES & COMMERCIAL CTA (isolated website components) ===
       tl.addLabel('attributes', '+=0.12')
-        .call(() => setPrologueBeat('attributes'))
         .set('.beat-attributes', { opacity: 1 })
         .fromTo(
           '.attr-item',
@@ -146,7 +133,6 @@ export function Prologue() {
 
       // === BEAT 06: CLOSING LINE ("You know how this goes.") ===
       tl.addLabel('closing', '+=0.2')
-        .call(() => setPrologueBeat('closing'))
         .set('.beat-closing', { opacity: 1 })
         .fromTo(
           '.closing-line',
@@ -160,7 +146,7 @@ export function Prologue() {
     return () => {
       ctx.revert()
     }
-  }, [transitionTo, setPrologueBeat, reducedMotion])
+  }, [transitionTo, reducedMotion])
 
   return (
     <section
