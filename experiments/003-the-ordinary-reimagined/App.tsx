@@ -62,7 +62,6 @@ function ExperienceStage() {
   const extraRevealProgressRef = useRef(currentState === 'final' ? 1 : 0)
   const progressBarRef = useRef<HTMLDivElement>(null)
 
-  const passedBreakingRef = useRef(currentState === 'final')
   const outroTriggeredRef = useRef(false)
 
   const [showMonologue1, setShowMonologue1] = useState(currentState !== 'final')
@@ -75,31 +74,7 @@ function ExperienceStage() {
   useEffect(() => {
     const syncFromScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      let p = clamp01(window.scrollY / maxScroll)
-
-      if (p >= 0.67) {
-        passedBreakingRef.current = true
-      }
-
-      // Monotonic distortion floor:
-      // - Once past Breaking (p >= 0.67), clamp minimum p to 0.67 (Interlude start)
-      // - Once distortion begins (globalInstability > 0), clamp minimum p to 0.41 (ordinary-stillness)
-      const minFloor = passedBreakingRef.current
-        ? 0.67
-        : distortionEngine.globalInstability > 0
-          ? 0.41
-          : 0
-
-      if (minFloor > 0 && p < minFloor) {
-        p = minFloor
-        const floorTop = Math.ceil(maxScroll * minFloor)
-        if (window.scrollY < floorTop) {
-          window.scrollTo({
-            top: floorTop,
-            behavior: 'instant' as ScrollBehavior,
-          })
-        }
-      }
+      const p = clamp01(window.scrollY / maxScroll)
 
       monologue1ProgressRef.current = clamp01(p / 0.35)
       ordinaryRevealProgressRef.current = clamp01((p - 0.33) / 0.08)
@@ -108,9 +83,8 @@ function ExperienceStage() {
       monologue2ProgressRef.current = clamp01((p - 0.74) / 0.16)
       extraRevealProgressRef.current = clamp01((p - 0.89) / 0.07)
 
-      const nextShowM1 =
-        p < 0.355 && !passedBreakingRef.current && distortionEngine.globalInstability === 0
-      const nextShowOrd = p >= 0.33 && p < 0.675 && !passedBreakingRef.current
+      const nextShowM1 = p < 0.355
+      const nextShowOrd = p >= 0.33 && p < 0.675
       const nextShowBreak = p >= 0.625 && p < 0.68
       const nextShowInterlude = p >= 0.665 && p < 0.75
       const nextShowM2 = p >= 0.735 && p < 0.915
