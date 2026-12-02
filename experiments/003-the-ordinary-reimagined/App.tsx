@@ -1,20 +1,19 @@
 /**
  * The Ordinary, Reimagined — Experiment 003 (AUREN Table Lamp)
  *
- * Complete Scroll-Driven Cinematic Experience (Revised Stage 4):
+ * Director's Cut — Stage 5 Scroll-Driven Cinematic Experience:
  * - Act 00: Intro ("The Ordinary, Reimagined" + Explore)
- * - Act 01: Monologue One — The Familiar Formula (scroll-driven)
- * - Act 02: Ordinary Auren Website reveal & stillness (scroll-driven)
- * - Act 03: Scroll-Driven Distortion & Breaking Point (monotonic, pointer never distorts)
- * - Act 04: Interlude — All 5 ordinary fragments return together ("But what if...?")
- * - Act 05: Monologue Two — Another Possibility (3 visual questions + 4th unanswered question)
- * - Act 06: Extraordinary Auren Website reveal & final Light as Space state
+ * - Act 01 (1400vh): Monologue One (0.00->0.52) -> Ordinary Reveal (0.52->0.62)
+ *           -> Ordinary Stillness (0.62->0.74) -> Monotonic Scroll Distortion (0.74->1.00)
+ *           with Z-overlapping handoff and reverse-scroll clamping once distortion begins
+ * - Act 03: Breaking Point -> motivated structural release into Interlude
+ * - Act 04: Interlude — All 5 authentic ordinary fragments ("But what if...?")
+ * - Act 05–06 (750vh): Monologue Two (0.00->0.78) -> Extraordinary Reveal (0.78->0.93)
+ *           -> Final Light as Space Website (0.93->1.00) with Z-overlapping bloom
  * - Act 07: Outro & Replay ("Explore Again" -> complete reset)
- *
- * Single pinned visual viewport backed by native browser scroll runways. Zero 3D / WebGL.
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AtmosphereStage } from './components/AtmosphereStage'
 import { Intro } from './components/Intro'
 import { MonologueOne } from './components/MonologueOne'
@@ -27,6 +26,7 @@ import { ExtraordinaryWebsite } from './components/ExtraordinaryWebsite'
 import { Outro } from './components/Outro'
 import { distortionEngine } from './distortionEngine'
 import { useExperienceStore } from './experienceStore'
+import { soundEngine } from './soundEngine'
 import type { ExperienceState } from './types'
 
 const LIVE_ANNOUNCEMENTS: Partial<Record<ExperienceState, string>> = {
@@ -40,11 +40,11 @@ const LIVE_ANNOUNCEMENTS: Partial<Record<ExperienceState, string>> = {
 }
 
 /**
- * Act 1 Scroll Runway Orchestrator:
- *   0.00 -> 0.50 : Monologue One (Scenes 01–14)
- *   0.50 -> 0.60 : Ordinary Auren Website reveal (Scene 15)
- *   0.60 -> 0.72 : Ordinary Website stillness — calm observation period (Scene 16)
- *   0.72 -> 1.00 : Monotonic scroll-driven distortion -> Breaking Point (Scenes 17–19)
+ * Act 1 Scroll Runway (1400vh):
+ *   0.00 -> 0.52 : Monologue One (~728vh)
+ *   0.52 -> 0.62 : Ordinary Auren Website reveal (~140vh, overlaps MonologueOne from 0.50)
+ *   0.62 -> 0.74 : Ordinary Website stillness (~168vh)
+ *   0.74 -> 1.00 : Monotonic scroll-driven distortion -> Breaking Point (~364vh)
  */
 function ActOneStage() {
   const currentState = useExperienceStore((s) => s.currentState)
@@ -54,28 +54,37 @@ function ActOneStage() {
   const monologue1ProgressRef = useRef(0)
   const ordinaryRevealProgressRef = useRef(0)
   const progressBarRef = useRef<HTMLDivElement>(null)
+  const [rawScrollP, setRawScrollP] = useState(0)
 
   useEffect(() => {
     const syncFromScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      const p = Math.max(0, Math.min(1, window.scrollY / maxScroll))
+      let p = Math.max(0, Math.min(1, window.scrollY / maxScroll))
 
-      monologue1ProgressRef.current = Math.max(0, Math.min(1, p / 0.5))
-      ordinaryRevealProgressRef.current = Math.max(0, Math.min(1, (p - 0.5) / 0.1))
+      // Once distortion begins, prevent reverse scrolling from rewinding past ordinary-stillness
+      // so accumulated damage remains inspectable without contradictory frozen states.
+      if (distortionEngine.globalInstability > 0 && p < 0.62) {
+        p = 0.62
+        window.scrollTo({ top: Math.round(maxScroll * 0.62), behavior: 'instant' as ScrollBehavior })
+      }
+
+      monologue1ProgressRef.current = Math.max(0, Math.min(1, p / 0.52))
+      ordinaryRevealProgressRef.current = Math.max(0, Math.min(1, (p - 0.51) / 0.11))
+      setRawScrollP(p)
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`
       }
 
-      if (p < 0.5) {
+      if (p < 0.52) {
         setAct1State('monologue1')
-      } else if (p < 0.6) {
+      } else if (p < 0.62) {
         setAct1State('ordinary-reveal')
-      } else if (p < 0.72) {
+      } else if (p < 0.74) {
         setAct1State('ordinary-stillness')
       } else {
         setAct1State('distortion')
-        const distortP = Math.max(0, Math.min(1, (p - 0.72) / 0.28))
+        const distortP = Math.max(0, Math.min(1, (p - 0.74) / 0.26))
         distortionEngine.recordScrollProgress(distortP)
       }
     }
@@ -90,25 +99,27 @@ function ActOneStage() {
     }
   }, [setAct1State])
 
-  const showMonologue1 = currentState === 'monologue1'
-  const showOrdinary =
-    currentState === 'ordinary-reveal' ||
-    currentState === 'ordinary-stillness' ||
-    currentState === 'distortion'
+  // Motivated Z-overlap across 0.50 -> 0.54 handoff
+  const showMonologue1 = rawScrollP < 0.545 && distortionEngine.globalInstability === 0
+  const showOrdinary = rawScrollP >= 0.51 || distortionEngine.globalInstability > 0
+  const hideChrome = currentState === 'ordinary-stillness'
 
   return (
     <>
-      {/* Invisible native scroll runway driving Act 1 */}
-      <div aria-hidden="true" className="w-full h-[900vh] pointer-events-none" />
+      <div aria-hidden="true" className="w-full h-[1400vh] pointer-events-none" />
 
       {showMonologue1 && (
         <MonologueOne progressRef={monologue1ProgressRef} reducedMotion={reducedMotion} />
       )}
       {showOrdinary && <ConventionalWebsite revealProgressRef={ordinaryRevealProgressRef} />}
       <DistortionLayer />
+
+      {/* Subtle scroll progress hairline (hidden during ordinary-stillness) */}
       <div
         aria-hidden="true"
-        className="fixed bottom-0 left-0 right-0 z-40 h-[2px] bg-[#E7B775]/10 pointer-events-none"
+        className={`fixed bottom-0 left-0 right-0 z-40 h-[2px] bg-[#E7B775]/10 pointer-events-none transition-opacity duration-500 ${
+          hideChrome ? 'opacity-0' : 'opacity-100'
+        }`}
       >
         <div
           ref={progressBarRef}
@@ -121,10 +132,10 @@ function ActOneStage() {
 }
 
 /**
- * Act 2 Scroll Runway Orchestrator:
- *   0.00 -> 0.80 : Monologue Two (Questions 01–03 with extraordinary crops + Question 04 alone)
- *   0.80 -> 0.94 : Extraordinary Auren Website reveal (Scene 26)
- *   0.94 -> 1.00 : Final Extraordinary Light as Space Website (Scene 27)
+ * Act 2 Scroll Runway (750vh):
+ *   0.00 -> 0.78 : Monologue Two (~585vh; Q4 alone occupies 0.58 -> 0.78)
+ *   0.78 -> 0.93 : Extraordinary Auren Website reveal (~112.5vh, overlaps Q4 from 0.76)
+ *   0.93 -> 1.00 : Final Extraordinary Light as Space Website (~52.5vh)
  */
 function ActTwoStage() {
   const currentState = useExperienceStore((s) => s.currentState)
@@ -134,22 +145,29 @@ function ActTwoStage() {
   const monologue2ProgressRef = useRef(0)
   const extraRevealProgressRef = useRef(currentState === 'final' ? 1 : 0)
   const progressBarRef = useRef<HTMLDivElement>(null)
+  const [rawScrollP, setRawScrollP] = useState(currentState === 'final' ? 1 : 0)
+  const bloomPlayedRef = useRef(false)
 
   useEffect(() => {
     const syncFromScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
       const p = Math.max(0, Math.min(1, window.scrollY / maxScroll))
 
-      monologue2ProgressRef.current = Math.max(0, Math.min(1, p / 0.8))
-      extraRevealProgressRef.current = Math.max(0, Math.min(1, (p - 0.8) / 0.14))
+      monologue2ProgressRef.current = Math.max(0, Math.min(1, p / 0.78))
+      extraRevealProgressRef.current = Math.max(0, Math.min(1, (p - 0.77) / 0.16))
+      setRawScrollP(p)
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`
       }
 
-      if (p < 0.8) {
+      if (p < 0.78) {
         setAct2State('monologue2')
-      } else if (p < 0.94) {
+      } else if (p < 0.93) {
+        if (!bloomPlayedRef.current) {
+          bloomPlayedRef.current = true
+          soundEngine.playExtraordinaryBloom()
+        }
         setAct2State('extraordinary-reveal')
       } else {
         setAct2State('final')
@@ -166,21 +184,26 @@ function ActTwoStage() {
     }
   }, [setAct2State])
 
-  const showMonologue2 = currentState === 'monologue2'
-  const showExtraordinary = currentState === 'extraordinary-reveal' || currentState === 'final'
+  // Motivated Z-overlap across Q4 -> Extraordinary bloom (0.77 -> 0.81)
+  const showMonologue2 = rawScrollP < 0.81 && currentState !== 'final'
+  const showExtraordinary = rawScrollP >= 0.77 || currentState === 'final'
+  const hideChrome = currentState === 'final'
 
   return (
     <>
-      {/* Invisible native scroll runway driving Act 2 */}
-      <div aria-hidden="true" className="w-full h-[560vh] pointer-events-none" />
+      <div aria-hidden="true" className="w-full h-[750vh] pointer-events-none" />
 
       {showMonologue2 && (
         <MonologueTwo progressRef={monologue2ProgressRef} reducedMotion={reducedMotion} />
       )}
       {showExtraordinary && <ExtraordinaryWebsite revealProgressRef={extraRevealProgressRef} />}
+
+      {/* Subtle scroll progress hairline (hidden in final Extraordinary website) */}
       <div
         aria-hidden="true"
-        className="fixed bottom-0 left-0 right-0 z-40 h-[2px] bg-[#E7B775]/10 pointer-events-none"
+        className={`fixed bottom-0 left-0 right-0 z-40 h-[2px] bg-[#E7B775]/10 pointer-events-none transition-opacity duration-500 ${
+          hideChrome ? 'opacity-0' : 'opacity-100'
+        }`}
       >
         <div
           ref={progressBarRef}
@@ -198,13 +221,35 @@ export default function App() {
   const runId = useExperienceStore((s) => s.runId)
   const revealAlternative = useExperienceStore((s) => s.revealAlternative)
   const setReducedMotion = useExperienceStore((s) => s.setReducedMotion)
+  const [soundEnabled, setSoundEnabled] = useState(soundEngine.isEnabled())
 
-  // Ensure every fresh mount starts with zero accumulated spatial disturbance
   useEffect(() => {
     distortionEngine.reset()
+    soundEngine.reset()
+  }, [runId])
+
+  useEffect(() => {
+    return soundEngine.subscribe(setSoundEnabled)
   }, [])
 
-  // Step spatial engine at 60fps during ordinary stillness/distortion/breaking (zero React state updates)
+  useEffect(() => {
+    soundEngine.updateState(currentState, distortionEngine.smoothedInstability, false)
+  }, [currentState])
+
+  // Suspend audio cleanly when tab is hidden
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) {
+        soundEngine.suspend()
+      } else {
+        soundEngine.resumeIfEnabled()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  // Step spatial engine at 60fps during ordinary stillness/distortion/breaking
   useEffect(() => {
     const active =
       currentState === 'ordinary-stillness' ||
@@ -226,7 +271,6 @@ export default function App() {
     return () => window.cancelAnimationFrame(rafId)
   }, [currentState])
 
-  // Subscribe dynamically to prefers-reduced-motion changes
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -237,6 +281,10 @@ export default function App() {
 
   const showExtraordinary = currentState === 'extraordinary-reveal' || currentState === 'final'
   const liveMessage = LIVE_ANNOUNCEMENTS[currentState] ?? ''
+  const isLightSurface =
+    currentState === 'ordinary-reveal' ||
+    currentState === 'ordinary-stillness' ||
+    currentState === 'distortion'
 
   return (
     <main
@@ -245,7 +293,7 @@ export default function App() {
       data-experience-chapter={chapter}
       className="relative w-full min-h-dvh bg-[#14100D]"
     >
-      {/* Keyboard accessibility alternative (hidden unless focused via keyboard) */}
+      {/* Keyboard accessibility alternative */}
       {!showExtraordinary && chapter !== 'outro' && (
         <button
           type="button"
@@ -256,7 +304,21 @@ export default function App() {
         </button>
       )}
 
-      {/* Polite screen-reader announcements for state progression */}
+      {/* Discreet opt-in Web Audio soundscape toggle */}
+      <button
+        type="button"
+        onClick={() => soundEngine.toggle()}
+        aria-pressed={soundEnabled}
+        className={`fixed bottom-4 right-5 z-40 px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.08em] uppercase border transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7B775] ${
+          isLightSurface
+            ? 'border-[#221E1A]/18 bg-[#F7F4EE]/80 text-[#4C453D] hover:text-[#1F1B17]'
+            : 'border-[#F2E5D2]/15 bg-[#14100D]/70 text-[#F2E5D2]/55 hover:text-[#E7B775]'
+        }`}
+      >
+        Sound: {soundEnabled ? 'On' : 'Off'}
+      </button>
+
+      {/* Polite screen-reader announcements */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveMessage}
       </div>

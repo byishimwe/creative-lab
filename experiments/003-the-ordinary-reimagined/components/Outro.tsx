@@ -1,13 +1,14 @@
 /**
  * Outro — Act 07: Return with a Reason (Scenes 28–30)
  *
- * Visually echoes Intro.tsx (same restraint, framing, typography, and warm atmosphere),
- * delivering the central takeaway and an "Explore Again" button that performs a complete reset.
+ * Visually echoes Intro.tsx (living exhibition atmosphere, film grain, corner hairlines,
+ * restrained typography), crossfading smoothly (~650ms) from ExtraordinaryWebsite.
  */
 
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
+import { ExhibitionAtmosphere } from './ExhibitionAtmosphere'
 
 export function Outro() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -18,49 +19,63 @@ export function Outro() {
     if (!rootRef.current) return
     const ctx = gsap.context(() => {
       if (reducedMotion) {
+        gsap.fromTo(rootRef.current, { opacity: 0 }, { opacity: 1, duration: 0.4 })
         gsap.fromTo(
           '.outro-reveal',
           { opacity: 0 },
-          { opacity: 1, duration: 0.45, stagger: 0.06, ease: 'power2.out' }
+          { opacity: 1, duration: 0.4, stagger: 0.06, ease: 'power2.out' }
         )
+        gsap.set(['.outro-glow', '.outro-corners'], { opacity: 1 })
         return
       }
 
       const tl = gsap.timeline()
       tl.fromTo(
-        '.outro-glow',
-        { opacity: 0, scale: 0.92 },
-        { opacity: 1, scale: 1, duration: 1.3, ease: 'power2.out' }
+        rootRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.65, ease: 'power2.out' }
       )
+        .fromTo(
+          '.outro-glow',
+          { opacity: 0, scale: 0.92 },
+          { opacity: 1, scale: 1, duration: 1.3, ease: 'power2.out' },
+          0.1
+        )
+        .fromTo(
+          '.outro-corners',
+          { opacity: 0, scale: 1.02 },
+          { opacity: 1, scale: 1, duration: 1.0, ease: 'power2.out' },
+          0.2
+        )
         .fromTo(
           '.outro-eyebrow',
           { opacity: 0, y: 10 },
           { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-          '-=0.95'
+          0.35
         )
         .fromTo(
           '.outro-heading-line',
           { yPercent: 108, opacity: 0 },
           { yPercent: 0, opacity: 1, duration: 1.0, ease: 'power4.out', stagger: 0.1 },
-          '-=0.5'
+          0.45
         )
         .fromTo(
           '.outro-sub',
           { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
-          '-=0.5'
+          0.75
         )
         .fromTo(
           '.outro-desc',
           { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
-          '-=0.55'
+          0.9
         )
         .fromTo(
           '.outro-cta',
           { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' },
-          '-=0.5'
+          1.05
         )
     }, rootRef)
 
@@ -72,17 +87,9 @@ export function Outro() {
       ref={rootRef}
       data-outro-screen
       aria-label="The Ordinary, Reimagined — Outro"
-      className="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-[#14100D] text-[#F2E5D2] overflow-hidden"
+      className="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-[#14100D] text-[#F2E5D2] overflow-hidden opacity-0"
     >
-      {/* Warm architectural bookend matching Intro */}
-      <div
-        aria-hidden="true"
-        className="outro-glow opacity-0 pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 68% 58% at 50% 48%, rgba(231, 183, 117, 0.12) 0%, rgba(120, 74, 34, 0.04) 44%, rgba(20, 16, 13, 0) 74%)',
-        }}
-      />
+      <ExhibitionAtmosphere prefix="outro" />
 
       <div
         aria-hidden="true"

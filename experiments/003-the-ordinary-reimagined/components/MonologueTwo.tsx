@@ -1,16 +1,20 @@
 /**
  * MonologueTwo — Act 05: Another Possibility (Scenes 22–25)
  *
- * Driven by scroll progress (0..1) via a single paused GSAP timeline (zero React re-renders):
- * - Scene 22 (Q1): "What if we looked beyond the object?" -> Extraordinary lamp-in-environment crop
- * - Scene 23 (Q2): "What if we showed what its light creates?" -> Illuminated arch & warm glow crop
- * - Scene 24 (Q3): "What if the space around it became part of the presentation?" -> Broad spatial crop
- * - Scene 25 (Q4): "What if the product shaped the experience?" -> ALONE. ZERO visual answer.
+ * Director's Cut:
+ * - Scene 22 (Q1, 0.00 -> 0.24): Tall architectural frame of the lamp in its dark niche
+ * - Scene 23 (Q2, 0.24 -> 0.49): Borderless feathered crop of `extraordinary-lamp-hero.jpg`
+ *   focused on the warm amber light wash (zero synthetic CSS gradient placeholder)
+ * - Scene 24 (Q3, 0.49 -> 0.74): Near-full-bleed cinemascope spatial reveal uniting the room
+ *   and authentic Extraordinary UI vignette
+ * - Scene 25 (Q4, 0.74 -> 1.00): Pure #14100D darkness ALONE — zero image, zero glow, zero border,
+ *   generous dwell pause + complete audio silence -> gentle amber bloom into ExtraordinaryWebsite
  */
 
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import gsap from 'gsap'
 import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.jpg'
+import { soundEngine } from '../soundEngine'
 
 interface MonologueTwoProps {
   /** Monologue 2 normalized progress ref (0..1), updated at 60fps by Act 2 orchestrator */
@@ -28,81 +32,74 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } })
 
-      // === SCENE 22: Question 01 — Beyond the object (0.00 -> 0.25) ===
+      // === SCENE 22: Question 01 — Beyond the object (0.00 -> 0.24) ===
       tl.fromTo(
         '.m2-q1',
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' },
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.045, ease: 'power3.out' },
         0.0
       )
         .fromTo(
           '.m2-frag-1',
-          { opacity: 0, scale: 1.08, clipPath: 'inset(12% 8% 12% 8% round 14px)' },
+          { opacity: 0, clipPath: 'inset(14% 10% 14% 10% round 14px)' },
           {
             opacity: 1,
-            scale: 1,
             clipPath: 'inset(0% 0% 0% 0% round 14px)',
-            duration: 0.09,
+            duration: 0.065,
             ease: 'power3.out',
           },
-          0.02
+          0.015
         )
-        .to('.m2-frag-1 img', { scale: 1.04, duration: 0.14, ease: 'none' }, 0.06)
-        .to(['.m2-q1', '.m2-frag-1'], { opacity: 0, y: -18, duration: 0.05 }, 0.21)
+        .fromTo('.m2-frag-1 img', { scale: 1.24 }, { scale: 1.12, duration: 0.17, ease: 'none' }, 0.02)
+        .to(['.m2-q1', '.m2-frag-1'], { opacity: 0, y: -16, duration: 0.04 }, 0.2)
 
-      // === SCENE 23: Question 02 — What its light creates (0.26 -> 0.51) ===
+      // === SCENE 23: Question 02 — What its light creates (0.24 -> 0.49) ===
+      // Borderless feathered crop of extraordinary-lamp-hero.jpg focused on the warm amber light wash
       tl.fromTo(
         '.m2-q2',
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' },
-        0.26
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.045, ease: 'power3.out' },
+        0.245
       )
         .fromTo(
           '.m2-frag-2',
-          { opacity: 0, scale: 1.1, clipPath: 'inset(8% 16% 8% 16% round 14px)' },
-          {
-            opacity: 1,
-            scale: 1,
-            clipPath: 'inset(0% 0% 0% 0% round 14px)',
-            duration: 0.09,
-            ease: 'power3.out',
-          },
-          0.28
+          { opacity: 0, scale: 0.96 },
+          { opacity: 1, scale: 1, duration: 0.075, ease: 'power3.out' },
+          0.26
         )
-        .to('.m2-frag-2 img', { scale: 1.06, duration: 0.14, ease: 'none' }, 0.32)
-        .to(['.m2-q2', '.m2-frag-2'], { opacity: 0, y: -18, duration: 0.05 }, 0.47)
+        .fromTo('.m2-frag-2 img', { scale: 1.65 }, { scale: 1.48, duration: 0.17, ease: 'none' }, 0.265)
+        .to(['.m2-q2', '.m2-frag-2'], { opacity: 0, y: -16, duration: 0.04 }, 0.45)
 
-      // === SCENE 24: Question 03 — Space becomes part of the presentation (0.52 -> 0.76) ===
+      // === SCENE 24: Question 03 — Space becomes part of the presentation (0.49 -> 0.74) ===
       tl.fromTo(
         '.m2-q3',
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' },
-        0.52
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.045, ease: 'power3.out' },
+        0.495
       )
         .fromTo(
           '.m2-frag-3',
-          { opacity: 0, scale: 1.06, clipPath: 'inset(10% 6% 10% 6% round 14px)' },
+          { opacity: 0, clipPath: 'inset(8% 4% 8% 4% round 14px)' },
           {
             opacity: 1,
-            scale: 1,
             clipPath: 'inset(0% 0% 0% 0% round 14px)',
-            duration: 0.09,
+            duration: 0.07,
             ease: 'power3.out',
           },
-          0.54
+          0.51
         )
-        .to('.m2-frag-3 img', { scale: 1.03, duration: 0.14, ease: 'none' }, 0.58)
-        .to(['.m2-q3', '.m2-frag-3'], { opacity: 0, y: -18, duration: 0.05 }, 0.72)
+        .fromTo('.m2-frag-3 img', { scale: 1.07 }, { scale: 1.0, duration: 0.17, ease: 'none' }, 0.515)
+        .to(['.m2-q3', '.m2-frag-3'], { opacity: 0, y: -16, duration: 0.04 }, 0.695)
 
-      // === SCENE 25: Question 04 — ALONE. Deliberately NO visual answer (0.78 -> 1.00) ===
+      // === SCENE 25: Question 04 — ALONE in pure darkness (0.74 -> 1.00) ===
       tl.fromTo(
         '.m2-q4',
-        { opacity: 0, y: 22 },
-        { opacity: 1, y: 0, duration: 0.08, ease: 'power3.out' },
-        0.78
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.055, ease: 'power3.out' },
+        0.745
       )
-        // Deliberate quiet hold so the question breathes unanswered
-        .to('.m2-q4', { opacity: 0, y: -14, duration: 0.05 }, 0.95)
+        // Generous dark hold (0.80 -> 0.93) before fading out into the Light as Space bloom
+        .to('.m2-q4', { opacity: 0, y: -10, duration: 0.045 }, 0.93)
 
       let current = progressRef.current
       tl.progress(current)
@@ -114,7 +111,12 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
         } else {
           current += (target - current) * 0.14
         }
-        tl.progress(Math.max(0, Math.min(1, current)))
+        const clamped = Math.max(0, Math.min(1, current))
+        tl.progress(clamped)
+
+        // Complete audio silence during Question 04 (Scene 25)
+        soundEngine.updateState('monologue2', 0, clamped >= 0.74)
+
         rafId = window.requestAnimationFrame(loop)
       }
 
@@ -133,77 +135,69 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
       data-monologue-two
       className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-[#14100D] text-[#F2E5D2]"
     >
-      {/* Scene 22 — Question 01: Beyond the object */}
+      {/* Scene 22 — Question 01: Tall architectural niche frame */}
       <div className="absolute inset-0 flex flex-col md:flex-row items-center justify-center gap-7 md:gap-14 px-6 sm:px-12 lg:px-20">
         <div className="m2-q1 opacity-0 max-w-[20ch] text-center md:text-left">
           <p className="font-serif text-[clamp(2rem,4.4vw,3.85rem)] leading-[1.04] tracking-[-0.02em] text-[#F2E5D2]">
             What if we looked <span className="italic text-[#E7B775]">beyond</span> the object?
           </p>
         </div>
-        <div className="m2-frag-1 opacity-0 w-[min(86vw,440px)] md:w-[min(44vw,520px)] aspect-[4/3] overflow-hidden rounded-[14px] border border-[#E7B775]/18 bg-[#120E0B] shadow-[0_32px_90px_rgba(0,0,0,0.65)]">
+        <div className="m2-frag-1 opacity-0 w-[min(78vw,360px)] md:w-[min(36vw,430px)] aspect-[4/4.6] overflow-hidden rounded-[14px] border border-[#E7B775]/18 bg-[#120E0B] shadow-[0_32px_90px_rgba(0,0,0,0.65)]">
           <img
             src={extraordinaryLampHero}
             alt="Auren Table Lamp framed within its dark architectural arch"
-            className="w-full h-full object-cover object-[72%_52%] scale-[1.15]"
+            className="w-full h-full object-cover object-[72%_54%]"
           />
         </div>
       </div>
 
-      {/* Scene 23 — Question 02: What its light creates (pure Light as Space illumination, no repeated lamp photo) */}
-      <div className="absolute inset-0 flex flex-col md:flex-row-reverse items-center justify-center gap-7 md:gap-14 px-6 sm:px-12 lg:px-20">
+      {/* Scene 23 — Question 02: Borderless feathered crop of the authentic warm amber light wash */}
+      <div className="absolute inset-0 flex flex-col md:flex-row-reverse items-center justify-center gap-7 md:gap-12 px-6 sm:px-12 lg:px-20">
         <div className="m2-q2 opacity-0 max-w-[20ch] text-center md:text-left">
           <p className="font-serif text-[clamp(2rem,4.4vw,3.85rem)] leading-[1.04] tracking-[-0.02em] text-[#F2E5D2]">
             What if we showed what its <span className="italic text-[#E7B775]">light</span> creates?
           </p>
         </div>
         <div
-          aria-label="Warm amber illumination sculpted across a dark architectural surface"
-          className="m2-frag-2 opacity-0 relative w-[min(86vw,440px)] md:w-[min(44vw,520px)] aspect-[4/3] overflow-hidden rounded-[14px] border border-[#E7B775]/22 bg-[#120E0B] shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
+          className="m2-frag-2 opacity-0 w-[min(92vw,540px)] md:w-[min(52vw,660px)] aspect-[16/10] overflow-hidden"
+          style={{
+            WebkitMaskImage:
+              'radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0,0,0,1) 42%, rgba(0,0,0,0) 98%)',
+            maskImage:
+              'radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0,0,0,1) 42%, rgba(0,0,0,0) 98%)',
+          }}
         >
-          {/* Sculpted warm amber light wash */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 72% 85% at 68% 48%, rgba(235, 182, 112, 0.42) 0%, rgba(178, 116, 58, 0.18) 42%, rgba(18, 14, 11, 0.96) 78%)',
-            }}
-          />
-          {/* Architectural curved light rim */}
-          <div
-            aria-hidden="true"
-            className="absolute -right-12 -top-10 w-[85%] h-[120%] rounded-full border-l-2 border-[#E7B775]/45"
-            style={{
-              boxShadow: '-18px 0 48px rgba(231, 183, 117, 0.28), inset 16px 0 36px rgba(231, 183, 117, 0.12)',
-            }}
+          <img
+            src={extraordinaryLampHero}
+            alt="Warm amber illumination sculpted across the architectural arch"
+            className="w-full h-full object-cover object-[94%_44%]"
           />
         </div>
       </div>
 
-      {/* Scene 24 — Question 03: Space becomes part of the presentation (authentic Extraordinary UI + spatial room) */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 sm:gap-8 px-6 sm:px-12 lg:px-20">
+      {/* Scene 24 — Question 03: Near-full-bleed cinemascope spatial reveal + Extraordinary vignette */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 sm:gap-7 px-4 sm:px-10 lg:px-16">
         <div className="m2-q3 opacity-0 max-w-[26ch] text-center">
-          <p className="font-serif text-[clamp(1.85rem,4vw,3.45rem)] leading-[1.06] tracking-[-0.02em] text-[#F2E5D2]">
+          <p className="font-serif text-[clamp(1.75rem,3.8vw,3.35rem)] leading-[1.06] tracking-[-0.02em] text-[#F2E5D2]">
             What if the <span className="italic text-[#E7B775]">space around it</span> became part
             of the presentation?
           </p>
         </div>
-        <div className="m2-frag-3 opacity-0 relative w-[min(90vw,780px)] aspect-[16/9] overflow-hidden rounded-[14px] border border-[#E7B775]/18 bg-[#120E0B] shadow-[0_36px_100px_rgba(0,0,0,0.7)]">
+        <div className="m2-frag-3 opacity-0 relative w-[min(94vw,980px)] aspect-[16/9] overflow-hidden rounded-[14px] border border-[#E7B775]/18 bg-[#120E0B] shadow-[0_36px_100px_rgba(0,0,0,0.72)]">
           <img
             src={extraordinaryLampHero}
             alt="Spatial relationship between the Auren Table Lamp, its warm glow, and surrounding architecture"
-            className="w-full h-full object-cover object-[66%_58%]"
+            className="w-full h-full object-cover object-[68%_58%]"
           />
-          {/* Authentic Extraordinary left vignette + editorial fragment */}
           <div
             aria-hidden="true"
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(94deg, rgba(16, 12, 9, 0.88) 0%, rgba(16, 12, 9, 0.58) 38%, rgba(16, 12, 9, 0.08) 70%)',
+                'linear-gradient(94deg, rgba(16, 12, 9, 0.88) 0%, rgba(16, 12, 9, 0.56) 38%, rgba(16, 12, 9, 0.08) 70%)',
             }}
           />
-          <div className="absolute inset-y-0 left-0 flex flex-col justify-center px-6 sm:px-10 max-w-[58%]">
+          <div className="absolute inset-y-0 left-0 flex flex-col justify-center px-6 sm:px-12 max-w-[58%]">
             <div className="inline-flex items-center gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#E7B775]/35 bg-[#1E1610]/70 text-[10px] font-medium tracking-[0.04em] text-[#F2E5D2]/90">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E7B775]" />
@@ -213,15 +207,15 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
                 50% Off
               </span>
             </div>
-            <p className="font-serif text-[clamp(1.35rem,2.6vw,2.2rem)] leading-[1.02] tracking-[-0.02em] text-[#F2E5D2]">
+            <p className="font-serif text-[clamp(1.35rem,2.7vw,2.45rem)] leading-[1.02] tracking-[-0.02em] text-[#F2E5D2]">
               Give the moment <span className="italic text-[#E7B775]">its own light.</span>
             </p>
           </div>
         </div>
       </div>
 
-      {/* Scene 25 — Question 04: ALONE — Deliberately NO visual answer */}
-      <div className="absolute inset-0 flex items-center justify-center px-6 sm:px-12 text-center">
+      {/* Scene 25 — Question 04: ALONE in total darkness — Deliberately NO visual answer */}
+      <div className="absolute inset-0 flex items-center justify-center px-6 sm:px-12 text-center bg-[#14100D]/0">
         <p className="m2-q4 opacity-0 font-serif text-[clamp(2.25rem,5.4vw,4.8rem)] leading-[1.04] tracking-[-0.02em] text-[#F2E5D2] max-w-[20ch]">
           What if the product <span className="italic text-[#E7B775]">shaped</span> the experience?
         </p>

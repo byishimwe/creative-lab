@@ -2,17 +2,20 @@
  * Intro — Act 00: Experiment Identity
  *
  * Structurally inspired by the quiet restraint of ATMOS:
+ * - Living exhibition atmosphere (film grain, breathing amber field, corner registration)
  * - Experiment title: "The Ordinary, Reimagined"
  * - Short description: "An exploration of how a product's character can shape the way it is presented."
- * - Primary button: "Explore" -> begins Act 1 scroll-driven monologue.
+ * - Primary button: "Explore" -> ~650ms choreographed exit before starting Act 1 scroll monologue.
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
+import { ExhibitionAtmosphere } from './ExhibitionAtmosphere'
 
 export function Intro() {
   const rootRef = useRef<HTMLDivElement>(null)
+  const [exiting, setExiting] = useState(false)
   const startExperience = useExperienceStore((s) => s.startExperience)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
@@ -23,8 +26,9 @@ export function Intro() {
         gsap.fromTo(
           '.intro-reveal',
           { opacity: 0 },
-          { opacity: 1, duration: 0.45, stagger: 0.06, ease: 'power2.out' }
+          { opacity: 1, duration: 0.4, stagger: 0.05, ease: 'power2.out' }
         )
+        gsap.set(['.intro-glow', '.intro-corners'], { opacity: 1 })
         return
       }
 
@@ -32,18 +36,24 @@ export function Intro() {
       tl.fromTo(
         '.intro-glow',
         { opacity: 0, scale: 0.92 },
-        { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out' }
+        { opacity: 1, scale: 1, duration: 1.5, ease: 'power2.out' }
       )
+        .fromTo(
+          '.intro-corners',
+          { opacity: 0, scale: 1.02 },
+          { opacity: 1, scale: 1, duration: 1.1, ease: 'power2.out' },
+          '-=1.2'
+        )
         .fromTo(
           '.intro-eyebrow',
           { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-          '-=1.05'
+          { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' },
+          '-=0.95'
         )
         .fromTo(
           '.intro-title-line',
           { yPercent: 108, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 1.05, ease: 'power4.out', stagger: 0.1 },
+          { yPercent: 0, opacity: 1, duration: 1.1, ease: 'power4.out', stagger: 0.1 },
           '-=0.55'
         )
         .fromTo(
@@ -63,6 +73,40 @@ export function Intro() {
     return () => ctx.revert()
   }, [reducedMotion])
 
+  const handleExplore = () => {
+    if (exiting) return
+    setExiting(true)
+
+    if (reducedMotion || !rootRef.current) {
+      startExperience()
+      return
+    }
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          startExperience()
+        },
+      })
+
+      tl.to('.intro-title-line', {
+        yPercent: -108,
+        opacity: 0,
+        duration: 0.52,
+        stagger: 0.05,
+        ease: 'power3.in',
+      })
+        .to(
+          ['.intro-eyebrow', '.intro-desc', '.intro-cta', '.intro-corners'],
+          { opacity: 0, y: -12, duration: 0.42, ease: 'power2.in' },
+          0.04
+        )
+        .to('.intro-glow', { opacity: 0.25, duration: 0.55, ease: 'power2.inOut' }, 0.08)
+    }, rootRef)
+
+    return () => ctx.revert()
+  }
+
   return (
     <section
       ref={rootRef}
@@ -70,17 +114,8 @@ export function Intro() {
       aria-label="The Ordinary, Reimagined — Introduction"
       className="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-[#14100D] text-[#F2E5D2] overflow-hidden"
     >
-      {/* Subtle architectural warmth in the background */}
-      <div
-        aria-hidden="true"
-        className="intro-glow opacity-0 pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 68% 58% at 50% 48%, rgba(231, 183, 117, 0.11) 0%, rgba(120, 74, 34, 0.04) 44%, rgba(20, 16, 13, 0) 74%)',
-        }}
-      />
+      <ExhibitionAtmosphere prefix="intro" />
 
-      {/* Quiet hairline framing accents */}
       <div
         aria-hidden="true"
         className="intro-eyebrow intro-reveal opacity-0 mb-7 sm:mb-9 inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.26em] text-[#F2E5D2]/50"
@@ -108,7 +143,8 @@ export function Intro() {
       <div className="intro-cta intro-reveal opacity-0">
         <button
           type="button"
-          onClick={startExperience}
+          onClick={handleExplore}
+          disabled={exiting}
           className="group relative overflow-hidden inline-flex items-center gap-3 px-8 py-3.5 rounded-full border border-[#E7B775]/55 bg-[#E7B775]/[0.08] text-[#F2E5D2] text-[13px] font-medium tracking-[0.14em] uppercase hover:border-[#E7B775] hover:bg-[#E7B775] hover:text-[#17110C] active:scale-[0.98] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
         >
           <span>Explore</span>
