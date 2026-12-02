@@ -276,26 +276,26 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         )
 
       // Scene 10 — It's familiar.
-      tl.fromTo('.m1-s10-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.02 }, 0.692)
-        .to('.m1-s10-copy', { opacity: 0, y: -8, duration: 0.016 }, 0.732)
+      tl.fromTo('.m1-s10-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.024 }, 0.692)
+        .to('.m1-s10-copy', { opacity: 0, y: -8, duration: 0.018 }, 0.742)
 
       // Scene 11 — It works.
-      tl.fromTo('.m1-s11-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.02 }, 0.748)
-        .to('.m1-s11-copy', { opacity: 0, y: -8, duration: 0.016 }, 0.788)
+      tl.fromTo('.m1-s11-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.024 }, 0.76)
+        .to('.m1-s11-copy', { opacity: 0, y: -8, duration: 0.018 }, 0.808)
 
       // Scene 12 — It helps us understand and choose.
-      tl.fromTo('.m1-s12-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.02 }, 0.804)
+      tl.fromTo('.m1-s12-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.024 }, 0.824)
         .to(
           '.m1-callback-grid',
-          { scale: 0.985, y: -6, duration: 0.036, ease: SOFT_IO },
-          0.806
+          { scale: 0.985, y: -6, duration: 0.04, ease: SOFT_IO },
+          0.826
         )
-        .to('.m1-s12-copy', { opacity: 0, y: -8, duration: 0.016 }, 0.844)
+        .to('.m1-s12-copy', { opacity: 0, y: -8, duration: 0.018 }, 0.866)
 
       // Scene 13 — When the same presentation is used for everything...
       // Mirrored exit animation: cards unclamp and drift apart in reverse of their entry
-      tl.fromTo('.m1-s13-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.022 }, 0.858)
-        .to('.m1-cb-chrome', { opacity: 0, y: 10, duration: 0.024, stagger: 0.005 }, 0.864)
+      tl.fromTo('.m1-s13-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.024 }, 0.88)
+        .to('.m1-cb-chrome', { opacity: 0, y: 10, duration: 0.024, stagger: 0.005 }, 0.892)
         .to(
           '.m1-cb-card-1',
           {
@@ -304,10 +304,10 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
             rotate: -2.8,
             scale: 0.92,
             opacity: 0,
-            duration: 0.04,
+            duration: 0.042,
             ease: SOFT_IO,
           },
-          0.868
+          0.898
         )
         .to(
           '.m1-cb-card-2',
@@ -316,10 +316,10 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
             rotate: 2.0,
             scale: 1.08,
             opacity: 0,
-            duration: 0.04,
+            duration: 0.042,
             ease: SOFT_IO,
           },
-          0.871
+          0.902
         )
         .to(
           '.m1-cb-card-3',
@@ -329,21 +329,21 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
             rotate: 2.6,
             scale: 0.9,
             opacity: 0,
-            duration: 0.04,
+            duration: 0.042,
             ease: SOFT_IO,
           },
-          0.874
+          0.906
         )
-        .to('.m1-s13-copy', { opacity: 0, y: -10, duration: 0.022 }, 0.896)
+        .to('.m1-s13-copy', { opacity: 0, y: -10, duration: 0.022 }, 0.922)
 
-      // Scene 14 — Commanding hold on "The product changes. The formula stays." (0.915 -> 0.992)
+      // Scene 14 — Commanding hold on "The product changes. The formula stays." (0.935 -> 0.992)
       tl.fromTo(
         '.m1-s14',
         { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.026, ease: EDITORIAL_OUT },
-        0.915
+        { opacity: 1, y: 0, duration: 0.024, ease: EDITORIAL_OUT },
+        0.935
       )
-        .to('.m1-s14', { opacity: 0, y: -12, duration: 0.024 }, 0.962)
+        .to('.m1-s14', { opacity: 0, y: -12, duration: 0.022 }, 0.97)
         // Smooth tonal fade into ConventionalWebsite (#F7F4EE) across p = 0.325 -> 0.35
         .to(rootRef.current, { opacity: 0, duration: 0.072, ease: 'power2.inOut' }, 0.928)
 

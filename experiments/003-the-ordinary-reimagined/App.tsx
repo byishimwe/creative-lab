@@ -168,7 +168,7 @@ function ExperienceStage() {
 
   return (
     <>
-      <div aria-hidden="true" className="w-full h-[2200vh] pointer-events-none" />
+      <div aria-hidden="true" className="w-full h-[2500vh] pointer-events-none" />
 
       {showMonologue1 && (
         <MonologueOne progressRef={monologue1ProgressRef} reducedMotion={reducedMotion} />
