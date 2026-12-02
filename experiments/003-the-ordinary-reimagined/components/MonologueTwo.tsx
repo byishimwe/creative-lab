@@ -133,7 +133,7 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
     <div
       ref={rootRef}
       data-monologue-two
-      className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-[#14100D] text-[#F2E5D2]"
+      className="fixed inset-0 z-20 pointer-events-none overflow-hidden text-[#F2E5D2]"
     >
       {/* Scene 22 — Question 01: Tall architectural niche frame */}
       <div className="absolute inset-0 flex flex-col md:flex-row items-center justify-center gap-7 md:gap-14 px-6 sm:px-12 lg:px-20">

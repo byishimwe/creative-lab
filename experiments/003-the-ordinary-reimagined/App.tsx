@@ -54,7 +54,8 @@ function ActOneStage() {
   const monologue1ProgressRef = useRef(0)
   const ordinaryRevealProgressRef = useRef(0)
   const progressBarRef = useRef<HTMLDivElement>(null)
-  const [rawScrollP, setRawScrollP] = useState(0)
+  const [showMonologue1, setShowMonologue1] = useState(true)
+  const [showOrdinary, setShowOrdinary] = useState(false)
 
   useEffect(() => {
     const syncFromScroll = () => {
@@ -70,7 +71,11 @@ function ActOneStage() {
 
       monologue1ProgressRef.current = Math.max(0, Math.min(1, p / 0.52))
       ordinaryRevealProgressRef.current = Math.max(0, Math.min(1, (p - 0.51) / 0.11))
-      setRawScrollP(p)
+
+      const nextShowM1 = p < 0.545 && distortionEngine.globalInstability === 0
+      const nextShowOrd = p >= 0.51 || distortionEngine.globalInstability > 0
+      setShowMonologue1((prev) => (prev === nextShowM1 ? prev : nextShowM1))
+      setShowOrdinary((prev) => (prev === nextShowOrd ? prev : nextShowOrd))
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`
@@ -99,9 +104,6 @@ function ActOneStage() {
     }
   }, [setAct1State])
 
-  // Motivated Z-overlap across 0.50 -> 0.54 handoff
-  const showMonologue1 = rawScrollP < 0.545 && distortionEngine.globalInstability === 0
-  const showOrdinary = rawScrollP >= 0.51 || distortionEngine.globalInstability > 0
   const hideChrome = currentState === 'ordinary-stillness'
 
   return (
@@ -145,7 +147,8 @@ function ActTwoStage() {
   const monologue2ProgressRef = useRef(0)
   const extraRevealProgressRef = useRef(currentState === 'final' ? 1 : 0)
   const progressBarRef = useRef<HTMLDivElement>(null)
-  const [rawScrollP, setRawScrollP] = useState(currentState === 'final' ? 1 : 0)
+  const [showMonologue2, setShowMonologue2] = useState(currentState !== 'final')
+  const [showExtraordinary, setShowExtraordinary] = useState(currentState === 'final')
   const bloomPlayedRef = useRef(false)
 
   useEffect(() => {
@@ -155,7 +158,12 @@ function ActTwoStage() {
 
       monologue2ProgressRef.current = Math.max(0, Math.min(1, p / 0.78))
       extraRevealProgressRef.current = Math.max(0, Math.min(1, (p - 0.77) / 0.16))
-      setRawScrollP(p)
+
+      const isFinal = useExperienceStore.getState().currentState === 'final'
+      const nextShowM2 = p < 0.81 && !isFinal
+      const nextShowExtra = p >= 0.77 || isFinal
+      setShowMonologue2((prev) => (prev === nextShowM2 ? prev : nextShowM2))
+      setShowExtraordinary((prev) => (prev === nextShowExtra ? prev : nextShowExtra))
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`
@@ -184,9 +192,6 @@ function ActTwoStage() {
     }
   }, [setAct2State])
 
-  // Motivated Z-overlap across Q4 -> Extraordinary bloom (0.77 -> 0.81)
-  const showMonologue2 = rawScrollP < 0.81 && currentState !== 'final'
-  const showExtraordinary = rawScrollP >= 0.77 || currentState === 'final'
   const hideChrome = currentState === 'final'
 
   return (
@@ -309,7 +314,11 @@ export default function App() {
         type="button"
         onClick={() => soundEngine.toggle()}
         aria-pressed={soundEnabled}
-        className={`fixed bottom-4 right-5 z-40 px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.08em] uppercase border transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7B775] ${
+        className={`fixed bottom-4 right-5 z-40 px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.08em] uppercase border transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7B775] ${
+          currentState === 'ordinary-stillness' || currentState === 'final'
+            ? 'opacity-35 hover:opacity-100'
+            : 'opacity-100'
+        } ${
           isLightSurface
             ? 'border-[#221E1A]/18 bg-[#F7F4EE]/80 text-[#4C453D] hover:text-[#1F1B17]'
             : 'border-[#F2E5D2]/15 bg-[#14100D]/70 text-[#F2E5D2]/55 hover:text-[#E7B775]'

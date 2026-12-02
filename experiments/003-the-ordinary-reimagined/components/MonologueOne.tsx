@@ -247,15 +247,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         { opacity: 0, y: 20 },
         { opacity: 1, y: 0, duration: 0.026, ease: 'power3.out' },
         0.915
-      )
-        .to('.m1-s14', { opacity: 0, y: -12, duration: 0.02 }, 0.968)
-        // Warm-ivory architectural wipe preparing the handoff into ConventionalWebsite
-        .fromTo(
-          '.m1-ivory-wipe',
-          { opacity: 0 },
-          { opacity: 1, duration: 0.032, ease: 'power2.inOut' },
-          0.968
-        )
+      ).to('.m1-s14', { opacity: 0, y: -12, duration: 0.024 }, 0.968)
 
       let current = progressRef.current
       tl.progress(current)
@@ -284,7 +276,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
     <div
       ref={rootRef}
       data-monologue-one
-      className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-[#14100D] text-[#F2E5D2]"
+      className="fixed inset-0 z-20 pointer-events-none overflow-hidden text-[#F2E5D2]"
     >
       {/* Subtle scroll invitation at start of Monologue One */}
       <div className="m1-scroll-cue absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-[#F2E5D2]/50">
@@ -454,12 +446,6 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           <span className="block italic text-[#E7B775]">The formula stays.</span>
         </h2>
       </div>
-
-      {/* Motivated warm-ivory wipe into ConventionalWebsite */}
-      <div
-        aria-hidden="true"
-        className="m1-ivory-wipe opacity-0 absolute inset-0 bg-[#F7F4EE]"
-      />
     </div>
   )
 }

@@ -38,7 +38,18 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
 
   const handleCtaClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
-    enterOutro()
+    if (reducedMotion || !rootRef.current) {
+      enterOutro()
+      return
+    }
+    gsap.to(rootRef.current, {
+      opacity: 0,
+      duration: 0.45,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        enterOutro()
+      },
+    })
   }
 
   // 1. Coordinated reveal choreography mirroring Monologue Two's fragment order:
