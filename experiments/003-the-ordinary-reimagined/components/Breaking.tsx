@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
+import { EDITORIAL_OUT, SOFT_IO } from '../motionTokens'
 
 export function Breaking() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -39,19 +40,19 @@ export function Breaking() {
       tl.fromTo(
         '.break-amber-seam',
         { scaleX: 0.08, opacity: 0 },
-        { scaleX: 1, opacity: 0.95, duration: totalSec * 0.28, ease: 'power3.out' }
+        { scaleX: 1, opacity: 0.95, duration: totalSec * 0.28, ease: EDITORIAL_OUT }
       )
         // 2. Structural compression veil settles over the fractured website into #14100D
         .fromTo(
           '.break-veil',
           { opacity: 0 },
-          { opacity: 1, duration: totalSec * 0.52, ease: 'power3.inOut' },
+          { opacity: 1, duration: totalSec * 0.52, ease: SOFT_IO },
           totalSec * 0.16
         )
         // 3. Amber seam releases outward as the Interlude surface takes over
         .to(
           '.break-amber-seam',
-          { opacity: 0, scaleY: 6, duration: totalSec * 0.35, ease: 'power2.out' },
+          { opacity: 0, scaleY: 6, duration: totalSec * 0.35, ease: EDITORIAL_OUT },
           totalSec * 0.5
         )
     }, rootRef)

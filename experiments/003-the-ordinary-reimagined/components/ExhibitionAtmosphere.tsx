@@ -10,7 +10,7 @@ export function ExhibitionAtmosphere({ prefix }: { prefix: 'intro' | 'outro' }) 
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* Slow-breathing warm amber field */}
       <div
-        className={`${prefix}-glow opacity-0 absolute inset-0`}
+        className={`${prefix}-glow auren-ambient-breath opacity-0 absolute inset-0`}
         style={{
           background:
             'radial-gradient(ellipse 68% 58% at 50% 48%, rgba(231, 183, 117, 0.12) 0%, rgba(120, 74, 34, 0.045) 44%, rgba(20, 16, 13, 0) 74%)',

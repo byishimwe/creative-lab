@@ -15,6 +15,8 @@ import { soundEngine } from '../soundEngine'
 export function DistortionLayer() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const vignetteRef = useRef<HTMLDivElement>(null)
+  const turbRef = useRef<SVGFETurbulenceElement>(null)
+  const dispRef = useRef<SVGFEDisplacementMapElement>(null)
   const currentState = useExperienceStore((s) => s.currentState)
   const triggerBreaking = useExperienceStore((s) => s.triggerBreaking)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
@@ -72,10 +74,29 @@ export function DistortionLayer() {
       const global = distortionEngine.smoothedInstability
       soundEngine.updateState(state, global, false)
 
-      // Creeping warm-charcoal pressure vignette (0.45 -> 1.0 instability)
+      // Creeping warm-charcoal pressure vignette (0.38 -> 1.0 instability)
       if (vignetteRef.current) {
         const vig = global > 0.38 ? Math.min(1, (global - 0.38) / 0.62) * breakFade : 0
         vignetteRef.current.style.opacity = `${(vig * 0.72).toFixed(3)}`
+      }
+
+      // Optical glass refraction SVG filter modulation (global > 0.22, skipped for reducedMotion)
+      const lampWrap = document.querySelector<HTMLElement>('[data-conventional-website] .conv-lamp-wrap')
+      const headlineWrap = document.querySelector<HTMLElement>('[data-conventional-website] .conv-headline-wrap')
+      if (!reducedMotion && global > 0.22 && breakFade > 0.05) {
+        const refractT = Math.min(1, (global - 0.22) / 0.78) * breakFade
+        if (dispRef.current) {
+          dispRef.current.setAttribute('scale', (refractT * 12).toFixed(2))
+        }
+        if (turbRef.current) {
+          const bf = 0.008 + refractT * 0.009
+          turbRef.current.setAttribute('baseFrequency', `${bf.toFixed(4)} ${(bf * 1.4).toFixed(4)}`)
+        }
+        if (lampWrap) lampWrap.style.filter = 'url(#auren-optical-refract)'
+        if (headlineWrap) headlineWrap.style.filter = 'url(#auren-optical-refract)'
+      } else {
+        if (lampWrap && lampWrap.style.filter) lampWrap.style.filter = ''
+        if (headlineWrap && headlineWrap.style.filter) headlineWrap.style.filter = ''
       }
 
       if (!reducedMotion && global > 0.015 && breakFade > 0.01) {
@@ -178,11 +199,36 @@ export function DistortionLayer() {
     return () => {
       window.removeEventListener('resize', resize)
       window.cancelAnimationFrame(rafId)
+      const lampWrap = document.querySelector<HTMLElement>('[data-conventional-website] .conv-lamp-wrap')
+      const headlineWrap = document.querySelector<HTMLElement>('[data-conventional-website] .conv-headline-wrap')
+      if (lampWrap) lampWrap.style.filter = ''
+      if (headlineWrap) headlineWrap.style.filter = ''
     }
   }, [currentState, reducedMotion])
 
   return (
     <>
+      <svg aria-hidden="true" className="fixed w-0 h-0 pointer-events-none">
+        <defs>
+          <filter id="auren-optical-refract" x="-8%" y="-8%" width="116%" height="116%">
+            <feTurbulence
+              ref={turbRef}
+              type="fractalNoise"
+              baseFrequency="0.008 0.011"
+              numOctaves="2"
+              result="noise"
+            />
+            <feDisplacementMap
+              ref={dispRef}
+              in="SourceGraphic"
+              in2="noise"
+              scale="0"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
       <div
         ref={vignetteRef}
         aria-hidden="true"

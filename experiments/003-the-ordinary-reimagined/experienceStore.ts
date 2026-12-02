@@ -13,7 +13,7 @@ import { distortionEngine } from './distortionEngine'
 import type { ExperienceConfig, ExperienceState } from './types'
 
 const DEFAULT_CONFIG: ExperienceConfig = {
-  breakingDuration: 1900,
+  breakingDuration: 1500,
 }
 
 export type ExperienceChapter = 'intro' | 'act1' | 'breaking' | 'interlude' | 'act2' | 'outro'

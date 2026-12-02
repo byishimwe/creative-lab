@@ -96,6 +96,23 @@ body {
   .extra-nav-link {
     transition-duration: 0ms;
   }
+  .auren-ambient-breath {
+    animation: none !important;
+  }
+}
+
+@keyframes auren-breath {
+  0% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+.auren-ambient-breath {
+  animation: auren-breath 7s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 /* Respect safe areas on mobile devices */

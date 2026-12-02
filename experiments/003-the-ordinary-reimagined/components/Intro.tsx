@@ -145,12 +145,16 @@ export function Intro() {
           type="button"
           onClick={handleExplore}
           disabled={exiting}
-          className="group relative overflow-hidden inline-flex items-center gap-3 px-8 py-3.5 rounded-full border border-[#E7B775]/55 bg-[#E7B775]/[0.08] text-[#F2E5D2] text-[13px] font-medium tracking-[0.14em] uppercase hover:border-[#E7B775] hover:bg-[#E7B775] hover:text-[#17110C] active:scale-[0.98] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+          className="group relative overflow-hidden inline-flex items-center gap-3 px-8 py-3.5 rounded-full border border-[#E7B775]/55 bg-[#E7B775]/[0.08] text-[#F2E5D2] text-[13px] font-medium tracking-[0.14em] uppercase hover:border-[#E7B775] hover:bg-[#E7B775] hover:text-[#17110C] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
         >
-          <span>Explore</span>
           <span
             aria-hidden="true"
-            className="transition-transform duration-300 ease-out group-hover:translate-x-1"
+            className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent"
+          />
+          <span className="relative">Explore</span>
+          <span
+            aria-hidden="true"
+            className="relative transition-transform duration-300 ease-out group-hover:translate-x-1"
           >
             →
           </span>

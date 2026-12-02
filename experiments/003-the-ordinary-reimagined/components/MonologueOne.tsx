@@ -1,15 +1,14 @@
 /**
  * MonologueOne — Act 01: The Familiar Formula (Scenes 01–14)
  *
- * Director's Cut:
- * - Part A (0.00 -> 0.34): Asymmetric bespoke editorial compositions for all 3 unbranded
- *   products (visible on BOTH mobile and desktop), aperture clip-path reveals, dolly drift,
- *   and explicit read plateaus.
- * - Part B (0.34 -> 0.68): Spatial match-cuts placing each authentic OrdinaryFragment in the
- *   viewport zone where it belongs on ConventionalWebsite.tsx.
- * - Part C (0.68 -> 1.00): Visual callback physically clamping varied editorial imagery into
- *   three identical rigid template cards -> "The product changes. The formula stays." ->
- *   motivated warm-ivory wipe into ConventionalWebsite.
+ * Stage 6 Polish:
+ * - Part A (0.00 -> 0.34): Three distinct asymmetric editorial spreads (one dominant ~50%,
+ *   one midground, one tight detail) with all 3 objects visible on desktop & mobile, plus
+ *   Firewatch-style 2D scroll-linked parallax speeds across foreground/midground/background.
+ * - Part B (0.34 -> 0.68): Tight Nolan/Locomotive editorial montage overlapping fragment
+ *   exits & entrances by ~0.010 with directional clip-path cuts.
+ * - Part C (0.68 -> 1.00): Pinned callback frames starting borderless at varied offsets,
+ *   physically clamping into 3 identical #F7F4EE e-commerce cards -> "The product changes. The formula stays."
  */
 
 import { useEffect, useRef, type MutableRefObject } from 'react'
@@ -23,6 +22,7 @@ import watchPlace from '../assets/editorial-watch-place.jpg'
 import headphonesCharacter from '../assets/editorial-headphones-character.jpg'
 import headphonesPurpose from '../assets/editorial-headphones-purpose.jpg'
 import headphonesPlace from '../assets/editorial-headphones-place.jpg'
+import { CINEMATIC_OUT, EDITORIAL_OUT, SOFT_IO } from '../motionTokens'
 import {
   OrdinaryButtonFragment,
   OrdinaryHeadlineFragment,
@@ -45,183 +45,234 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
     let rafId = 0
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } })
+      const tl = gsap.timeline({ paused: true, defaults: { ease: SOFT_IO } })
 
       // Subtle scroll cue visible at the very start
       tl.fromTo('.m1-scroll-cue', { opacity: 0.75 }, { opacity: 0, duration: 0.025 }, 0.008)
 
       // ================================================================
       // PART A — PRODUCT INDIVIDUALITY (0.00 -> 0.34)
+      // Asymmetric editorial spreads + Firewatch 2D multi-speed parallax
       // ================================================================
 
-      // Scene 01 — Character (0.00 -> 0.115) with read plateau ~0.045..0.088
+      // Scene 01 — Character (0.00 -> 0.115)
       tl.fromTo(
         '.m1-s1-line',
         { yPercent: 108, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.028, stagger: 0.006, ease: 'power4.out' },
+        { yPercent: 0, opacity: 1, duration: 0.026, stagger: 0.006, ease: CINEMATIC_OUT },
         0.0
       )
         .fromTo(
           '.m1-s1-card-1',
-          { opacity: 0, y: 32, clipPath: 'inset(16% 0% 16% 0% round 10px)' },
-          { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.036, ease: 'power3.out' },
+          { opacity: 0, clipPath: 'inset(14% 0% 14% 0% round 10px)' },
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.034, ease: EDITORIAL_OUT },
           0.008
         )
         .fromTo(
           '.m1-s1-card-2',
-          { opacity: 0, y: -28, clipPath: 'inset(12% 0% 12% 0% round 10px)' },
-          { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.038, ease: 'power3.out' },
-          0.015
+          { opacity: 0, clipPath: 'inset(12% 0% 12% 0% round 10px)' },
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.036, ease: EDITORIAL_OUT },
+          0.014
         )
         .fromTo(
           '.m1-s1-card-3',
-          { opacity: 0, y: 26, clipPath: 'inset(14% 0% 14% 0% round 10px)' },
-          { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.036, ease: 'power3.out' },
-          0.022
+          { opacity: 0, clipPath: 'inset(16% 0% 16% 0% round 10px)' },
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.034, ease: EDITORIAL_OUT },
+          0.02
         )
-        .fromTo('.m1-s1 img', { scale: 1.07 }, { scale: 1.0, duration: 0.085, ease: 'none' }, 0.01)
-        .to('.m1-s1', { opacity: 0, y: -16, duration: 0.024 }, 0.092)
+        .fromTo('.m1-s1 img', { scale: 1.07 }, { scale: 1.0, duration: 0.088, ease: 'none' }, 0.01)
 
-      // Scene 02 — Purpose (0.115 -> 0.228) with read plateau ~0.155..0.202
+      if (!reducedMotion) {
+        tl.fromTo('.m1-s1-fg', { y: 36 }, { y: -36, duration: 0.095, ease: 'none' }, 0.005)
+          .fromTo('.m1-s1-mg', { y: 18 }, { y: -18, duration: 0.095, ease: 'none' }, 0.005)
+          .fromTo('.m1-s1-bg', { y: -12 }, { y: 14, duration: 0.095, ease: 'none' }, 0.005)
+      }
+      tl.to('.m1-s1', { opacity: 0, y: -14, duration: 0.022 }, 0.092)
+
+      // Scene 02 — Purpose (0.115 -> 0.228)
       tl.fromTo(
         '.m1-s2-line',
         { yPercent: 108, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.028, ease: 'power4.out' },
+        { yPercent: 0, opacity: 1, duration: 0.026, ease: CINEMATIC_OUT },
         0.115
       )
         .fromTo(
           '.m1-s2-card',
-          { opacity: 0, y: 28, clipPath: 'inset(14% 0% 14% 0% round 10px)' },
+          { opacity: 0, clipPath: 'inset(14% 0% 14% 0% round 10px)' },
           {
             opacity: 1,
-            y: 0,
             clipPath: 'inset(0% 0% 0% 0% round 10px)',
-            duration: 0.036,
-            stagger: 0.009,
-            ease: 'power3.out',
+            duration: 0.034,
+            stagger: 0.008,
+            ease: EDITORIAL_OUT,
           },
           0.122
         )
-        .fromTo('.m1-s2 img', { scale: 1.06 }, { scale: 1.0, duration: 0.085, ease: 'none' }, 0.122)
-        .to('.m1-s2', { opacity: 0, y: -16, duration: 0.024 }, 0.204)
+        .fromTo('.m1-s2 img', { scale: 1.06 }, { scale: 1.0, duration: 0.088, ease: 'none' }, 0.122)
 
-      // Scene 03 — Everyday Place (0.228 -> 0.34) with read plateau ~0.268..0.315
+      if (!reducedMotion) {
+        tl.fromTo('.m1-s2-fg', { y: 34 }, { y: -34, duration: 0.095, ease: 'none' }, 0.118)
+          .fromTo('.m1-s2-mg', { y: 16 }, { y: -18, duration: 0.095, ease: 'none' }, 0.118)
+          .fromTo('.m1-s2-bg', { y: -12 }, { y: 14, duration: 0.095, ease: 'none' }, 0.118)
+      }
+      tl.to('.m1-s2', { opacity: 0, y: -14, duration: 0.022 }, 0.204)
+
+      // Scene 03 — Everyday Place (0.228 -> 0.34)
       tl.fromTo(
         '.m1-s3-line',
         { yPercent: 108, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.028, ease: 'power4.out' },
+        { yPercent: 0, opacity: 1, duration: 0.026, ease: CINEMATIC_OUT },
         0.228
       )
         .fromTo(
           '.m1-s3-card',
-          { opacity: 0, y: 26, clipPath: 'inset(12% 0% 12% 0% round 10px)' },
+          { opacity: 0, clipPath: 'inset(12% 0% 12% 0% round 10px)' },
           {
             opacity: 1,
-            y: 0,
             clipPath: 'inset(0% 0% 0% 0% round 10px)',
-            duration: 0.036,
-            stagger: 0.009,
-            ease: 'power3.out',
+            duration: 0.034,
+            stagger: 0.008,
+            ease: EDITORIAL_OUT,
           },
           0.235
         )
-        .fromTo('.m1-s3 img', { scale: 1.06 }, { scale: 1.0, duration: 0.085, ease: 'none' }, 0.235)
-        .to('.m1-s3', { opacity: 0, y: -16, duration: 0.024 }, 0.316)
+        .fromTo('.m1-s3 img', { scale: 1.06 }, { scale: 1.0, duration: 0.088, ease: 'none' }, 0.235)
+
+      if (!reducedMotion) {
+        tl.fromTo('.m1-s3-fg', { y: 34 }, { y: -34, duration: 0.095, ease: 'none' }, 0.23)
+          .fromTo('.m1-s3-mg', { y: 18 }, { y: -16, duration: 0.095, ease: 'none' }, 0.23)
+          .fromTo('.m1-s3-bg', { y: -12 }, { y: 14, duration: 0.095, ease: 'none' }, 0.23)
+      }
+      tl.to('.m1-s3', { opacity: 0, y: -14, duration: 0.022 }, 0.316)
 
       // ================================================================
-      // PART B — THE FAMILIAR PRESENTATION (0.34 -> 0.68)
-      // Spatially matched to ConventionalWebsite.tsx zones
+      // PART B — TIGHT EDITORIAL MONTAGE (0.34 -> 0.68)
+      // ~0.010 overlapping directional clip-path cuts across spatial zones
       // ================================================================
 
       // Scene 04 — The Observation (0.34 -> 0.415)
       tl.fromTo(
         '.m1-s4',
         { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.026, ease: 'power3.out' },
+        { opacity: 1, y: 0, duration: 0.026, ease: EDITORIAL_OUT },
         0.342
       ).to('.m1-s4', { opacity: 0, y: -14, duration: 0.022 }, 0.394)
 
-      // Scene 05 — A name (top-left navbar zone, 0.415 -> 0.468)
+      // Scene 05 — A name (0.412 -> 0.470)
       tl.fromTo(
         '.m1-s5',
-        { opacity: 0, y: -14, clipPath: 'inset(0% 100% 0% 0% round 12px)' },
-        {
-          opacity: 1,
-          y: 0,
-          clipPath: 'inset(0% 0% 0% 0% round 12px)',
-          duration: 0.022,
-          ease: 'power3.out',
-        },
-        0.416
-      ).to('.m1-s5', { opacity: 0, y: -10, duration: 0.016 }, 0.452)
+        { opacity: 0, clipPath: 'inset(0% 100% 0% 0% round 12px)' },
+        { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.022, ease: EDITORIAL_OUT },
+        0.412
+      ).to('.m1-s5', { opacity: 0, clipPath: 'inset(0% 0% 100% 0% round 12px)', duration: 0.018 }, 0.454)
 
-      // Scene 06 — A headline (mid-left hero zone, 0.468 -> 0.522)
+      // Scene 06 — A headline (overlaps at 0.462 -> 0.522)
       tl.fromTo(
         '.m1-s6',
-        { opacity: 0, y: 18, scale: 0.98 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.022, ease: 'power3.out' },
-        0.468
-      ).to('.m1-s6', { opacity: 0, y: -12, duration: 0.016 }, 0.506)
+        { opacity: 0, clipPath: 'inset(100% 0% 0% 0% round 12px)' },
+        { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.022, ease: EDITORIAL_OUT },
+        0.462
+      ).to('.m1-s6', { opacity: 0, clipPath: 'inset(0% 100% 0% 0% round 12px)', duration: 0.018 }, 0.506)
 
-      // Scene 07 — An image (right product frame zone, 0.522 -> 0.576)
+      // Scene 07 — An image (overlaps at 0.514 -> 0.576)
       tl.fromTo(
         '.m1-s7',
-        { opacity: 0, scale: 1.04, clipPath: 'inset(10% 0% 10% 0% round 12px)' },
-        {
-          opacity: 1,
-          scale: 1,
-          clipPath: 'inset(0% 0% 0% 0% round 12px)',
-          duration: 0.022,
-          ease: 'power3.out',
-        },
-        0.522
-      ).to('.m1-s7', { opacity: 0, scale: 0.98, duration: 0.016 }, 0.56)
+        { opacity: 0, scale: 1.04, clipPath: 'inset(0% 0% 0% 100% round 12px)' },
+        { opacity: 1, scale: 1, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.022, ease: EDITORIAL_OUT },
+        0.514
+      ).to('.m1-s7', { opacity: 0, scale: 0.98, clipPath: 'inset(100% 0% 0% 0% round 12px)', duration: 0.018 }, 0.56)
 
-      // Scene 08 — A few reasons to choose (lower-left metadata zone, 0.576 -> 0.628)
+      // Scene 08 — A few reasons to choose (overlaps at 0.568 -> 0.628)
       tl.fromTo(
         '.m1-s8',
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.022, ease: 'power3.out' },
-        0.576
-      ).to('.m1-s8', { opacity: 0, y: -10, duration: 0.016 }, 0.612)
+        { opacity: 0, clipPath: 'inset(0% 0% 100% 0% round 12px)' },
+        { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.022, ease: EDITORIAL_OUT },
+        0.568
+      ).to('.m1-s8', { opacity: 0, clipPath: 'inset(0% 100% 0% 0% round 12px)', duration: 0.018 }, 0.612)
 
-      // Scene 09 — A button (bottom-left CTA zone, 0.628 -> 0.68)
+      // Scene 09 — A button (overlaps at 0.620 -> 0.680)
       tl.fromTo(
         '.m1-s9',
         { opacity: 0, y: 14, scale: 0.97 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.022, ease: 'power3.out' },
-        0.628
-      ).to('.m1-s9', { opacity: 0, y: -10, duration: 0.016 }, 0.664)
+        { opacity: 1, y: 0, scale: 1, duration: 0.022, ease: EDITORIAL_OUT },
+        0.62
+      ).to('.m1-s9', { opacity: 0, y: -10, duration: 0.018 }, 0.664)
 
       // ================================================================
-      // PART C — STANDARDIZED FORMULA CALLBACK (0.68 -> 1.00)
+      // PART C — PIN & VISIBLY CLAMP INTO UNIFORMITY (0.68 -> 1.00)
       // ================================================================
 
-      // Cards enter at varied editorial scales/offsets, then physically clamp into uniform template frames
-      tl.fromTo('.m1-callback-grid', { opacity: 0 }, { opacity: 1, duration: 0.024 }, 0.682)
+      // Start borderless & varied, then clamp into identical #F7F4EE template cards across 0.69 -> 0.78
+      tl.fromTo('.m1-callback-grid', { opacity: 0 }, { opacity: 1, duration: 0.022 }, 0.682)
         .fromTo(
           '.m1-cb-card-1',
-          { y: -32, x: -16, rotate: -2.6, scale: 0.92 },
-          { y: 0, x: 0, rotate: 0, scale: 1, duration: 0.068, ease: 'power3.out' },
-          0.686
+          {
+            y: -34,
+            x: -18,
+            rotate: -2.8,
+            scale: 0.92,
+            backgroundColor: 'rgba(247, 244, 238, 0)',
+            borderColor: 'rgba(242, 229, 210, 0)',
+          },
+          {
+            y: 0,
+            x: 0,
+            rotate: 0,
+            scale: 1,
+            backgroundColor: 'rgba(247, 244, 238, 1)',
+            borderColor: 'rgba(34, 30, 26, 0.14)',
+            duration: 0.085,
+            ease: EDITORIAL_OUT,
+          },
+          0.69
         )
         .fromTo(
           '.m1-cb-card-2',
-          { y: 34, rotate: 1.8, scale: 1.07 },
-          { y: 0, rotate: 0, scale: 1, duration: 0.068, ease: 'power3.out' },
-          0.692
+          {
+            y: 36,
+            rotate: 2.0,
+            scale: 1.08,
+            backgroundColor: 'rgba(247, 244, 238, 0)',
+            borderColor: 'rgba(242, 229, 210, 0)',
+          },
+          {
+            y: 0,
+            rotate: 0,
+            scale: 1,
+            backgroundColor: 'rgba(247, 244, 238, 1)',
+            borderColor: 'rgba(34, 30, 26, 0.14)',
+            duration: 0.085,
+            ease: EDITORIAL_OUT,
+          },
+          0.694
         )
         .fromTo(
           '.m1-cb-card-3',
-          { y: -24, x: 16, rotate: 2.4, scale: 0.91 },
-          { y: 0, x: 0, rotate: 0, scale: 1, duration: 0.068, ease: 'power3.out' },
+          {
+            y: -26,
+            x: 18,
+            rotate: 2.6,
+            scale: 0.9,
+            backgroundColor: 'rgba(247, 244, 238, 0)',
+            borderColor: 'rgba(242, 229, 210, 0)',
+          },
+          {
+            y: 0,
+            x: 0,
+            rotate: 0,
+            scale: 1,
+            backgroundColor: 'rgba(247, 244, 238, 1)',
+            borderColor: 'rgba(34, 30, 26, 0.14)',
+            duration: 0.085,
+            ease: EDITORIAL_OUT,
+          },
           0.698
         )
         .fromTo(
           '.m1-cb-chrome',
-          { opacity: 0, y: 8 },
+          { opacity: 0, y: 10 },
           { opacity: 1, y: 0, duration: 0.04, stagger: 0.008 },
-          0.74
+          0.745
         )
 
       // Scene 10 — It's familiar.
@@ -241,11 +292,11 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         .to('.m1-callback-grid', { opacity: 0.22, scale: 0.96, duration: 0.036 }, 0.868)
         .to(['.m1-s13-copy', '.m1-callback-grid'], { opacity: 0, duration: 0.022 }, 0.902)
 
-      // Scene 14 — Commanding hold on "The product changes. The formula stays." (0.915 -> 0.975)
+      // Scene 14 — Commanding hold on "The product changes. The formula stays." (0.915 -> 0.992)
       tl.fromTo(
         '.m1-s14',
         { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.026, ease: 'power3.out' },
+        { opacity: 1, y: 0, duration: 0.026, ease: EDITORIAL_OUT },
         0.915
       ).to('.m1-s14', { opacity: 0, y: -12, duration: 0.024 }, 0.968)
 
@@ -284,9 +335,9 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         <span className="h-6 w-[1px] bg-gradient-to-b from-[#E7B775]/70 to-transparent" />
       </div>
 
-      {/* === SCENE 01: Character (all 3 objects visible on mobile & desktop) === */}
+      {/* === SCENE 01: Character — Watch dominant (~50%), Ceramic midground, Headphones tight vertical === */}
       <div className="m1-s1 absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12">
-        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-6 sm:mb-10 max-w-[20ch]">
+        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-5 sm:mb-9 max-w-[20ch]">
           <span className="block overflow-hidden">
             <span className="m1-s1-line opacity-0 block">Every product has its own</span>
           </span>
@@ -294,58 +345,58 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
             <span className="m1-s1-line opacity-0 block italic text-[#E7B775]">character.</span>
           </span>
         </p>
-        <div className="w-full max-w-[1060px] grid grid-cols-12 gap-2.5 sm:gap-5 items-end">
-          <div className="m1-s1-card-1 opacity-0 col-span-4 aspect-[4/3.4] sm:aspect-[4/3] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+        <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
+          <div className="m1-s1-card-1 m1-s1-mg opacity-0 col-span-5 sm:col-span-4 aspect-[4/3] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={ceramicCharacter} alt="Sculptural stoneware coffee cup" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s1-card-2 opacity-0 col-span-4 aspect-[3/3.8] sm:aspect-[4/4.3] -translate-y-2 sm:-translate-y-5 overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+          <div className="m1-s1-card-2 m1-s1-fg opacity-0 col-span-7 sm:col-span-6 aspect-[4/3.6] sm:aspect-[4/3.3] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={watchCharacter} alt="Minimalist mechanical wristwatch" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s1-card-3 opacity-0 col-span-4 aspect-[4/3.2] sm:aspect-[4/2.9] translate-y-1 sm:translate-y-2 overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+          <div className="m1-s1-card-3 m1-s1-bg opacity-0 col-span-6 col-start-4 sm:col-span-2 sm:col-start-auto aspect-[4/3] sm:aspect-[3/4.4] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={headphonesCharacter} alt="Anodized aluminum over-ear headphones" className="w-full h-full object-cover" />
           </div>
         </div>
       </div>
 
-      {/* === SCENE 02: Purpose (all 3 objects visible on mobile & desktop) === */}
+      {/* === SCENE 02: Purpose — Ceramic dominant (~50%), Headphones midground, Watch tight === */}
       <div className="m1-s2 absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12">
-        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-6 sm:mb-10">
+        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-5 sm:mb-9">
           <span className="block overflow-hidden">
             <span className="m1-s2-line opacity-0 block">
               Its own <span className="italic text-[#E7B775]">purpose.</span>
             </span>
           </span>
         </p>
-        <div className="w-full max-w-[1060px] grid grid-cols-12 gap-2.5 sm:gap-5 items-center">
-          <div className="m1-s2-card opacity-0 col-span-4 aspect-[4/3.5] sm:aspect-[4/3] -translate-y-2 sm:-translate-y-4 overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+        <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
+          <div className="m1-s2-card m1-s2-fg opacity-0 col-span-7 sm:col-span-6 aspect-[16/11] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={ceramicPurpose} alt="Pouring warm coffee into a stoneware cup" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s2-card opacity-0 col-span-4 aspect-[4/3] translate-y-3 sm:translate-y-6 overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+          <div className="m1-s2-card m1-s2-bg opacity-0 col-span-5 sm:col-span-3 aspect-[4/4.2] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={watchPurpose} alt="Winding a mechanical wristwatch" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s2-card opacity-0 col-span-4 aspect-[4/3.6] sm:aspect-[4/3.3] -translate-y-1 sm:-translate-y-3 overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+          <div className="m1-s2-card m1-s2-mg opacity-0 col-span-6 col-start-4 sm:col-span-3 sm:col-start-auto aspect-[4/3.2] sm:aspect-[4/3.6] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={headphonesPurpose} alt="Putting on minimalist over-ear headphones" className="w-full h-full object-cover" />
           </div>
         </div>
       </div>
 
-      {/* === SCENE 03: Everyday Place (all 3 objects visible on mobile & desktop) === */}
+      {/* === SCENE 03: Everyday Place — Headphones dominant (~50%), Watch midground, Ceramic tight === */}
       <div className="m1-s3 absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12">
-        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-6 sm:mb-10">
+        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-5 sm:mb-9">
           <span className="block overflow-hidden">
             <span className="m1-s3-line opacity-0 block">
               Its own <span className="italic text-[#E7B775]">place</span> in our lives.
             </span>
           </span>
         </p>
-        <div className="w-full max-w-[1060px] grid grid-cols-12 gap-2.5 sm:gap-5 items-center">
-          <div className="m1-s3-card opacity-0 col-span-4 aspect-[4/3.1] sm:aspect-[4/3] translate-y-2 sm:translate-y-3 overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+        <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
+          <div className="m1-s3-card m1-s3-bg opacity-0 col-span-5 sm:col-span-2 aspect-[4/3.2] sm:aspect-[3/4.2] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={ceramicPlace} alt="Ceramic cup on a sunlit kitchen counter" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s3-card opacity-0 col-span-4 aspect-[4/3.8] sm:aspect-[4/3.6] -translate-y-2 sm:-translate-y-4 overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+          <div className="m1-s3-card m1-s3-mg opacity-0 col-span-7 sm:col-span-4 aspect-[4/3.4] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={watchPlace} alt="Mechanical watch on a walnut bedside table" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s3-card opacity-0 col-span-4 aspect-[4/3] translate-y-1 sm:translate-y-5 overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
+          <div className="m1-s3-card m1-s3-fg opacity-0 col-span-8 col-start-3 sm:col-span-6 sm:col-start-auto aspect-[16/11] overflow-hidden rounded-[10px] border border-[#F2E5D2]/12 bg-[#1B1511]">
             <img src={headphonesPlace} alt="Over-ear headphones on a walnut study desk" className="w-full h-full object-cover" />
           </div>
         </div>
@@ -361,19 +412,16 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       {/* === PART B: Spatial Match-Cuts in ConventionalWebsite.tsx Zones === */}
 
-      {/* Scene 05: A name (top navbar zone) */}
       <div className="m1-s5 opacity-0 absolute inset-0 flex flex-col justify-start pt-14 sm:pt-20 px-6 sm:px-14 lg:px-20">
         <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#E7B775] mb-4">A name.</p>
         <OrdinaryNameFragment className="w-full max-w-[680px]" />
       </div>
 
-      {/* Scene 06: A headline (mid-left hero zone) */}
       <div className="m1-s6 opacity-0 absolute inset-0 flex flex-col justify-center px-6 sm:px-14 lg:px-20">
         <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#E7B775] mb-4">A headline.</p>
         <OrdinaryHeadlineFragment className="w-full max-w-[580px]" />
       </div>
 
-      {/* Scene 07: An image (right product frame zone) */}
       <div className="m1-s7 opacity-0 absolute inset-0 flex flex-col justify-center items-center md:items-end px-6 sm:px-14 lg:px-20">
         <div className="w-[min(86vw,460px)]">
           <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#E7B775] mb-4">An image.</p>
@@ -381,7 +429,6 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         </div>
       </div>
 
-      {/* Scene 08: A few reasons to choose (lower-left metadata zone) */}
       <div className="m1-s8 opacity-0 absolute inset-0 flex flex-col justify-end pb-24 sm:pb-28 px-6 sm:px-14 lg:px-20">
         <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#E7B775] mb-4">
           A few reasons to choose.
@@ -389,13 +436,12 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         <OrdinaryReasonsFragment className="w-full max-w-[540px]" />
       </div>
 
-      {/* Scene 09: A button (bottom-left CTA zone) */}
       <div className="m1-s9 opacity-0 absolute inset-0 flex flex-col justify-end items-start pb-16 sm:pb-24 px-6 sm:px-14 lg:px-20">
         <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#E7B775] mb-4">A button.</p>
         <OrdinaryButtonFragment />
       </div>
 
-      {/* === PART C: Standardized Callback Grid (Scenes 10–13) === */}
+      {/* === PART C: Pinned Standardized Callback Grid (Scenes 10–13) === */}
       <div className="absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12">
         <div className="relative h-20 sm:h-24 w-full max-w-[760px] mb-5 sm:mb-7 flex items-center justify-center text-center">
           <p className="m1-s10-copy opacity-0 absolute font-serif text-[clamp(1.9rem,4vw,3.3rem)] text-[#F2E5D2]">
@@ -421,9 +467,9 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           ].map((card) => (
             <div
               key={card.cls}
-              className={`${card.cls} rounded-xl border border-[#221E1A]/14 bg-[#F7F4EE] p-2 sm:p-4 shadow-[0_20px_56px_rgba(0,0,0,0.45)] flex flex-col`}
+              className={`${card.cls} rounded-xl border p-2 sm:p-4 shadow-[0_20px_56px_rgba(0,0,0,0.45)] flex flex-col`}
             >
-              <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#ECE6DA] mb-2.5 sm:mb-3">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#1B1511] mb-2.5 sm:mb-3">
                 <img src={card.src} alt={card.alt} className="w-full h-full object-cover" />
               </div>
               <div className="m1-cb-chrome opacity-0 space-y-1.5 sm:space-y-2">

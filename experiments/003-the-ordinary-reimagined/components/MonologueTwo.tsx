@@ -175,29 +175,32 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
         </div>
       </div>
 
-      {/* Scene 24 — Question 03: Near-full-bleed cinemascope spatial reveal + Extraordinary vignette */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 sm:gap-7 px-4 sm:px-10 lg:px-16">
-        <div className="m2-q3 opacity-0 max-w-[26ch] text-center">
-          <p className="font-serif text-[clamp(1.75rem,3.8vw,3.35rem)] leading-[1.06] tracking-[-0.02em] text-[#F2E5D2]">
-            What if the <span className="italic text-[#E7B775]">space around it</span> became part
-            of the presentation?
-          </p>
-        </div>
-        <div className="m2-frag-3 opacity-0 relative w-[min(94vw,980px)] aspect-[16/9] overflow-hidden rounded-[14px] border border-[#E7B775]/18 bg-[#120E0B] shadow-[0_36px_100px_rgba(0,0,0,0.72)]">
+      {/* Scene 24 — Question 03: True full-bleed cinemascope spatial breakout */}
+      <div className="absolute inset-0">
+        <div className="m2-frag-3 opacity-0 absolute inset-0 w-full h-full overflow-hidden">
           <img
             src={extraordinaryLampHero}
             alt="Spatial relationship between the Auren Table Lamp, its warm glow, and surrounding architecture"
-            className="w-full h-full object-cover object-[68%_58%]"
+            className="w-full h-full object-cover object-[70%_58%]"
           />
           <div
             aria-hidden="true"
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(94deg, rgba(16, 12, 9, 0.88) 0%, rgba(16, 12, 9, 0.56) 38%, rgba(16, 12, 9, 0.08) 70%)',
+                'linear-gradient(180deg, rgba(20, 16, 13, 0.72) 0%, rgba(20, 16, 13, 0.16) 35%, rgba(20, 16, 13, 0.25) 72%, rgba(20, 16, 13, 0.85) 100%)',
             }}
           />
-          <div className="absolute inset-y-0 left-0 flex flex-col justify-center px-6 sm:px-12 max-w-[58%]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(94deg, rgba(16, 12, 9, 0.88) 0%, rgba(16, 12, 9, 0.52) 38%, rgba(16, 12, 9, 0.08) 70%)',
+            }}
+          />
+          {/* Authentic Extraordinary UI vignette in left spatial zone */}
+          <div className="absolute inset-y-0 left-0 flex flex-col justify-end pb-14 sm:pb-20 px-6 sm:px-14 lg:px-20 max-w-[60ch]">
             <div className="inline-flex items-center gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#E7B775]/35 bg-[#1E1610]/70 text-[10px] font-medium tracking-[0.04em] text-[#F2E5D2]/90">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E7B775]" />
@@ -207,10 +210,17 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
                 50% Off
               </span>
             </div>
-            <p className="font-serif text-[clamp(1.35rem,2.7vw,2.45rem)] leading-[1.02] tracking-[-0.02em] text-[#F2E5D2]">
+            <p className="font-serif text-[clamp(1.45rem,2.8vw,2.5rem)] leading-[1.02] tracking-[-0.02em] text-[#F2E5D2]">
               Give the moment <span className="italic text-[#E7B775]">its own light.</span>
             </p>
           </div>
+        </div>
+
+        <div className="m2-q3 opacity-0 relative z-10 pt-14 sm:pt-20 px-6 sm:px-14 lg:px-20 max-w-[26ch]">
+          <p className="font-serif text-[clamp(1.9rem,4vw,3.45rem)] leading-[1.06] tracking-[-0.02em] text-[#F2E5D2] drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
+            What if the <span className="italic text-[#E7B775]">space around it</span> became part
+            of the presentation?
+          </p>
         </div>
       </div>
 
