@@ -119,12 +119,6 @@ export function Outro() {
             className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent"
           />
           <span className="relative">Explore Again</span>
-          <span
-            aria-hidden="true"
-            className="relative transition-transform duration-300 ease-out group-hover:rotate-180"
-          >
-            ↺
-          </span>
         </button>
       </div>
     </section>

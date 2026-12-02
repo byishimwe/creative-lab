@@ -340,12 +340,6 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
                 className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/45 to-transparent"
               />
               <span className="relative">Shop the Lamp</span>
-              <span
-                aria-hidden="true"
-                className="relative transition-transform duration-300 group-hover:translate-x-1"
-              >
-                →
-              </span>
             </button>
 
             <button
