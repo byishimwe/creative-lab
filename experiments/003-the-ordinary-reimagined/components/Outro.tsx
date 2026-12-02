@@ -43,16 +43,10 @@ export function Outro() {
           0.1
         )
         .fromTo(
-          '.outro-mark',
-          { opacity: 0, y: -6 },
-          { opacity: 1, y: 0, duration: 0.75, ease: EDITORIAL_OUT },
-          0.25
-        )
-        .fromTo(
           '.outro-heading-line',
           { yPercent: 108, opacity: 0 },
           { yPercent: 0, opacity: 1, duration: 1.0, ease: CINEMATIC_OUT, stagger: 0.1 },
-          0.35
+          0.3
         )
         .fromTo(
           '.outro-sub',
@@ -86,13 +80,6 @@ export function Outro() {
     >
       <ExhibitionAtmosphere mode="outro" />
 
-      <span
-        aria-hidden="true"
-        className="outro-mark outro-reveal opacity-0 fixed top-7 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.28em] text-[#F2E5D2]/40 pointer-events-none"
-      >
-        The Ordinary, Reimagined
-      </span>
-
       <h1 className="relative z-10 font-serif text-[clamp(2.4rem,5.2vw,4.6rem)] leading-[0.98] tracking-[-0.02em] text-[#F2E5D2] mb-4 max-w-[18ch]">
         <span className="block overflow-hidden pb-1">
           <span className="outro-heading-line outro-reveal opacity-0 block">
@@ -120,7 +107,7 @@ export function Outro() {
         <button
           type="button"
           onClick={resetExperience}
-          className="group relative overflow-hidden inline-flex items-center justify-center px-9 py-3.5 rounded-full border border-[#E7B775]/60 bg-[#E7B775]/[0.11] text-[#F2E5D2] text-[13px] font-medium tracking-[0.14em] uppercase hover:border-[#E7B775] hover:bg-[#E7B775] hover:text-[#17110C] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+          className="group relative overflow-hidden inline-flex items-center justify-center px-9 py-3.5 rounded-full border border-[#E7B775]/60 bg-transparent text-[#F2E5D2] text-[13px] font-medium tracking-[0.14em] uppercase hover:border-[#E7B775] hover:bg-[#E7B775] hover:text-[#17110C] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
         >
           <span
             aria-hidden="true"

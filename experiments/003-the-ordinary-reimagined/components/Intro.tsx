@@ -39,16 +39,10 @@ export function Intro() {
         { opacity: 1, duration: 1.4, ease: SOFT_IO }
       )
         .fromTo(
-          '.intro-mark',
-          { opacity: 0, y: -6 },
-          { opacity: 1, y: 0, duration: 0.8, ease: EDITORIAL_OUT },
-          '-=1.0'
-        )
-        .fromTo(
           '.intro-title-line',
           { yPercent: 108, opacity: 0 },
           { yPercent: 0, opacity: 1, duration: 1.1, ease: CINEMATIC_OUT, stagger: 0.1 },
-          '-=0.6'
+          '-=0.8'
         )
         .fromTo(
           '.intro-desc',
@@ -91,7 +85,7 @@ export function Intro() {
         ease: RELEASE_IN,
       })
         .to(
-          ['.intro-mark', '.intro-desc', '.intro-cta'],
+          ['.intro-desc', '.intro-cta'],
           { opacity: 0, y: -12, duration: 0.42, ease: RELEASE_IN },
           0.04
         )
@@ -110,18 +104,11 @@ export function Intro() {
     >
       <ExhibitionAtmosphere mode="intro" />
 
-      <span
-        aria-hidden="true"
-        className="intro-mark intro-reveal opacity-0 fixed top-7 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.28em] text-[#1F1B17]/45 pointer-events-none"
-      >
-        Experiment 003
-      </span>
-
-      <h1 className="relative z-10 font-serif text-[clamp(3.15rem,7.8vw,6.8rem)] leading-[0.95] tracking-[-0.02em] text-[#1F1B17] mb-6 sm:mb-7 max-w-[15ch]">
-        <span className="block overflow-hidden pb-1">
+      <h1 className="relative z-10 font-serif text-[clamp(3.15rem,7.8vw,6.8rem)] leading-[0.98] tracking-[-0.02em] text-[#1F1B17] mb-5 sm:mb-6 max-w-[15ch]">
+        <span className="block overflow-hidden pb-3">
           <span className="intro-title-line intro-reveal opacity-0 block">The Ordinary,</span>
         </span>
-        <span className="block overflow-hidden pb-1.5">
+        <span className="block overflow-hidden pb-4 -mt-2">
           <span className="intro-title-line intro-reveal opacity-0 block italic text-[#8C6239]">
             Reimagined
           </span>
@@ -137,7 +124,7 @@ export function Intro() {
           type="button"
           onClick={handleExplore}
           disabled={exiting}
-          className="group relative overflow-hidden inline-flex items-center justify-center px-9 py-3.5 rounded-full bg-[#1F1B17] text-[#F7F4EE] text-[13px] font-medium tracking-[0.14em] uppercase hover:bg-[#8C6239] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+          className="group relative overflow-hidden inline-flex items-center justify-center px-9 py-3.5 rounded-full border border-[#1F1B17]/45 bg-transparent text-[#1F1B17] text-[13px] font-medium tracking-[0.14em] uppercase hover:border-[#1F1B17] hover:bg-[#1F1B17] hover:text-[#F7F4EE] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
         >
           <span
             aria-hidden="true"
