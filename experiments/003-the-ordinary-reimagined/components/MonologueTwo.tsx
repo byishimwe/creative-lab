@@ -138,7 +138,7 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
             What if we looked <span className="italic text-[#E7B775]">beyond</span> the object?
           </p>
         </div>
-        <div className="m2-frag-1 prologue-interactive pointer-events-auto opacity-0 w-[min(78vw,360px)] md:w-[min(36vw,430px)] aspect-[4/4.6] overflow-hidden rounded-[14px] border border-[#E7B775]/18 bg-[#120E0B] shadow-[0_32px_90px_rgba(0,0,0,0.65)]">
+        <div className="m2-frag-1 opacity-0 w-[min(78vw,360px)] md:w-[min(36vw,430px)] aspect-[4/4.6] overflow-hidden rounded-[14px] border border-[#E7B775]/18 bg-[#120E0B] shadow-[0_32px_90px_rgba(0,0,0,0.65)]">
           <img
             src={extraordinaryLampHero}
             alt="Auren Table Lamp framed within its dark architectural arch"
@@ -155,7 +155,7 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
           </p>
         </div>
         <div
-          className="m2-frag-2 prologue-interactive pointer-events-auto opacity-0 w-[min(92vw,540px)] md:w-[min(52vw,660px)] aspect-[16/10] overflow-hidden"
+          className="m2-frag-2 opacity-0 w-[min(92vw,540px)] md:w-[min(52vw,660px)] aspect-[16/10] overflow-hidden"
           style={{
             WebkitMaskImage:
               'radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0,0,0,1) 42%, rgba(0,0,0,0) 98%)',
@@ -173,7 +173,7 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
 
       {/* Scene 24 — Question 03: True full-bleed cinemascope spatial breakout */}
       <div className="absolute inset-0">
-        <div className="m2-frag-3 prologue-interactive pointer-events-auto opacity-0 absolute inset-0 w-full h-full overflow-hidden">
+        <div className="m2-frag-3 opacity-0 absolute inset-0 w-full h-full overflow-hidden">
           <img
             src={extraordinaryLampHero}
             alt="Spatial relationship between the Auren Table Lamp, its warm glow, and surrounding architecture"

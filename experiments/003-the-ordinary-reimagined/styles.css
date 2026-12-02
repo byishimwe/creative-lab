@@ -92,29 +92,7 @@ body {
   }
 }
 
-.prologue-interactive {
-  cursor: pointer;
-  transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 320ms ease,
-    box-shadow 320ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .prologue-interactive:hover {
-    transform: translateY(-3px) scale(1.015);
-    filter: brightness(1.03);
-  }
-}
-
-.prologue-interactive:active {
-  transform: translateY(0px) scale(0.985);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .prologue-interactive {
-    transition-duration: 0ms;
-  }
   .extra-nav-link {
     transition-duration: 0ms;
   }
