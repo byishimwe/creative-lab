@@ -92,10 +92,13 @@ function ExperienceStage() {
 
       if (minFloor > 0 && p < minFloor) {
         p = minFloor
-        window.scrollTo({
-          top: Math.round(maxScroll * minFloor),
-          behavior: 'instant' as ScrollBehavior,
-        })
+        const floorTop = Math.ceil(maxScroll * minFloor)
+        if (window.scrollY < floorTop) {
+          window.scrollTo({
+            top: floorTop,
+            behavior: 'instant' as ScrollBehavior,
+          })
+        }
       }
 
       monologue1ProgressRef.current = clamp01(p / 0.35)
