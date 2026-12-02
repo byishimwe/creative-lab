@@ -154,18 +154,7 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
               }}
             />
           </>
-        ) : (
-          <>
-            {/* Serene, wide warm-amber atmospheric wash */}
-            <div
-              className="absolute inset-0 blur-3xl"
-              style={{
-                background:
-                  'radial-gradient(ellipse 84% 74% at 54% 46%, rgba(231, 183, 117, 0.2) 0%, rgba(140, 83, 36, 0.08) 48%, rgba(20, 16, 13, 0) 80%)',
-              }}
-            />
-          </>
-        )}
+        ) : null}
       </div>
 
       {/* Canvas 2D warm dust motes (Outro) */}
