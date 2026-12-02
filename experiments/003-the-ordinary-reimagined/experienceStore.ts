@@ -66,8 +66,6 @@ export const useExperienceStore = create<ExperienceStore>((set, get) => ({
     const { chapter, currentState } = get()
     if (chapter !== 'experience') return
 
-    distortionEngine.setEnabled(state === 'distortion')
-
     if (currentState !== state) {
       set({ currentState: state })
     }
@@ -76,7 +74,6 @@ export const useExperienceStore = create<ExperienceStore>((set, get) => ({
   enterOutro: () => {
     const { chapter } = get()
     if (chapter === 'outro') return
-    distortionEngine.setEnabled(false)
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
@@ -98,7 +95,6 @@ export const useExperienceStore = create<ExperienceStore>((set, get) => ({
   revealAlternative: () => {
     const { chapter, currentState } = get()
     if (chapter === 'experience' && currentState === 'final') return
-    distortionEngine.setEnabled(false)
     distortionEngine.forceMax()
     set({ chapter: 'experience', currentState: 'final' })
     if (typeof window !== 'undefined') {

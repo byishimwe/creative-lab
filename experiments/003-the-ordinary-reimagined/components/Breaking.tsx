@@ -1,60 +1,30 @@
 /**
- * Breaking — Scene 19: The Familiar Presentation Gives Way (Scroll-Driven)
+ * Breaking — Clean #14100D Void Transition Veil
  *
- * Orchestrates the motivated structural collapse of ConventionalWebsite
- * into the dark #14100D exhibition stage of the Interlude across p = 0.63 -> 0.67.
+ * Bridges the tightest crumpled paper core (p = 0.65) into the dark #14100D
+ * Interlude surface without conflicting slab overlays.
  */
 
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
-import { EDITORIAL_OUT, SOFT_IO } from '../motionTokens'
 
 interface BreakingProps {
-  /** Scroll-driven progress ref (0..1) across the Breaking runway */
+  /** Scroll-driven progress ref (0..1) across the Breaking handoff */
   progressRef: MutableRefObject<number>
 }
 
 export function Breaking({ progressRef }: BreakingProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
+  const veilRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
   useEffect(() => {
-    if (!rootRef.current) return
+    if (!veilRef.current) return
     let rafId = 0
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true })
-
-      if (reducedMotion) {
-        tl.fromTo(
-          '.break-veil',
-          { opacity: 0 },
-          { opacity: 1, duration: 0.7, ease: 'power2.inOut' },
-          0
-        )
-      } else {
-        // 1. Crisp warm-amber pressure fracture seam across the collapsing Ordinary site
-        tl.fromTo(
-          '.break-amber-seam',
-          { scaleX: 0.08, opacity: 0 },
-          { scaleX: 1, opacity: 0.95, duration: 0.28, ease: EDITORIAL_OUT },
-          0
-        )
-          // 2. Structural compression veil settles over the fractured website into #14100D
-          .fromTo(
-            '.break-veil',
-            { opacity: 0 },
-            { opacity: 1, duration: 0.52, ease: SOFT_IO },
-            0.16
-          )
-          // 3. Amber seam releases outward as the Interlude surface takes over
-          .to(
-            '.break-amber-seam',
-            { opacity: 0, scaleY: 6, duration: 0.35, ease: EDITORIAL_OUT },
-            0.5
-          )
-      }
+      tl.fromTo(veilRef.current, { opacity: 0 }, { opacity: 1, duration: 1, ease: 'power2.inOut' }, 0)
 
       let current = progressRef.current
       tl.progress(current)
@@ -71,7 +41,7 @@ export function Breaking({ progressRef }: BreakingProps) {
       }
 
       rafId = window.requestAnimationFrame(loop)
-    }, rootRef)
+    }, veilRef)
 
     return () => {
       window.cancelAnimationFrame(rafId)
@@ -81,18 +51,9 @@ export function Breaking({ progressRef }: BreakingProps) {
 
   return (
     <div
-      ref={rootRef}
+      ref={veilRef}
       aria-hidden="true"
-      className="fixed inset-0 z-30 pointer-events-none overflow-hidden"
-    >
-      <div className="break-veil opacity-0 absolute inset-0 bg-[#14100D]" />
-      <div
-        className="break-amber-seam opacity-0 absolute top-1/2 left-0 right-0 h-[1.5px] -translate-y-1/2 will-change-transform"
-        style={{
-          background:
-            'linear-gradient(90deg, rgba(231,183,117,0) 0%, rgba(231,183,117,0.92) 30%, rgba(242,229,210,0.95) 55%, rgba(231,183,117,0) 100%)',
-        }}
-      />
-    </div>
+      className="fixed inset-0 z-30 pointer-events-none bg-[#14100D] opacity-0"
+    />
   )
 }

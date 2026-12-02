@@ -1,273 +1,282 @@
 /**
- * Scroll-Driven Spatial Memory & Persistent Distortion Engine
+ * Scroll-Driven 2D/2.5D Paper Crumple & Unfold Engine
  *
- * Adapted for the revised Stage 4 scroll-driven experience:
- * - Persistent 16x10 spatial disturbance grid across the viewport
- * - Scroll progression deposits local & directional material stress
- * - Pointer movement NEVER causes distortion
- * - Monotonic accumulation: scrolling backward NEVER silently heals deformation
- * - Localized instability propagates subtly to neighboring cells
- * - Breaking threshold is earned purely through accumulated scroll progression
+ * - Purely scroll-driven (pointer movement NEVER causes distortion)
+ * - Bidirectional: scrolling backward cleanly reverses unfold/crumple
+ * - Viscous rAF damping (`smoothedCrumple`, `smoothedUnfold`) + `scrollImpulse`
+ * - Deterministic polygonal facet transforms for 2.5D folded paper planes
  */
 
 import type { SpatialSample } from './types'
 
-export const GRID_COLS = 16
-export const GRID_ROWS = 10
-const CELL_COUNT = GRID_COLS * GRID_ROWS
+export interface PaperSheetTransform {
+  scale: number
+  rotateX: number
+  rotateY: number
+  rotateZ: number
+  clipPath: string
+}
 
-/** Curated architectural stress focal points across the Ordinary hero */
-const STRESS_FOCI: ReadonlyArray<readonly [number, number, number, number]> = [
-  // [normX, normY, dirX, dirY]
-  [0.72, 0.52, -0.45, 0.85], // Lamp image upper-right
-  [0.24, 0.36, 0.72, -0.52], // Headline left
-  [0.50, 0.10, -0.62, 0.42], // Navbar center
-  [0.28, 0.58, -0.58, 0.74], // Supporting description
-  [0.68, 0.68, 0.66, 0.58], // Lamp base & table
-  [0.22, 0.72, 0.82, -0.44], // Primary CTAs
-  [0.84, 0.28, -0.78, 0.52], // Upper-right frame edge
-  [0.38, 0.44, 0.54, 0.78], // Mid-left composition seam
+export interface PaperFacetTransform {
+  id: string
+  clipPath: string
+  translateX: number
+  translateY: number
+  rotateX: number
+  rotateY: number
+  rotateZ: number
+  scale: number
+  opacity: number
+  gradient: string
+}
+
+interface FacetSeed {
+  id: string
+  basePoly: readonly [number, number][]
+  targetX: number
+  targetY: number
+  rx: number
+  ry: number
+  rz: number
+  gradient: string
+}
+
+const FACET_SEEDS: readonly FacetSeed[] = [
+  {
+    id: 'tl-wing',
+    basePoly: [
+      [0, 0],
+      [42, 0],
+      [28, 36],
+      [0, 48],
+    ],
+    targetX: 22,
+    targetY: 20,
+    rx: 38,
+    ry: -44,
+    rz: 14,
+    gradient: 'linear-gradient(135deg, #EAE3D5 0%, #CFC5B4 65%, #9E9180 100%)',
+  },
+  {
+    id: 'tr-wing',
+    basePoly: [
+      [58, 0],
+      [100, 0],
+      [100, 44],
+      [68, 32],
+    ],
+    targetX: -24,
+    targetY: 18,
+    rx: 42,
+    ry: 46,
+    rz: -16,
+    gradient: 'linear-gradient(225deg, #EAE3D5 0%, #CFC5B4 60%, #9E9180 100%)',
+  },
+  {
+    id: 'bl-wing',
+    basePoly: [
+      [0, 52],
+      [30, 66],
+      [44, 100],
+      [0, 100],
+    ],
+    targetX: 24,
+    targetY: -22,
+    rx: -40,
+    ry: -38,
+    rz: -12,
+    gradient: 'linear-gradient(45deg, #CFC5B4 0%, #9E9180 75%, #847766 100%)',
+  },
+  {
+    id: 'br-wing',
+    basePoly: [
+      [66, 68],
+      [100, 54],
+      [100, 100],
+      [56, 100],
+    ],
+    targetX: -22,
+    targetY: -20,
+    rx: -44,
+    ry: 40,
+    rz: 18,
+    gradient: 'linear-gradient(315deg, #EAE3D5 0%, #CFC5B4 55%, #9E9180 100%)',
+  },
+  {
+    id: 'top-crest',
+    basePoly: [
+      [34, 0],
+      [66, 0],
+      [56, 30],
+      [40, 28],
+    ],
+    targetX: 0,
+    targetY: 26,
+    rx: 52,
+    ry: 8,
+    rz: -6,
+    gradient: 'linear-gradient(180deg, #EAE3D5 0%, #CFC5B4 70%, #9E9180 100%)',
+  },
+  {
+    id: 'left-fold',
+    basePoly: [
+      [0, 26],
+      [26, 40],
+      [24, 68],
+      [0, 74],
+    ],
+    targetX: 28,
+    targetY: 0,
+    rx: 10,
+    ry: -54,
+    rz: 9,
+    gradient: 'linear-gradient(90deg, #CFC5B4 0%, #9E9180 85%, #847766 100%)',
+  },
+  {
+    id: 'right-fold',
+    basePoly: [
+      [74, 34],
+      [100, 24],
+      [100, 76],
+      [72, 64],
+    ],
+    targetX: -28,
+    targetY: -2,
+    rx: -12,
+    ry: 52,
+    rz: -11,
+    gradient: 'linear-gradient(270deg, #EAE3D5 0%, #CFC5B4 65%, #9E9180 100%)',
+  },
 ]
 
-class ScrollDistortionEngine {
-  /** Persistent scalar disturbance per grid cell (0..1) */
-  readonly cells = new Float32Array(CELL_COUNT)
-  /** Persistent directional shear X per cell (-1..1) */
-  readonly shearX = new Float32Array(CELL_COUNT)
-  /** Persistent directional shear Y per cell (-1..1) */
-  readonly shearY = new Float32Array(CELL_COUNT)
-  /** Scratch buffer for diffusion propagation */
-  private readonly nextCells = new Float32Array(CELL_COUNT)
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v))
+}
 
-  globalInstability = 0
-  smoothedInstability = 0
-  coverage = 0
-  scrollVelocity = 0
-  breakingTriggered = false
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+}
 
-  /** Monotonic high-water mark of scroll distortion progress (0..1) */
-  private maxScrollProgress = 0
-  private accumulatedEnergy = 0
-  private enabled = false
-  private onBreakCallback: (() => void) | null = null
+/**
+ * Compute the 2.5D transform and dynamic 8-point polygonal clip-path
+ * for the main paper sheet at `foldAmount` (0 = flat, 1 = tightly crumpled).
+ */
+export function getPaperSheetTransform(foldAmount: number, impulse = 0): PaperSheetTransform {
+  const f = clamp01(foldAmount)
+  const eased = easeInOutCubic(f)
+  const crush = clamp01((f - 0.25) / 0.75)
 
-  setEnabled(value: boolean) {
-    this.enabled = value
-    if (!value) {
-      this.scrollVelocity = 0
+  const scale = 1 - eased * 0.84 // 1 -> 0.16
+  const rotateX = eased * 14
+  const rotateY = -eased * 18
+  const rotateZ = -eased * 8 + impulse * 1.5
+
+  // 8-point polygon pulling corners and mid-edges inward into a faceted silhouette
+  const c = crush * 14
+  const m = crush * 7
+  const poly = [
+    `${c.toFixed(1)}% ${(c * 0.8).toFixed(1)}%`,
+    `${(50 - m * 0.4).toFixed(1)}% ${(m * 1.1).toFixed(1)}%`,
+    `${(100 - c * 0.9).toFixed(1)}% ${(c * 1.1).toFixed(1)}%`,
+    `${(100 - m * 1.2).toFixed(1)}% ${(50 + m * 0.3).toFixed(1)}%`,
+    `${(100 - c * 1.1).toFixed(1)}% ${(100 - c * 0.85).toFixed(1)}%`,
+    `${(50 + m * 0.5).toFixed(1)}% ${(100 - m * 1.1).toFixed(1)}%`,
+    `${(c * 0.85).toFixed(1)}% ${(100 - c).toFixed(1)}%`,
+    `${(m * 1.1).toFixed(1)}% ${(50 - m * 0.4).toFixed(1)}%`,
+  ].join(', ')
+
+  return {
+    scale,
+    rotateX,
+    rotateY,
+    rotateZ,
+    clipPath: `polygon(${poly})`,
+  }
+}
+
+/**
+ * Compute deterministic 2.5D transforms for the 7 angled folded-paper facet overlays.
+ */
+export function getPaperFacetTransforms(foldAmount: number): PaperFacetTransform[] {
+  const f = clamp01(foldAmount)
+  const facetT = clamp01((f - 0.18) / 0.82)
+  const eased = easeInOutCubic(facetT)
+
+  return FACET_SEEDS.map((seed) => {
+    const poly = seed.basePoly.map(([x, y]) => `${x}% ${y}%`).join(', ')
+    return {
+      id: seed.id,
+      clipPath: `polygon(${poly})`,
+      translateX: seed.targetX * eased,
+      translateY: seed.targetY * eased,
+      rotateX: seed.rx * eased,
+      rotateY: seed.ry * eased,
+      rotateZ: seed.rz * eased,
+      scale: 1 - eased * 0.42,
+      opacity: facetT < 0.02 ? 0 : Math.min(0.92, facetT * 1.15),
+      gradient: seed.gradient,
     }
+  })
+}
+
+class PaperCrumpleEngine {
+  crumpleProgress = 0
+  unfoldProgress = 0
+  smoothedCrumple = 0
+  smoothedUnfold = 0
+  scrollImpulse = 0
+
+  /** Kept at 0 so ConventionalWebsite's undisturbed layout never jitters */
+  smoothedInstability = 0
+
+  setCrumpleProgress(progress: number) {
+    const clamped = clamp01(progress)
+    const delta = clamped - this.crumpleProgress
+    this.crumpleProgress = clamped
+    this.scrollImpulse = Math.max(-1.5, Math.min(1.5, this.scrollImpulse * 0.6 + delta * 14))
   }
 
-  onBreak(cb: (() => void) | null) {
-    this.onBreakCallback = cb
+  setUnfoldProgress(progress: number) {
+    const clamped = clamp01(progress)
+    const delta = clamped - this.unfoldProgress
+    this.unfoldProgress = clamped
+    this.scrollImpulse = Math.max(-1.5, Math.min(1.5, this.scrollImpulse * 0.6 + delta * 14))
+  }
+
+  tick(dt: number) {
+    const clampedDt = Math.min(Math.max(dt, 0), 0.05)
+    const lerpSpeed = 1 - Math.pow(0.0018, clampedDt)
+
+    this.smoothedCrumple += (this.crumpleProgress - this.smoothedCrumple) * lerpSpeed
+    this.smoothedUnfold += (this.unfoldProgress - this.smoothedUnfold) * lerpSpeed
+    this.scrollImpulse *= Math.pow(0.04, clampedDt)
   }
 
   reset() {
-    this.cells.fill(0)
-    this.shearX.fill(0)
-    this.shearY.fill(0)
-    this.nextCells.fill(0)
-    this.globalInstability = 0
+    this.crumpleProgress = 0
+    this.unfoldProgress = 0
+    this.smoothedCrumple = 0
+    this.smoothedUnfold = 0
+    this.scrollImpulse = 0
     this.smoothedInstability = 0
-    this.coverage = 0
-    this.scrollVelocity = 0
-    this.maxScrollProgress = 0
-    this.accumulatedEnergy = 0
-    this.breakingTriggered = false
-    this.enabled = false
   }
 
-  /**
-   * Deposit monotonic spatial stress from scroll progress (0..1) within the distortion runway.
-   * Scrolling backward (progress <= maxScrollProgress) preserves all accumulated deformation
-   * and never heals or erases existing distortion.
-   */
-  recordScrollProgress(progress: number) {
-    if (!this.enabled || this.breakingTriggered) return
-
-    const clamped = Math.max(0, Math.min(1, progress))
-    const delta = clamped - this.maxScrollProgress
-
-    // Ignore backward scroll or micro-jitter; never reduce accumulated distortion
-    if (delta <= 0.0005) {
-      return
-    }
-
-    this.maxScrollProgress = clamped
-    this.scrollVelocity = Math.min(2.5, this.scrollVelocity * 0.55 + delta * 18)
-
-    // Deposit along multiple architectural stress foci proportional to delta
-    const focusPhase = clamped * STRESS_FOCI.length * 1.45
-    const primaryIdx = Math.floor(focusPhase) % STRESS_FOCI.length
-    const secondaryIdx = (primaryIdx + 3) % STRESS_FOCI.length
-
-    const deposit = Math.min(delta * 2.6, 0.28)
-    this.depositAtFocus(primaryIdx, deposit, clamped)
-    this.depositAtFocus(secondaryIdx, deposit * 0.65, clamped)
-
-    // At higher scroll progress, engage a third stress seam across the layout
-    if (clamped > 0.35) {
-      const tertiaryIdx = (primaryIdx + 5) % STRESS_FOCI.length
-      this.depositAtFocus(tertiaryIdx, deposit * 0.55, clamped)
-    }
-
-    this.accumulatedEnergy += delta * 1.12
-    this.recomputeGlobal()
-  }
-
-  private depositAtFocus(focusIndex: number, deposit: number, progress: number) {
-    const [fx, fy, dirX, dirY] = STRESS_FOCI[focusIndex]
-    // Subtle organic drift of the focal seam as scroll deepens
-    const driftX = Math.sin(progress * Math.PI * 3 + focusIndex) * 0.06
-    const driftY = Math.cos(progress * Math.PI * 2.5 + focusIndex * 1.3) * 0.05
-    const cx = Math.max(0.05, Math.min(0.95, fx + driftX))
-    const cy = Math.max(0.05, Math.min(0.95, fy + driftY))
-
-    const gx = cx * (GRID_COLS - 1)
-    const gy = cy * (GRID_ROWS - 1)
-    const radius = 2.8 + progress * 1.4
-
-    const minX = Math.max(0, Math.floor(gx - radius))
-    const maxX = Math.min(GRID_COLS - 1, Math.ceil(gx + radius))
-    const minY = Math.max(0, Math.floor(gy - radius))
-    const maxY = Math.min(GRID_ROWS - 1, Math.ceil(gy + radius))
-
-    for (let y = minY; y <= maxY; y++) {
-      for (let x = minX; x <= maxX; x++) {
-        const d = Math.hypot(x - gx, y - gy)
-        if (d > radius) continue
-        const falloff = 1 - d / radius
-        const weight = falloff * falloff
-        const idx = y * GRID_COLS + x
-
-        const existing = this.cells[idx]
-        const localAmp = 1 + existing * 0.35
-        this.cells[idx] = Math.min(1, existing + deposit * weight * localAmp)
-
-        this.shearX[idx] = Math.max(
-          -1,
-          Math.min(1, this.shearX[idx] * 0.88 + dirX * deposit * weight * 2.4)
-        )
-        this.shearY[idx] = Math.max(
-          -1,
-          Math.min(1, this.shearY[idx] * 0.88 + dirY * deposit * weight * 2.4)
-        )
-      }
-    }
-  }
-
-  /**
-   * Called once per animation frame (dt in seconds).
-   * Handles subtle spatial propagation and smooths visual instability.
-   */
-  tick(dt: number) {
-    const clampedDt = Math.min(dt, 0.05)
-
-    this.scrollVelocity *= Math.pow(0.06, clampedDt)
-
-    if (this.enabled && !this.breakingTriggered && this.globalInstability > 0.14) {
-      const rate = 0.12 * clampedDt * this.globalInstability
-      for (let y = 0; y < GRID_ROWS; y++) {
-        for (let x = 0; x < GRID_COLS; x++) {
-          const idx = y * GRID_COLS + x
-          const current = this.cells[idx]
-          let neighborMax = current
-          if (x > 0) neighborMax = Math.max(neighborMax, this.cells[idx - 1])
-          if (x < GRID_COLS - 1) neighborMax = Math.max(neighborMax, this.cells[idx + 1])
-          if (y > 0) neighborMax = Math.max(neighborMax, this.cells[idx - GRID_COLS])
-          if (y < GRID_ROWS - 1) neighborMax = Math.max(neighborMax, this.cells[idx + GRID_COLS])
-
-          // Only ever increase or hold — disturbances persist
-          this.nextCells[idx] = Math.min(1, current + Math.max(0, neighborMax - current) * rate)
-        }
-      }
-      this.cells.set(this.nextCells)
-    }
-
-    const lerpSpeed = 1 - Math.pow(0.0025, clampedDt)
-    this.smoothedInstability += (this.globalInstability - this.smoothedInstability) * lerpSpeed
-  }
-
-  /**
-   * Sample local + global distortion at any normalized viewport coordinate (0..1, 0..1).
-   */
-  sample(normX: number, normY: number): SpatialSample {
-    const gx = Math.max(0, Math.min(GRID_COLS - 1, normX * (GRID_COLS - 1)))
-    const gy = Math.max(0, Math.min(GRID_ROWS - 1, normY * (GRID_ROWS - 1)))
-
-    const x0 = Math.floor(gx)
-    const y0 = Math.floor(gy)
-    const x1 = Math.min(GRID_COLS - 1, x0 + 1)
-    const y1 = Math.min(GRID_ROWS - 1, y0 + 1)
-    const fx = gx - x0
-    const fy = gy - y0
-
-    const i00 = y0 * GRID_COLS + x0
-    const i10 = y0 * GRID_COLS + x1
-    const i01 = y1 * GRID_COLS + x0
-    const i11 = y1 * GRID_COLS + x1
-
-    const bilerp = (arr: Float32Array) => {
-      const top = arr[i00] * (1 - fx) + arr[i10] * fx
-      const bot = arr[i01] * (1 - fx) + arr[i11] * fx
-      return top * (1 - fy) + bot * fy
-    }
-
-    return {
-      local: bilerp(this.cells),
-      shearX: bilerp(this.shearX),
-      shearY: bilerp(this.shearY),
-      global: this.smoothedInstability,
-    }
-  }
-
-  /**
-   * Force maximum instability (used by keyboard accessibility skip).
-   */
   forceMax() {
-    for (let i = 0; i < CELL_COUNT; i++) {
-      this.cells[i] = 1
-      this.shearX[i] = ((i % 2 === 0 ? 1 : -1) * 0.65)
-      this.shearY[i] = ((i % 3 === 0 ? 1 : -1) * 0.5)
-    }
-    this.maxScrollProgress = 1
-    this.globalInstability = 1
-    this.smoothedInstability = 1
-    this.coverage = 1
-    this.breakingTriggered = true
+    this.crumpleProgress = 1
+    this.unfoldProgress = 1
+    this.smoothedCrumple = 1
+    this.smoothedUnfold = 1
+    this.scrollImpulse = 0
   }
 
-  private recomputeGlobal() {
-    let sum = 0
-    let activeCount = 0
-
-    for (let i = 0; i < CELL_COUNT; i++) {
-      const v = this.cells[i]
-      sum += v
-      if (v > 0.08) activeCount++
-    }
-
-    const avg = sum / CELL_COUNT
-    this.coverage = activeCount / CELL_COUNT
-
-    // Smooth monotonic curve driven by scroll progress + spatial coverage + energy
-    const raw =
-      this.maxScrollProgress * 0.56 +
-      this.coverage * 0.22 +
-      Math.min(1, avg * 2.1) * 0.12 +
-      Math.min(1, this.accumulatedEnergy) * 0.1
-
-    this.globalInstability = Math.max(this.globalInstability, Math.min(1, raw))
-
-    // Trigger Breaking Point once visitor scrolls through the distortion runway
-    if (!this.breakingTriggered && (this.maxScrollProgress >= 0.95 || this.globalInstability >= 0.92)) {
-      this.breakingTriggered = true
-      this.globalInstability = 1
-      if (this.onBreakCallback) {
-        this.onBreakCallback()
-      }
+  sample(_normX: number, _normY: number): SpatialSample {
+    return {
+      local: 0,
+      shearX: 0,
+      shearY: 0,
+      global: 0,
     }
   }
 }
 
-export const distortionEngine = new ScrollDistortionEngine()
+export const distortionEngine = new PaperCrumpleEngine()

@@ -27,7 +27,7 @@ import { Interlude } from './components/Interlude'
 import { MonologueTwo } from './components/MonologueTwo'
 import { ExtraordinaryWebsite } from './components/ExtraordinaryWebsite'
 import { Outro } from './components/Outro'
-import { distortionEngine } from './distortionEngine'
+import { distortionEngine, getPaperSheetTransform } from './distortionEngine'
 import { useExperienceStore } from './experienceStore'
 import type { ExperienceState } from './types'
 
@@ -61,6 +61,7 @@ function ExperienceStage() {
   const monologue2ProgressRef = useRef(0)
   const extraRevealProgressRef = useRef(currentState === 'final' ? 1 : 0)
   const progressBarRef = useRef<HTMLDivElement>(null)
+  const paperSheetRef = useRef<HTMLDivElement>(null)
 
   const outroTriggeredRef = useRef(false)
 
@@ -78,15 +79,18 @@ function ExperienceStage() {
 
       monologue1ProgressRef.current = clamp01(p / 0.35)
       ordinaryRevealProgressRef.current = clamp01((p - 0.33) / 0.08)
-      breakingProgressRef.current = clamp01((p - 0.63) / 0.04)
-      interludeProgressRef.current = clamp01((p - 0.67) / 0.07)
+      breakingProgressRef.current = clamp01((p - 0.62) / 0.03)
+      interludeProgressRef.current = clamp01((p - 0.65) / 0.09)
       monologue2ProgressRef.current = clamp01((p - 0.74) / 0.16)
       extraRevealProgressRef.current = clamp01((p - 0.89) / 0.07)
 
+      distortionEngine.setCrumpleProgress(clamp01((p - 0.5) / 0.15))
+      distortionEngine.setUnfoldProgress(clamp01((p - 0.65) / 0.09))
+
       const nextShowM1 = p < 0.355
-      const nextShowOrd = p >= 0.33 && p < 0.675
-      const nextShowBreak = p >= 0.625 && p < 0.68
-      const nextShowInterlude = p >= 0.665 && p < 0.75
+      const nextShowOrd = p >= 0.33 && p < 0.652
+      const nextShowBreak = p >= 0.62 && p < 0.655
+      const nextShowInterlude = p >= 0.648 && p < 0.75
       const nextShowM2 = p >= 0.735 && p < 0.915
       const nextShowExtra = p >= 0.89
 
@@ -107,10 +111,9 @@ function ExperienceStage() {
         setExperienceState('ordinary-reveal')
       } else if (p < 0.50) {
         setExperienceState('ordinary-stillness')
-      } else if (p < 0.63) {
+      } else if (p < 0.62) {
         setExperienceState('distortion')
-        distortionEngine.recordScrollProgress(clamp01((p - 0.50) / 0.13))
-      } else if (p < 0.67) {
+      } else if (p < 0.65) {
         setExperienceState('breaking')
       } else if (p < 0.74) {
         setExperienceState('interlude')
@@ -138,6 +141,37 @@ function ExperienceStage() {
     }
   }, [setExperienceState, enterOutro])
 
+  // Drive 2.5D paper sheet crumple transform at 60fps
+  useEffect(() => {
+    if (!showOrdinary) return
+    let rafId = 0
+
+    const updateSheet = () => {
+      const el = paperSheetRef.current
+      if (el) {
+        const f = distortionEngine.smoothedCrumple
+        if (reducedMotion) {
+          el.style.opacity = `${(1 - f * 0.85).toFixed(3)}`
+          el.style.transform = ''
+          el.style.clipPath = ''
+        } else if (f > 0.003) {
+          const sheet = getPaperSheetTransform(f, distortionEngine.scrollImpulse)
+          el.style.opacity = '1'
+          el.style.transform = `perspective(1200px) scale(${sheet.scale.toFixed(4)}) rotateX(${sheet.rotateX.toFixed(2)}deg) rotateY(${sheet.rotateY.toFixed(2)}deg) rotateZ(${sheet.rotateZ.toFixed(2)}deg)`
+          el.style.clipPath = sheet.clipPath
+        } else {
+          el.style.opacity = '1'
+          el.style.transform = ''
+          el.style.clipPath = ''
+        }
+      }
+      rafId = window.requestAnimationFrame(updateSheet)
+    }
+
+    rafId = window.requestAnimationFrame(updateSheet)
+    return () => window.cancelAnimationFrame(rafId)
+  }, [showOrdinary, reducedMotion])
+
   const hideChrome = currentState === 'ordinary-stillness' || currentState === 'final'
 
   return (
@@ -147,7 +181,14 @@ function ExperienceStage() {
       {showMonologue1 && (
         <MonologueOne progressRef={monologue1ProgressRef} reducedMotion={reducedMotion} />
       )}
-      {showOrdinary && <ConventionalWebsite revealProgressRef={ordinaryRevealProgressRef} />}
+      {showOrdinary && (
+        <div
+          ref={paperSheetRef}
+          className="fixed inset-0 z-10 pointer-events-none will-change-transform"
+        >
+          <ConventionalWebsite revealProgressRef={ordinaryRevealProgressRef} />
+        </div>
+      )}
       {(showOrdinary || showBreaking) && <DistortionLayer />}
       {showBreaking && <Breaking progressRef={breakingProgressRef} />}
       {showInterlude && <Interlude progressRef={interludeProgressRef} />}

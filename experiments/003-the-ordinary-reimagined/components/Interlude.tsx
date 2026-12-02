@@ -9,6 +9,11 @@
 
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import gsap from 'gsap'
+import {
+  distortionEngine,
+  getPaperFacetTransforms,
+  getPaperSheetTransform,
+} from '../distortionEngine'
 import { useExperienceStore } from '../experienceStore'
 import {
   OrdinaryButtonFragment,
@@ -25,6 +30,7 @@ interface InterludeProps {
 
 export function Interlude({ progressRef }: InterludeProps) {
   const rootRef = useRef<HTMLDivElement>(null)
+  const facetRefs = useRef<(HTMLDivElement | null)[]>([])
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
   useEffect(() => {
@@ -36,15 +42,22 @@ export function Interlude({ progressRef }: InterludeProps) {
 
       if (reducedMotion) {
         tl.fromTo(
-          '.interlude-item',
+          rootRef.current,
           { opacity: 0 },
-          { opacity: 1, duration: 0.25, stagger: 0.03, ease: 'power2.out' },
-          0.02
-        ).to(
-          '.interlude-item',
-          { opacity: 0, duration: 0.2, stagger: 0.02, ease: 'power2.in' },
-          0.76
+          { opacity: 1, duration: 0.2, ease: 'power2.out' },
+          0
         )
+          .fromTo(
+            '.interlude-item',
+            { opacity: 0 },
+            { opacity: 1, duration: 0.25, stagger: 0.03, ease: 'power2.out' },
+            0.08
+          )
+          .to(
+            '.interlude-item',
+            { opacity: 0, duration: 0.2, stagger: 0.02, ease: 'power2.in' },
+            0.76
+          )
       } else {
         tl.fromTo(
           '.interlude-piece',
@@ -57,13 +70,13 @@ export function Interlude({ progressRef }: InterludeProps) {
             stagger: 0.03,
             ease: 'power3.out',
           },
-          0.02
+          0.18
         )
           .fromTo(
             '.interlude-beat',
             { opacity: 0, y: 16 },
             { opacity: 1, y: 0, duration: 0.18, ease: 'power3.out' },
-            0.28
+            0.34
           )
           .to(
             '.interlude-piece',
@@ -75,12 +88,12 @@ export function Interlude({ progressRef }: InterludeProps) {
               stagger: 0.02,
               ease: 'power2.in',
             },
-            0.74
+            0.76
           )
           .to(
             '.interlude-beat',
             { opacity: 0, y: -12, duration: 0.16, ease: 'power2.in' },
-            0.78
+            0.8
           )
       }
 
@@ -94,7 +107,33 @@ export function Interlude({ progressRef }: InterludeProps) {
         } else {
           current += (target - current) * 0.14
         }
-        tl.progress(Math.max(0, Math.min(1, current)))
+        const clamped = Math.max(0, Math.min(1, current))
+        tl.progress(clamped)
+
+        if (!reducedMotion && rootRef.current) {
+          // Reverse unfold across 0.00 -> 0.45 of Interlude (p = 0.65 -> 0.69)
+          const unfoldT = Math.max(0, Math.min(1, clamped / 0.45))
+          const foldAmount = 1 - unfoldT
+          const sheet = getPaperSheetTransform(foldAmount, distortionEngine.scrollImpulse * 0.4)
+
+          if (foldAmount > 0.005) {
+            rootRef.current.style.transform = `perspective(1200px) scale(${sheet.scale.toFixed(4)}) rotateX(${sheet.rotateX.toFixed(2)}deg) rotateY(${sheet.rotateY.toFixed(2)}deg) rotateZ(${sheet.rotateZ.toFixed(2)}deg)`
+            rootRef.current.style.clipPath = sheet.clipPath
+          } else {
+            rootRef.current.style.transform = ''
+            rootRef.current.style.clipPath = ''
+          }
+
+          const facets = getPaperFacetTransforms(foldAmount)
+          for (let i = 0; i < facets.length; i++) {
+            const el = facetRefs.current[i]
+            const t = facets[i]
+            if (!el) continue
+            el.style.opacity = (t.opacity * 0.45).toFixed(3)
+            el.style.transform = `perspective(1200px) translate3d(${t.translateX.toFixed(2)}vw, ${t.translateY.toFixed(2)}vh, 0) rotateX(${t.rotateX.toFixed(2)}deg) rotateY(${t.rotateY.toFixed(2)}deg) rotateZ(${t.rotateZ.toFixed(2)}deg) scale(${t.scale.toFixed(4)})`
+          }
+        }
+
         rafId = window.requestAnimationFrame(loop)
       }
 
@@ -168,6 +207,23 @@ export function Interlude({ progressRef }: InterludeProps) {
           But what if...?
         </p>
       </div>
+
+      {/* Unfolding paper facet overlays */}
+      {!reducedMotion &&
+        getPaperFacetTransforms(0).map((facet, idx) => (
+          <div
+            key={facet.id}
+            ref={(el) => {
+              facetRefs.current[idx] = el
+            }}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-0 will-change-transform"
+            style={{
+              clipPath: facet.clipPath,
+              background: facet.gradient,
+            }}
+          />
+        ))}
     </section>
   )
 }
