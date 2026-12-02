@@ -123,7 +123,7 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
         mode === 'intro'
           ? {
               background:
-                'linear-gradient(155deg, #FAF8F3 0%, #F4EFE6 54%, #EAE1D3 100%)',
+                'linear-gradient(148deg, #FAF8F3 0%, #EFE6D8 46%, #E2D5C2 100%)',
             }
           : {
               background: 'linear-gradient(180deg, #0B0806 0%, #14100D 100%)',
@@ -137,20 +137,28 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       >
         {mode === 'intro' ? (
           <>
-            {/* Soft diagonal morning-sunlight wash grazing upper-right -> lower-left */}
+            {/* Sculptural diagonal warm-bronze light shaft from upper-right */}
             <div
-              className="absolute -top-[18%] -right-[10%] w-[85vw] h-[110vh] blur-3xl"
+              className="absolute -top-[22%] -right-[14%] w-[92vw] h-[118vh] blur-3xl"
               style={{
                 background:
-                  'linear-gradient(218deg, rgba(231, 183, 117, 0.24) 0%, rgba(140, 98, 57, 0.06) 44%, rgba(247, 244, 238, 0) 76%)',
+                  'linear-gradient(215deg, rgba(140, 98, 57, 0.28) 0%, rgba(140, 98, 57, 0.12) 38%, rgba(244, 239, 230, 0) 74%)',
               }}
             />
-            {/* Subtle warm shadow falloff at lower-left edge */}
+            {/* Soft warm-parchment & bronze radial bloom behind center-right */}
             <div
-              className="absolute -bottom-[14%] -left-[12%] w-[60vw] h-[60vw] rounded-full blur-3xl"
+              className="absolute top-[12%] right-[8%] w-[62vw] h-[62vw] rounded-full blur-3xl"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(140, 98, 57, 0.09) 0%, rgba(234, 225, 211, 0) 70%)',
+                  'radial-gradient(circle, rgba(250, 248, 243, 0.72) 0%, rgba(140, 98, 57, 0.14) 48%, rgba(234, 225, 211, 0) 74%)',
+              }}
+            />
+            {/* Architectural umber shadow grounding the lower-left */}
+            <div
+              className="absolute -bottom-[18%] -left-[14%] w-[72vw] h-[72vw] rounded-full blur-3xl"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(31, 27, 23, 0.16) 0%, rgba(87, 78, 68, 0.11) 42%, rgba(234, 225, 211, 0) 74%)',
               }}
             />
           </>
