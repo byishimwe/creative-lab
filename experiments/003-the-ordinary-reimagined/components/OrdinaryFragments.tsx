@@ -97,15 +97,35 @@ export function OrdinaryReasonsFragment({ className = '' }: { className?: string
 }
 
 /** Scene 09: A button — independent Shop the Lamp & Learn More pills */
-export function OrdinaryButtonFragment({ className = '' }: { className?: string }) {
+export function OrdinaryButtonFragment({
+  className = '',
+  interactive = false,
+}: {
+  className?: string
+  interactive?: boolean
+}) {
+  const Tag = interactive ? 'button' : 'span'
+  const interactivePrimary = interactive
+    ? 'cursor-pointer hover:bg-[#3A332C] hover:scale-[1.03] active:scale-[0.975] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#221E1A]'
+    : ''
+  const interactiveSecondary = interactive
+    ? 'cursor-pointer hover:border-[#221E1A]/55 hover:bg-[#EFE9DF] hover:scale-[1.03] active:scale-[0.975] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#221E1A]'
+    : ''
+
   return (
     <div className={`inline-flex flex-wrap items-center gap-4 sm:gap-5 ${className}`}>
-      <span className="-rotate-2 inline-flex items-center px-7 py-3.5 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] shadow-[0_18px_42px_rgba(0,0,0,0.28)]">
+      <Tag
+        {...(interactive ? { type: 'button' as const } : {})}
+        className={`-rotate-2 inline-flex items-center px-7 py-3.5 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] shadow-[0_18px_42px_rgba(0,0,0,0.28)] ${interactivePrimary}`}
+      >
         Shop the Lamp
-      </span>
-      <span className="rotate-[2.5deg] translate-y-1.5 inline-flex items-center px-6 py-3.5 rounded-full border border-[#221E1A]/22 bg-[#F7F4EE] text-[#221E1A] text-[13px] font-medium tracking-[0.02em] shadow-[0_18px_42px_rgba(0,0,0,0.22)]">
+      </Tag>
+      <Tag
+        {...(interactive ? { type: 'button' as const } : {})}
+        className={`rotate-[2.5deg] translate-y-1.5 inline-flex items-center px-6 py-3.5 rounded-full border border-[#221E1A]/22 bg-[#F7F4EE] text-[#221E1A] text-[13px] font-medium tracking-[0.02em] shadow-[0_18px_42px_rgba(0,0,0,0.22)] ${interactiveSecondary}`}
+      >
         Learn More
-      </span>
+      </Tag>
     </div>
   )
 }

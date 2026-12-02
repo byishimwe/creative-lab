@@ -193,10 +193,10 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
       // Scene 09 — A button (overlaps at 0.620 -> 0.680)
       tl.fromTo(
         '.m1-s9',
-        { opacity: 0, y: 14, scale: 0.97 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.022, ease: EDITORIAL_OUT },
+        { opacity: 0, y: 14, scale: 0.97, pointerEvents: 'none' },
+        { opacity: 1, y: 0, scale: 1, pointerEvents: 'auto', duration: 0.022, ease: EDITORIAL_OUT },
         0.62
-      ).to('.m1-s9', { opacity: 0, y: -10, duration: 0.018 }, 0.664)
+      ).to('.m1-s9', { opacity: 0, y: -10, pointerEvents: 'none', duration: 0.018 }, 0.664)
 
       // ================================================================
       // PART C — PIN & VISIBLY CLAMP INTO UNIFORMITY (0.68 -> 1.00)
@@ -493,7 +493,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       <div className="m1-s9 opacity-0 absolute inset-0 flex flex-col justify-center items-center px-6 sm:px-14">
         <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-5">A button.</p>
-        <OrdinaryButtonFragment className="grayscale justify-center" />
+        <OrdinaryButtonFragment interactive className="grayscale justify-center" />
       </div>
 
       {/* === PART C: Pinned Standardized Callback Grid (Scenes 10–13) === */}
