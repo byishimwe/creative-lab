@@ -393,13 +393,13 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s1-card-1 m1-s1-mg opacity-0 col-span-5 sm:col-span-4 aspect-[4/3] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s1-card-1 m1-s1-mg prologue-interactive opacity-0 col-span-5 sm:col-span-4 aspect-[4/3] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={ceramicCharacter} alt="Sculptural stoneware coffee cup" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s1-card-2 m1-s1-fg opacity-0 col-span-7 sm:col-span-6 aspect-[4/3.6] sm:aspect-[4/3.3] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s1-card-2 m1-s1-fg prologue-interactive opacity-0 col-span-7 sm:col-span-6 aspect-[4/3.6] sm:aspect-[4/3.3] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={watchCharacter} alt="Minimalist mechanical wristwatch" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s1-card-3 m1-s1-bg opacity-0 col-span-6 col-start-4 sm:col-span-2 sm:col-start-auto aspect-[4/3] sm:aspect-[3/4.4] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s1-card-3 m1-s1-bg prologue-interactive opacity-0 col-span-6 col-start-4 sm:col-span-2 sm:col-start-auto aspect-[4/3] sm:aspect-[3/4.4] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={headphonesCharacter} alt="Anodized aluminum over-ear headphones" className="w-full h-full object-cover" />
           </div>
         </div>
@@ -415,13 +415,13 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s2-card m1-s2-fg opacity-0 col-span-7 sm:col-span-6 aspect-[16/11] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s2-card m1-s2-fg prologue-interactive opacity-0 col-span-7 sm:col-span-6 aspect-[16/11] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={ceramicPurpose} alt="Pouring warm coffee into a stoneware cup" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s2-card m1-s2-bg opacity-0 col-span-5 sm:col-span-3 aspect-[4/4.2] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s2-card m1-s2-bg prologue-interactive opacity-0 col-span-5 sm:col-span-3 aspect-[4/4.2] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={watchPurpose} alt="Winding a mechanical wristwatch" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s2-card m1-s2-mg opacity-0 col-span-6 col-start-4 sm:col-span-3 sm:col-start-auto aspect-[4/3.2] sm:aspect-[4/3.6] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s2-card m1-s2-mg prologue-interactive opacity-0 col-span-6 col-start-4 sm:col-span-3 sm:col-start-auto aspect-[4/3.2] sm:aspect-[4/3.6] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={headphonesPurpose} alt="Putting on minimalist over-ear headphones" className="w-full h-full object-cover" />
           </div>
         </div>
@@ -437,13 +437,13 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s3-card m1-s3-bg opacity-0 col-span-5 sm:col-span-2 aspect-[4/3.2] sm:aspect-[3/4.2] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s3-card m1-s3-bg prologue-interactive opacity-0 col-span-5 sm:col-span-2 aspect-[4/3.2] sm:aspect-[3/4.2] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={ceramicPlace} alt="Ceramic cup on a sunlit kitchen counter" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s3-card m1-s3-mg opacity-0 col-span-7 sm:col-span-4 aspect-[4/3.4] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s3-card m1-s3-mg prologue-interactive opacity-0 col-span-7 sm:col-span-4 aspect-[4/3.4] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={watchPlace} alt="Mechanical watch on a walnut bedside table" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s3-card m1-s3-fg opacity-0 col-span-8 col-start-3 sm:col-span-6 sm:col-start-auto aspect-[16/11] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s3-card m1-s3-fg prologue-interactive opacity-0 col-span-8 col-start-3 sm:col-span-6 sm:col-start-auto aspect-[16/11] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
             <img src={headphonesPlace} alt="Over-ear headphones on a walnut study desk" className="w-full h-full object-cover" />
           </div>
         </div>
@@ -462,7 +462,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
       <div className="m1-s5 opacity-0 absolute inset-0 flex flex-col justify-start items-end pt-20 sm:pt-28 px-8 sm:px-24">
         <div className="-rotate-3 flex flex-col items-end">
           <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A name.</p>
-          <OrdinaryNameFragment className="grayscale" />
+          <OrdinaryNameFragment className="grayscale prologue-interactive pointer-events-auto" />
         </div>
       </div>
 
@@ -471,14 +471,14 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
             A headline.
           </p>
-          <OrdinaryHeadlineFragment className="w-full grayscale" />
+          <OrdinaryHeadlineFragment className="w-full grayscale prologue-interactive pointer-events-auto" />
         </div>
       </div>
 
       <div className="m1-s7 opacity-0 absolute inset-0 flex flex-col justify-center items-center px-6 sm:px-14">
         <div className="rotate-[2.5deg] w-[min(86vw,460px)]">
           <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">An image.</p>
-          <OrdinaryImageFragment className="w-full aspect-[4/3.6] grayscale" />
+          <OrdinaryImageFragment className="w-full aspect-[4/3.6] grayscale prologue-interactive pointer-events-auto" />
         </div>
       </div>
 
@@ -487,7 +487,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
             A few reasons to choose.
           </p>
-          <OrdinaryReasonsFragment className="w-full grayscale" />
+          <OrdinaryReasonsFragment className="w-full grayscale prologue-interactive pointer-events-auto" />
         </div>
       </div>
 
@@ -522,7 +522,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           ].map((card) => (
             <div
               key={card.cls}
-              className={`${card.cls} rounded-xl border border-black/15 p-2 sm:p-4 shadow-[0_20px_56px_rgba(0,0,0,0.08)] flex flex-col`}
+              className={`${card.cls} prologue-interactive pointer-events-auto rounded-xl border border-black/15 p-2 sm:p-4 shadow-[0_20px_56px_rgba(0,0,0,0.08)] flex flex-col`}
             >
               <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#E8E6DF] mb-2.5 sm:mb-3">
                 <img src={card.src} alt={card.alt} className="w-full h-full object-cover grayscale contrast-[1.05]" />
