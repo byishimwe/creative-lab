@@ -10,7 +10,6 @@
 import { useEffect, useRef } from 'react'
 import { distortionEngine } from '../distortionEngine'
 import { useExperienceStore } from '../experienceStore'
-import { soundEngine } from '../soundEngine'
 
 export function DistortionLayer() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -24,7 +23,6 @@ export function DistortionLayer() {
   // Wire breaking threshold callback
   useEffect(() => {
     distortionEngine.onBreak(() => {
-      soundEngine.playBreakingCue()
       triggerBreaking()
     })
     return () => {
@@ -72,7 +70,6 @@ export function DistortionLayer() {
       }
 
       const global = distortionEngine.smoothedInstability
-      soundEngine.updateState(state, global, false)
 
       // Creeping warm-charcoal pressure vignette (0.38 -> 1.0 instability)
       if (vignetteRef.current) {

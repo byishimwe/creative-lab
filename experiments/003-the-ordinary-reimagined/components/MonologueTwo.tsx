@@ -14,7 +14,6 @@
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import gsap from 'gsap'
 import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.jpg'
-import { soundEngine } from '../soundEngine'
 
 interface MonologueTwoProps {
   /** Monologue 2 normalized progress ref (0..1), updated at 60fps by Act 2 orchestrator */
@@ -113,9 +112,6 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
         }
         const clamped = Math.max(0, Math.min(1, current))
         tl.progress(clamped)
-
-        // Complete audio silence during Question 04 (Scene 25)
-        soundEngine.updateState('monologue2', 0, clamped >= 0.74)
 
         rafId = window.requestAnimationFrame(loop)
       }

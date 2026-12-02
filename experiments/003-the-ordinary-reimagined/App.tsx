@@ -27,7 +27,6 @@ import { Outro } from './components/Outro'
 import { distortionEngine } from './distortionEngine'
 import { useExperienceStore } from './experienceStore'
 import { CHAPTER_LABELS } from './motionTokens'
-import { soundEngine } from './soundEngine'
 import type { ExperienceState } from './types'
 
 const LIVE_ANNOUNCEMENTS: Partial<Record<ExperienceState, string>> = {
@@ -150,7 +149,6 @@ function ActTwoStage() {
   const progressBarRef = useRef<HTMLDivElement>(null)
   const [showMonologue2, setShowMonologue2] = useState(currentState !== 'final')
   const [showExtraordinary, setShowExtraordinary] = useState(currentState === 'final')
-  const bloomPlayedRef = useRef(false)
 
   useEffect(() => {
     const syncFromScroll = () => {
@@ -173,10 +171,6 @@ function ActTwoStage() {
       if (p < 0.78) {
         setAct2State('monologue2')
       } else if (p < 0.93) {
-        if (!bloomPlayedRef.current) {
-          bloomPlayedRef.current = true
-          soundEngine.playExtraordinaryBloom()
-        }
         setAct2State('extraordinary-reveal')
       } else {
         setAct2State('final')
@@ -227,33 +221,10 @@ export default function App() {
   const runId = useExperienceStore((s) => s.runId)
   const revealAlternative = useExperienceStore((s) => s.revealAlternative)
   const setReducedMotion = useExperienceStore((s) => s.setReducedMotion)
-  const [soundEnabled, setSoundEnabled] = useState(soundEngine.isEnabled())
 
   useEffect(() => {
     distortionEngine.reset()
-    soundEngine.reset()
   }, [runId])
-
-  useEffect(() => {
-    return soundEngine.subscribe(setSoundEnabled)
-  }, [])
-
-  useEffect(() => {
-    soundEngine.updateState(currentState, distortionEngine.smoothedInstability, false)
-  }, [currentState])
-
-  // Suspend audio cleanly when tab is hidden
-  useEffect(() => {
-    const onVisibility = () => {
-      if (document.hidden) {
-        soundEngine.suspend()
-      } else {
-        soundEngine.resumeIfEnabled()
-      }
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [])
 
   // Step spatial engine at 60fps during ordinary stillness/distortion/breaking
   useEffect(() => {
@@ -287,10 +258,6 @@ export default function App() {
 
   const showExtraordinary = currentState === 'extraordinary-reveal' || currentState === 'final'
   const liveMessage = LIVE_ANNOUNCEMENTS[currentState] ?? ''
-  const isLightSurface =
-    currentState === 'ordinary-reveal' ||
-    currentState === 'ordinary-stillness' ||
-    currentState === 'distortion'
 
   return (
     <main
@@ -320,24 +287,6 @@ export default function App() {
           <span>{CHAPTER_LABELS[currentState]}</span>
         </div>
       )}
-
-      {/* Discreet opt-in Web Audio soundscape toggle */}
-      <button
-        type="button"
-        onClick={() => soundEngine.toggle()}
-        aria-pressed={soundEnabled}
-        className={`fixed bottom-4 right-5 z-40 px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.08em] uppercase border transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7B775] ${
-          currentState === 'ordinary-stillness' || currentState === 'final'
-            ? 'opacity-35 hover:opacity-100'
-            : 'opacity-100'
-        } ${
-          isLightSurface
-            ? 'border-[#221E1A]/18 bg-[#F7F4EE]/80 text-[#4C453D] hover:text-[#1F1B17]'
-            : 'border-[#F2E5D2]/15 bg-[#14100D]/70 text-[#F2E5D2]/55 hover:text-[#E7B775]'
-        }`}
-      >
-        Sound: {soundEnabled ? 'On' : 'Off'}
-      </button>
 
       {/* Polite screen-reader announcements */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
