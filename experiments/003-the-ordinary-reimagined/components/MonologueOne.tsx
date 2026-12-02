@@ -293,18 +293,48 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         .to('.m1-s12-copy', { opacity: 0, y: -8, duration: 0.016 }, 0.844)
 
       // Scene 13 — When the same presentation is used for everything...
+      // Mirrored exit animation: cards unclamp and drift apart in reverse of their entry
       tl.fromTo('.m1-s13-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.022 }, 0.858)
+        .to('.m1-cb-chrome', { opacity: 0, y: 10, duration: 0.024, stagger: 0.005 }, 0.864)
         .to(
-          '.m1-callback-grid img',
-          { opacity: 0.32, scale: 1.06, duration: 0.036, ease: SOFT_IO },
-          0.862
+          '.m1-cb-card-1',
+          {
+            y: -34,
+            x: -18,
+            rotate: -2.8,
+            scale: 0.92,
+            opacity: 0,
+            duration: 0.04,
+            ease: SOFT_IO,
+          },
+          0.868
         )
         .to(
-          '.m1-callback-grid',
-          { opacity: 0.28, scale: 0.93, y: 4, duration: 0.036, ease: SOFT_IO },
-          0.866
+          '.m1-cb-card-2',
+          {
+            y: 36,
+            rotate: 2.0,
+            scale: 1.08,
+            opacity: 0,
+            duration: 0.04,
+            ease: SOFT_IO,
+          },
+          0.871
         )
-        .to(['.m1-s13-copy', '.m1-callback-grid'], { opacity: 0, duration: 0.022 }, 0.902)
+        .to(
+          '.m1-cb-card-3',
+          {
+            y: -26,
+            x: 18,
+            rotate: 2.6,
+            scale: 0.9,
+            opacity: 0,
+            duration: 0.04,
+            ease: SOFT_IO,
+          },
+          0.874
+        )
+        .to('.m1-s13-copy', { opacity: 0, y: -10, duration: 0.022 }, 0.896)
 
       // Scene 14 — Commanding hold on "The product changes. The formula stays." (0.915 -> 0.992)
       tl.fromTo(
