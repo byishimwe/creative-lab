@@ -133,8 +133,8 @@ export const useExperienceStore = create<ExperienceStore>((set, get) => ({
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
     set((s) => ({
-      chapter: 'intro',
-      currentState: 'intro',
+      chapter: 'act1',
+      currentState: 'monologue1',
       runId: s.runId + 1,
     }))
   },

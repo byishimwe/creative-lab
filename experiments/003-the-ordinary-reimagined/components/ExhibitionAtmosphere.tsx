@@ -122,31 +122,11 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#0A0705] via-[#120E0B] to-[#14100D]"
     >
-      {/* Architectural chiaroscuro light layer */}
+      {/* Architectural chiaroscuro space */}
       <div
         ref={lightLayerRef}
         className={`${mode}-glow auren-ambient-breath opacity-0 absolute -inset-8 will-change-transform`}
-      >
-        {mode === 'intro' && (
-          <>
-            {/* Restrained diagonal warm-amber shaft grazing upper-right -> lower-left */}
-            <div
-              className="absolute -top-[18%] -right-[12%] w-[88vw] h-[115vh] blur-3xl"
-              style={{
-                background:
-                  'linear-gradient(218deg, rgba(231, 183, 117, 0.16) 0%, rgba(168, 108, 48, 0.08) 38%, rgba(20, 16, 13, 0) 72%)',
-              }}
-            />
-            <div
-              className="absolute top-[8%] right-[12%] w-[52vw] h-[52vw] rounded-full blur-3xl"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(231, 183, 117, 0.12) 0%, rgba(140, 83, 36, 0.04) 48%, rgba(20, 16, 13, 0) 76%)',
-              }}
-            />
-          </>
-        )}
-      </div>
+      />
 
       {/* Canvas 2D living dust motes */}
       {!reducedMotion && (
