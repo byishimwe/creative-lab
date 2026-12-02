@@ -1,23 +1,23 @@
 /**
- * Experience state machine & spatial distortion types
+ * Experience state machine & scroll-driven spatial distortion types
  * Experiment 003 — The Ordinary, Reimagined (Auren Table Lamp)
  */
 
 export type ExperienceState =
-  | 'prologue'
-  | 'reset'
-  | 'question'
-  | 'conventional'
-  | 'stillness'
+  | 'intro'
+  | 'monologue1'
+  | 'ordinary-reveal'
+  | 'ordinary-stillness'
   | 'distortion'
   | 'breaking'
-  | 'revelation'
+  | 'interlude'
+  | 'monologue2'
+  | 'extraordinary-reveal'
   | 'final'
+  | 'outro'
 
 export interface ExperienceConfig {
-  /** Genuine stillness duration (ms) after conventional website settles */
-  stillnessDuration: number
-  /** Breaking point duration (ms) for continuous architectural transition */
+  /** Breaking point transition duration (ms) */
   breakingDuration: number
 }
 

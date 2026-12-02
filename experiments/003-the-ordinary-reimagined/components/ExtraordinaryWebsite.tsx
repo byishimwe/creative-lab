@@ -12,35 +12,43 @@
  * - Subtle ambient luminous breathing (image remains static on cursor move)
  */
 
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, type MouseEvent, type MutableRefObject } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
 import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.jpg'
 
 const NAV_ITEMS = ['Products', 'About', 'Journal', 'Support'] as const
 
-export function ExtraordinaryWebsite() {
+interface ExtraordinaryWebsiteProps {
+  /** Scroll-driven reveal progress (0..1) during Act 06 assembly */
+  revealProgressRef?: MutableRefObject<number>
+}
+
+export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsiteProps = {}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const ambientHaloRef = useRef<HTMLDivElement>(null)
   const lightSweepRef = useRef<HTMLDivElement>(null)
 
-  const transitionTo = useExperienceStore((s) => s.transitionTo)
+  const enterOutro = useExperienceStore((s) => s.enterOutro)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     e.preventDefault()
   }
 
-  // 1. Coordinated reveal choreography from Breaking -> Revelation -> Final
+  const handleCtaClick = (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
+    enterOutro()
+  }
+
+  // 1. Coordinated reveal choreography mirroring Monologue Two's fragment order:
+  //    Light Field -> Lamp & Space Hero -> Navbar -> Label & Headline -> Description, CTAs & Rating
   useEffect(() => {
     if (!rootRef.current) return
+    let rafId = 0
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        onComplete: () => {
-          transitionTo('final')
-        },
-      })
+      const tl = gsap.timeline({ paused: Boolean(revealProgressRef) })
 
       if (reducedMotion) {
         tl.fromTo(
@@ -48,56 +56,72 @@ export function ExtraordinaryWebsite() {
           { opacity: 0 },
           { opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power2.out' }
         )
-        return
+      } else {
+        tl.fromTo(
+          '.extra-light-field',
+          { opacity: 0 },
+          { opacity: 1, duration: 1.5, ease: 'power2.out' }
+        )
+          .fromTo(
+            '.extra-hero-photo',
+            { opacity: 0, scale: 1.035 },
+            { opacity: 1, scale: 1, duration: 1.45, ease: 'power3.out' },
+            '-=1.25'
+          )
+          .fromTo(
+            '.extra-navbar',
+            { opacity: 0, y: -12 },
+            { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
+            '-=1.05'
+          )
+          .fromTo(
+            '.extra-label',
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' },
+            '-=0.68'
+          )
+          .fromTo(
+            '.extra-headline-line',
+            { yPercent: 108, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 1.0, ease: 'power4.out', stagger: 0.11 },
+            '-=0.5'
+          )
+          .fromTo(
+            '.extra-description',
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.78, ease: 'power3.out' },
+            '-=0.5'
+          )
+          .fromTo(
+            '.extra-cta',
+            { opacity: 0, y: 10, scale: 0.975 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out' },
+            '-=0.45'
+          )
       }
 
-      tl.fromTo(
-        '.extra-light-field',
-        { opacity: 0 },
-        { opacity: 1, duration: 1.5, ease: 'power2.out' }
-      )
-        .fromTo(
-          '.extra-hero-photo',
-          { opacity: 0, scale: 1.035 },
-          { opacity: 1, scale: 1, duration: 1.45, ease: 'power3.out' },
-          '-=1.25'
-        )
-        .fromTo(
-          '.extra-navbar',
-          { opacity: 0, y: -12 },
-          { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
-          '-=1.05'
-        )
-        .fromTo(
-          '.extra-label',
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' },
-          '-=0.68'
-        )
-        .fromTo(
-          '.extra-headline-line',
-          { yPercent: 108, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 1.0, ease: 'power4.out', stagger: 0.11 },
-          '-=0.5'
-        )
-        .fromTo(
-          '.extra-description',
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.78, ease: 'power3.out' },
-          '-=0.5'
-        )
-        .fromTo(
-          '.extra-cta',
-          { opacity: 0, y: 10, scale: 0.975 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out' },
-          '-=0.45'
-        )
+      if (revealProgressRef) {
+        let current = revealProgressRef.current
+        tl.progress(current)
+        const sync = () => {
+          const target = revealProgressRef.current
+          if (reducedMotion) {
+            current = target
+          } else {
+            current += (target - current) * 0.16
+          }
+          tl.progress(Math.max(0, Math.min(1, current)))
+          rafId = window.requestAnimationFrame(sync)
+        }
+        rafId = window.requestAnimationFrame(sync)
+      }
     }, rootRef)
 
     return () => {
+      window.cancelAnimationFrame(rafId)
       ctx.revert()
     }
-  }, [transitionTo, reducedMotion])
+  }, [revealProgressRef, reducedMotion])
 
   // 2. Light-as-Space environmental illumination & restrained pointer-driven light field
   // (The flagship lamp photo remains completely static; only layered light responds.)
@@ -297,7 +321,7 @@ export function ExtraordinaryWebsite() {
           <div className="extra-cta extra-reveal opacity-0 flex flex-wrap items-center gap-3 pointer-events-auto">
             <button
               type="button"
-              onClick={handleNavClick}
+              onClick={handleCtaClick}
               className="group relative overflow-hidden inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#E7B775] text-[#1C140F] text-[13px] font-semibold tracking-[0.03em] transition-transform duration-300 ease-out hover:scale-[1.02] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
               <span
@@ -315,7 +339,7 @@ export function ExtraordinaryWebsite() {
 
             <button
               type="button"
-              onClick={handleNavClick}
+              onClick={handleCtaClick}
               className="group relative overflow-hidden inline-flex items-center px-6 py-3.5 rounded-full border border-[#E7B775] text-[#E7B775] text-[13px] font-medium tracking-[0.02em] transition-transform duration-300 ease-out hover:scale-[1.02] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
               <span

@@ -10,7 +10,14 @@
  *   transition into Light as Space stay continuous.
  */
 
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type MutableRefObject,
+} from 'react'
 import gsap from 'gsap'
 import { distortionEngine } from '../distortionEngine'
 import { useExperienceStore } from '../experienceStore'
@@ -25,16 +32,19 @@ interface DistortNode {
   planeSign: number
 }
 
+interface ConventionalWebsiteProps {
+  /** Scroll-driven reveal progress (0..1) during Act 02 assembly */
+  revealProgressRef?: MutableRefObject<number>
+}
+
 const NAV_ITEMS = ['Products', 'About', 'Journal', 'Support'] as const
 
-export function ConventionalWebsite() {
+export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsiteProps = {}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const mobileMenuId = useId()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const currentState = useExperienceStore((s) => s.currentState)
-  const transitionTo = useExperienceStore((s) => s.transitionTo)
-  const config = useExperienceStore((s) => s.config)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
@@ -49,20 +59,14 @@ export function ConventionalWebsite() {
     }
   }, [currentState])
 
-  // 1. Restrained conventional website entrance -> genuine stillness -> distortion enabled
+  // 1. Fragment-mirrored entrance choreography:
+  //    1. Brand & Navbar -> 2. Product Label & Headline -> 3. Product Image -> 4. Supporting Info & Rating -> 5. CTAs
   useEffect(() => {
     if (!rootRef.current) return
-    let stillnessTimer: number | undefined
+    let rafId = 0
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        onComplete: () => {
-          transitionTo('stillness')
-          stillnessTimer = window.setTimeout(() => {
-            transitionTo('distortion')
-          }, config.stillnessDuration)
-        },
-      })
+      const tl = gsap.timeline({ paused: Boolean(revealProgressRef) })
 
       if (reducedMotion) {
         tl.fromTo(
@@ -70,61 +74,80 @@ export function ConventionalWebsite() {
           { opacity: 0 },
           { opacity: 1, duration: 0.4, stagger: 0.05 }
         )
-        return
+      } else {
+        tl.fromTo(
+          '.conv-navbar',
+          { opacity: 0, y: -10 },
+          { opacity: 1, y: 0, duration: 0.52, ease: 'power2.out' }
+        )
+          .fromTo(
+            '.conv-label',
+            { opacity: 0, y: 8 },
+            { opacity: 1, y: 0, duration: 0.44, ease: 'power2.out' },
+            '-=0.22'
+          )
+          .fromTo(
+            '.conv-headline-line',
+            { yPercent: 100, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.68, ease: 'power3.out', stagger: 0.07 },
+            '-=0.28'
+          )
+          .fromTo(
+            '.conv-lamp-wrap',
+            { opacity: 0, y: 16, scale: 0.985 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.78, ease: 'power3.out' },
+            '-=0.35'
+          )
+          .fromTo(
+            '.conv-description',
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+            '-=0.35'
+          )
+          .fromTo(
+            '.conv-meta',
+            { opacity: 0, y: 6 },
+            { opacity: 1, y: 0, duration: 0.42, ease: 'power2.out' },
+            '-=0.28'
+          )
+          .fromTo(
+            '.conv-cta',
+            { opacity: 0, y: 8 },
+            { opacity: 1, y: 0, duration: 0.46, ease: 'power2.out' },
+            '-=0.28'
+          )
       }
 
-      tl.fromTo(
-        '.conv-navbar',
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.52, ease: 'power2.out' }
-      )
-        .fromTo(
-          '.conv-lamp-wrap',
-          { opacity: 0, y: 14, scale: 0.985 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.78, ease: 'power3.out' },
-          '-=0.35'
-        )
-        .fromTo(
-          '.conv-label',
-          { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: 0.44, ease: 'power2.out' },
-          '-=0.58'
-        )
-        .fromTo(
-          '.conv-headline-line',
-          { yPercent: 100, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.68, ease: 'power3.out', stagger: 0.07 },
-          '-=0.32'
-        )
-        .fromTo(
-          '.conv-description',
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
-          '-=0.38'
-        )
-        .fromTo(
-          '.conv-cta',
-          { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: 0.46, ease: 'power2.out' },
-          '-=0.34'
-        )
-        .fromTo(
-          '.conv-meta',
-          { opacity: 0, y: 6 },
-          { opacity: 1, y: 0, duration: 0.42, ease: 'power2.out' },
-          '-=0.28'
-        )
+      if (revealProgressRef) {
+        let current = revealProgressRef.current
+        tl.progress(current)
+        const sync = () => {
+          const target = revealProgressRef.current
+          if (reducedMotion) {
+            current = target
+          } else {
+            current += (target - current) * 0.16
+          }
+          tl.progress(Math.max(0, Math.min(1, current)))
+          rafId = window.requestAnimationFrame(sync)
+        }
+        rafId = window.requestAnimationFrame(sync)
+      }
     }, rootRef)
 
     return () => {
-      if (stillnessTimer !== undefined) window.clearTimeout(stillnessTimer)
+      window.cancelAnimationFrame(rafId)
       ctx.revert()
     }
-  }, [transitionTo, config.stillnessDuration, reducedMotion])
+  }, [revealProgressRef, reducedMotion])
 
-  // 2. 2.5D structural DOM & lamp layer distortion loop
+  // 2. 2.5D structural DOM & lamp layer distortion loop (persists monotonically)
   useEffect(() => {
-    if (currentState !== 'distortion' || !rootRef.current) return
+    const active =
+      currentState === 'ordinary-stillness' ||
+      currentState === 'distortion' ||
+      currentState === 'breaking'
+    if (!active || !rootRef.current) return
 
     const root = rootRef.current
     const nodes: DistortNode[] = Array.from(root.querySelectorAll<HTMLElement>('[data-distort-anchor]')).map(

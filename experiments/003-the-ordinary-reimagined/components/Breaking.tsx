@@ -12,7 +12,7 @@ import { useExperienceStore } from '../experienceStore'
 
 export function Breaking() {
   const rootRef = useRef<HTMLDivElement>(null)
-  const transitionTo = useExperienceStore((s) => s.transitionTo)
+  const enterInterlude = useExperienceStore((s) => s.enterInterlude)
   const config = useExperienceStore((s) => s.config)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
@@ -20,10 +20,10 @@ export function Breaking() {
     if (!rootRef.current) return
 
     const ctx = gsap.context(() => {
-      const totalSec = reducedMotion ? 0.85 : config.breakingDuration / 1000
+      const totalSec = reducedMotion ? 0.75 : config.breakingDuration / 1000
       const tl = gsap.timeline({
         onComplete: () => {
-          transitionTo('revelation')
+          enterInterlude()
         },
       })
 
@@ -87,7 +87,7 @@ export function Breaking() {
     return () => {
       ctx.revert()
     }
-  }, [transitionTo, config.breakingDuration, reducedMotion])
+  }, [enterInterlude, config.breakingDuration, reducedMotion])
 
   return (
     <div

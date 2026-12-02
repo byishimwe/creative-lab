@@ -1,39 +1,50 @@
 /**
  * Central Experience State Machine (Zustand)
  *
- * Explicitly coordinates the narrative sequence:
- * prologue -> reset -> question -> conventional -> stillness -> distortion -> breaking -> revelation -> final
- *
- * Strict ordering prevents incompatible states or premature triggers.
+ * Coordinates the revised Stage 4 scroll-driven narrative journey:
+ * intro -> [Scroll Phase 1: monologue1 -> ordinary-reveal -> ordinary-stillness -> distortion]
+ *       -> breaking -> interlude
+ *       -> [Scroll Phase 2: monologue2 -> extraordinary-reveal -> final]
+ *       -> outro -> (Explore Again -> full reset to intro)
  */
 
 import { create } from 'zustand'
 import { distortionEngine } from './distortionEngine'
 import type { ExperienceConfig, ExperienceState } from './types'
 
-const STATE_ORDER: Record<ExperienceState, number> = {
-  prologue: 0,
-  reset: 1,
-  question: 2,
-  conventional: 3,
-  stillness: 4,
-  distortion: 5,
-  breaking: 6,
-  revelation: 7,
-  final: 8,
+const DEFAULT_CONFIG: ExperienceConfig = {
+  breakingDuration: 1900,
 }
 
-const DEFAULT_CONFIG: ExperienceConfig = {
-  stillnessDuration: 3200,
-  breakingDuration: 2300,
-}
+export type ExperienceChapter = 'intro' | 'act1' | 'breaking' | 'interlude' | 'act2' | 'outro'
 
 interface ExperienceStore {
+  /** Active top-level chapter (controls scroll runway & explicit button gates) */
+  chapter: ExperienceChapter
+  /** Granular narrative state for AtmosphereStage, announcements, and QA */
   currentState: ExperienceState
+  /** Incremented on Explore Again so components remount cleanly */
+  runId: number
   config: ExperienceConfig
   reducedMotion: boolean
 
-  transitionTo: (next: ExperienceState) => void
+  /** Intro "Explore" button -> starts Act 1 scroll runway */
+  startExperience: () => void
+  /** Called by Act 1 scroll orchestrator as scroll progress updates */
+  setAct1State: (state: 'monologue1' | 'ordinary-reveal' | 'ordinary-stillness' | 'distortion') => void
+  /** Triggered when scroll distortion reaches breaking threshold */
+  triggerBreaking: () => void
+  /** Called when Breaking animation finishes -> enters Interlude */
+  enterInterlude: () => void
+  /** Interlude "But what if...?" button -> unlocks Act 2 scroll runway */
+  startMonologueTwo: () => void
+  /** Called by Act 2 scroll orchestrator as scroll progress updates */
+  setAct2State: (state: 'monologue2' | 'extraordinary-reveal' | 'final') => void
+  /** Extraordinary CTAs ("Shop the Lamp" / "Learn More") -> enters Outro */
+  enterOutro: () => void
+  /** Outro "Explore Again" button -> complete reset back to Intro */
+  resetExperience: () => void
+  /** Keyboard accessibility shortcut to jump directly to the extraordinary presentation */
   revealAlternative: () => void
   setReducedMotion: (value: boolean) => void
 }
@@ -44,30 +55,102 @@ function detectReducedMotion(): boolean {
 }
 
 export const useExperienceStore = create<ExperienceStore>((set, get) => ({
-  currentState: 'prologue',
+  chapter: 'intro',
+  currentState: 'intro',
+  runId: 0,
   config: DEFAULT_CONFIG,
   reducedMotion: detectReducedMotion(),
 
-  transitionTo: (next) => {
-    const current = get().currentState
-    if (current === next) return
-    if (STATE_ORDER[next] < STATE_ORDER[current]) return
+  startExperience: () => {
+    distortionEngine.reset()
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+    set({ chapter: 'act1', currentState: 'monologue1' })
+  },
 
-    if (next === 'distortion') {
+  setAct1State: (state) => {
+    const { chapter, currentState } = get()
+    if (chapter !== 'act1') return
+
+    if (state === 'distortion') {
       distortionEngine.setEnabled(true)
-    } else if (next === 'breaking' || next === 'revelation' || next === 'final') {
+    } else {
       distortionEngine.setEnabled(false)
     }
 
-    set({ currentState: next })
+    if (currentState !== state) {
+      set({ currentState: state })
+    }
+  },
+
+  triggerBreaking: () => {
+    const { chapter } = get()
+    if (chapter !== 'act1') return
+    distortionEngine.setEnabled(false)
+    set({ chapter: 'breaking', currentState: 'breaking' })
+  },
+
+  enterInterlude: () => {
+    const { chapter } = get()
+    if (chapter !== 'breaking') return
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+    set({ chapter: 'interlude', currentState: 'interlude' })
+  },
+
+  startMonologueTwo: () => {
+    const { chapter } = get()
+    if (chapter !== 'interlude') return
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+    set({ chapter: 'act2', currentState: 'monologue2' })
+  },
+
+  setAct2State: (state) => {
+    const { chapter, currentState } = get()
+    if (chapter !== 'act2') return
+    if (currentState !== state) {
+      set({ currentState: state })
+    }
+  },
+
+  enterOutro: () => {
+    const { chapter } = get()
+    if (chapter === 'outro') return
+    distortionEngine.setEnabled(false)
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+    set({ chapter: 'outro', currentState: 'outro' })
+  },
+
+  resetExperience: () => {
+    distortionEngine.reset()
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    }
+    set((s) => ({
+      chapter: 'intro',
+      currentState: 'intro',
+      runId: s.runId + 1,
+    }))
   },
 
   revealAlternative: () => {
-    const current = get().currentState
-    if (current === 'revelation' || current === 'final') return
+    const { chapter } = get()
+    if (chapter === 'act2' && get().currentState === 'final') return
     distortionEngine.setEnabled(false)
     distortionEngine.forceMax()
-    set({ currentState: 'revelation' })
+    set({ chapter: 'act2', currentState: 'final' })
+    if (typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+        window.scrollTo({ top: maxScroll, behavior: 'instant' as ScrollBehavior })
+      })
+    }
   },
 
   setReducedMotion: (value) => set({ reducedMotion: value }),
