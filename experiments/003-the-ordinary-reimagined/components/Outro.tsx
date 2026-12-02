@@ -86,14 +86,6 @@ export function Outro() {
     >
       <ExhibitionAtmosphere mode="outro" />
 
-      {/* Quiet perimeter mark */}
-      <span
-        aria-hidden="true"
-        className="outro-mark outro-reveal opacity-0 fixed top-7 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.28em] text-[#F2E5D2]/40 pointer-events-none"
-      >
-        The Ordinary, Reimagined
-      </span>
-
       <h1 className="relative z-10 font-serif text-[clamp(2.8rem,6.2vw,5.4rem)] leading-[0.98] tracking-[-0.02em] text-[#F5EDE0] mb-6 sm:mb-7 max-w-[18ch]">
         <span className="block overflow-hidden pb-1">
           <span className="outro-heading-line outro-reveal opacity-0 block">

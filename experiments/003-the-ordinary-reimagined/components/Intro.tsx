@@ -108,14 +108,6 @@ export function Intro() {
     >
       <ExhibitionAtmosphere mode="intro" />
 
-      {/* Quiet perimeter mark */}
-      <span
-        aria-hidden="true"
-        className="intro-mark intro-reveal opacity-0 fixed top-7 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.28em] text-[#F2E5D2]/40 pointer-events-none"
-      >
-        Experiment 003
-      </span>
-
       <h1 className="relative z-10 font-serif text-[clamp(3.15rem,7.8vw,6.8rem)] leading-[0.95] tracking-[-0.02em] text-[#F5EDE0] mb-6 sm:mb-7 max-w-[15ch]">
         <span className="block overflow-hidden pb-1">
           <span className="intro-title-line intro-reveal opacity-0 block">The Ordinary,</span>

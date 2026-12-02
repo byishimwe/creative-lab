@@ -26,7 +26,6 @@ import { ExtraordinaryWebsite } from './components/ExtraordinaryWebsite'
 import { Outro } from './components/Outro'
 import { distortionEngine } from './distortionEngine'
 import { useExperienceStore } from './experienceStore'
-import { CHAPTER_LABELS } from './motionTokens'
 import type { ExperienceState } from './types'
 
 const LIVE_ANNOUNCEMENTS: Partial<Record<ExperienceState, string>> = {
@@ -275,17 +274,6 @@ export default function App() {
         >
           Reveal the alternative Auren presentation.
         </button>
-      )}
-
-      {/* Discreet diegetic chapter hairline + index (monologue1 & monologue2 only) */}
-      {(currentState === 'monologue1' || currentState === 'monologue2') && (
-        <div
-          aria-hidden="true"
-          className="fixed top-6 left-6 sm:left-10 z-30 pointer-events-none inline-flex items-center gap-2.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/65"
-        >
-          <span className="h-[1px] w-5 bg-[#E7B775]/55" />
-          <span>{CHAPTER_LABELS[currentState]}</span>
-        </div>
       )}
 
       {/* Polite screen-reader announcements */}

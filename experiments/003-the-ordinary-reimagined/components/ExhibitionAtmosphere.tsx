@@ -127,7 +127,7 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
         ref={lightLayerRef}
         className={`${mode}-glow auren-ambient-breath opacity-0 absolute -inset-8 will-change-transform`}
       >
-        {mode === 'intro' ? (
+        {mode === 'intro' && (
           <>
             {/* Restrained diagonal warm-amber shaft grazing upper-right -> lower-left */}
             <div
@@ -142,24 +142,6 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
               style={{
                 background:
                   'radial-gradient(circle, rgba(231, 183, 117, 0.12) 0%, rgba(140, 83, 36, 0.04) 48%, rgba(20, 16, 13, 0) 76%)',
-              }}
-            />
-          </>
-        ) : (
-          <>
-            {/* Outro: Same space opened & resolved — wider, calmer warm-amber atmospheric wash */}
-            <div
-              className="absolute inset-0 blur-3xl"
-              style={{
-                background:
-                  'radial-gradient(ellipse 82% 72% at 54% 44%, rgba(231, 183, 117, 0.18) 0%, rgba(140, 83, 36, 0.09) 46%, rgba(20, 16, 13, 0) 80%)',
-              }}
-            />
-            <div
-              className="absolute -top-[12%] right-[6%] w-[64vw] h-[64vw] rounded-full blur-3xl"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(242, 229, 210, 0.08) 0%, rgba(231, 183, 117, 0.06) 45%, rgba(20, 16, 13, 0) 75%)',
               }}
             />
           </>
