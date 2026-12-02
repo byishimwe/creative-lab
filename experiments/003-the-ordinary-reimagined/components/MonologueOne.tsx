@@ -285,11 +285,25 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       // Scene 12 — It helps us understand and choose.
       tl.fromTo('.m1-s12-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.02 }, 0.804)
+        .to(
+          '.m1-callback-grid',
+          { scale: 0.985, y: -6, duration: 0.036, ease: SOFT_IO },
+          0.806
+        )
         .to('.m1-s12-copy', { opacity: 0, y: -8, duration: 0.016 }, 0.844)
 
       // Scene 13 — When the same presentation is used for everything...
       tl.fromTo('.m1-s13-copy', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.022 }, 0.858)
-        .to('.m1-callback-grid', { opacity: 0.22, scale: 0.96, duration: 0.036 }, 0.868)
+        .to(
+          '.m1-callback-grid img',
+          { opacity: 0.32, scale: 1.06, duration: 0.036, ease: SOFT_IO },
+          0.862
+        )
+        .to(
+          '.m1-callback-grid',
+          { opacity: 0.28, scale: 0.93, y: 4, duration: 0.036, ease: SOFT_IO },
+          0.866
+        )
         .to(['.m1-s13-copy', '.m1-callback-grid'], { opacity: 0, duration: 0.022 }, 0.902)
 
       // Scene 14 — Commanding hold on "The product changes. The formula stays." (0.915 -> 0.992)
