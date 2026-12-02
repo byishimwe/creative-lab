@@ -124,42 +124,41 @@ export function Interlude({ progressRef }: InterludeProps) {
         }}
       />
 
-      {/* Curated specimen composition of all 5 authentic Ordinary fragments (visible on mobile & desktop) */}
-      <div className="relative w-full max-w-[1040px] grid grid-cols-12 gap-2.5 sm:gap-4 items-center mb-5 sm:mb-8">
-        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-7">
-          <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+      {/* Scattered, multi-orientation specimen composition of all 5 authentic Ordinary fragments */}
+      <div className="relative w-full max-w-[1100px] grid grid-cols-12 gap-3 sm:gap-5 items-center mb-6 sm:mb-9">
+        <div className="interlude-piece interlude-item opacity-0 col-span-6 md:col-span-4 flex flex-col items-start -rotate-3 md:-translate-y-4 md:translate-x-4">
+          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
             01 · Name
           </span>
-          <OrdinaryNameFragment className="w-full !py-3 sm:!py-4" />
+          <OrdinaryNameFragment className="!px-7 !py-3" />
         </div>
 
-        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-5 flex flex-col md:items-end">
-          <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+        <div className="interlude-piece interlude-item opacity-0 col-span-6 md:col-span-4 md:col-start-9 flex flex-col items-end rotate-[2.5deg] md:translate-y-3">
+          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
             05 · Action
           </span>
-          <OrdinaryButtonFragment className="w-full md:w-auto justify-center !py-3 sm:!py-4" />
+          <OrdinaryButtonFragment className="justify-end" />
         </div>
 
-        <div className="col-span-12 md:col-span-7 flex flex-col gap-2.5 sm:gap-3.5">
-          <div className="interlude-piece interlude-item opacity-0">
-            <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
-              02 · Headline
-            </span>
-            <OrdinaryHeadlineFragment className="w-full !py-3.5 sm:!py-6" />
-          </div>
-          <div className="interlude-piece interlude-item opacity-0">
-            <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
-              04 · Reasons
-            </span>
-            <OrdinaryReasonsFragment className="w-full !py-3 sm:!py-5" />
-          </div>
+        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-6 rotate-[-1.8deg] md:-translate-x-2">
+          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+            02 · Headline
+          </span>
+          <OrdinaryHeadlineFragment className="w-full !py-4 sm:!py-6" />
         </div>
 
-        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-5">
-          <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-5 md:col-start-8 rotate-[2.4deg] md:-translate-y-4">
+          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
             03 · Image
           </span>
-          <OrdinaryImageFragment className="w-full aspect-[4/3] md:aspect-[4/4.1] max-h-[165px] md:max-h-[325px]" />
+          <OrdinaryImageFragment className="w-full aspect-[4/3] md:aspect-[4/3.6] max-h-[165px] md:max-h-[290px]" />
+        </div>
+
+        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-7 md:col-start-3 rotate-[1.4deg] md:-translate-y-2">
+          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+            04 · Reasons
+          </span>
+          <OrdinaryReasonsFragment className="w-full !py-3.5 sm:!py-5" />
         </div>
       </div>
 

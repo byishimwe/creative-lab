@@ -8,19 +8,13 @@
 
 import ordinaryLampHero from '../assets/ordinary-lamp-hero.jpg'
 
-/** Scene 05: A name — authentic Auren navbar identity crop */
+/** Scene 05: A name — authentic Auren wordmark pill only */
 export function OrdinaryNameFragment({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`rounded-xl border border-[#221E1A]/12 bg-[#F7F4EE] text-[#1F1B17] shadow-[0_24px_64px_rgba(0,0,0,0.45)] px-6 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-8 ${className}`}
+      className={`inline-flex items-center justify-center rounded-full border border-[#221E1A]/12 bg-[#F7F4EE] text-[#1F1B17] shadow-[0_24px_64px_rgba(0,0,0,0.32)] px-9 py-4 ${className}`}
     >
-      <span className="auren-wordmark text-[22px] sm:text-[25px] text-[#1F1B17]">Auren</span>
-      <div className="hidden sm:flex items-center gap-6 text-[12px] font-medium tracking-[0.01em] text-[#4C453D]/70">
-        <span>Products</span>
-        <span>About</span>
-        <span>Journal</span>
-        <span>Support</span>
-      </div>
+      <span className="auren-wordmark text-[22px] sm:text-[26px] text-[#1F1B17]">Auren</span>
     </div>
   )
 }
@@ -29,7 +23,7 @@ export function OrdinaryNameFragment({ className = '' }: { className?: string })
 export function OrdinaryHeadlineFragment({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`rounded-xl border border-[#221E1A]/12 bg-[#F7F4EE] text-[#1F1B17] shadow-[0_24px_64px_rgba(0,0,0,0.45)] px-6 sm:px-9 py-6 sm:py-8 text-left ${className}`}
+      className={`rounded-[26px] border border-[#221E1A]/12 bg-[#F7F4EE] text-[#1F1B17] shadow-[0_24px_64px_rgba(0,0,0,0.32)] px-7 sm:px-10 py-6 sm:py-8 text-left ${className}`}
     >
       <div className="inline-flex flex-wrap items-center gap-2 mb-3.5">
         <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#221E1A]/14 bg-[#FAF8F3] text-[11px] font-medium tracking-[0.04em] text-[#5C5145]">
@@ -52,7 +46,7 @@ export function OrdinaryHeadlineFragment({ className = '' }: { className?: strin
 export function OrdinaryImageFragment({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`rounded-xl border border-[#221E1A]/12 bg-[#ECE6DA] overflow-hidden shadow-[0_28px_72px_rgba(0,0,0,0.5)] ${className}`}
+      className={`rounded-[26px] border border-[#221E1A]/12 bg-[#ECE6DA] overflow-hidden shadow-[0_28px_72px_rgba(0,0,0,0.36)] ${className}`}
     >
       <img
         src={ordinaryLampHero}
@@ -67,7 +61,7 @@ export function OrdinaryImageFragment({ className = '' }: { className?: string }
 export function OrdinaryReasonsFragment({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`rounded-xl border border-[#221E1A]/12 bg-[#F7F4EE] text-[#574E44] shadow-[0_24px_64px_rgba(0,0,0,0.45)] px-6 sm:px-8 py-5 sm:py-6 text-left ${className}`}
+      className={`rounded-[26px] border border-[#221E1A]/12 bg-[#F7F4EE] text-[#574E44] shadow-[0_24px_64px_rgba(0,0,0,0.32)] px-7 sm:px-9 py-6 sm:py-7 text-left ${className}`}
     >
       <p className="text-[13.5px] sm:text-[15px] leading-[1.6] text-[#574E44] max-w-[42ch] mb-4">
         Auren brings warm, comfortable illumination to bedside tables, living spaces, and the
@@ -102,17 +96,14 @@ export function OrdinaryReasonsFragment({ className = '' }: { className?: string
   )
 }
 
-/** Scene 09: A button — authentic Shop the Lamp CTA */
+/** Scene 09: A button — independent Shop the Lamp & Learn More pills */
 export function OrdinaryButtonFragment({ className = '' }: { className?: string }) {
   return (
-    <div
-      className={`rounded-xl border border-[#221E1A]/12 bg-[#F7F4EE] shadow-[0_24px_64px_rgba(0,0,0,0.45)] px-7 py-5 inline-flex items-center gap-3 ${className}`}
-    >
-      <span className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em]">
-        <span>Shop the Lamp</span>
-        <span aria-hidden="true">→</span>
+    <div className={`inline-flex flex-wrap items-center gap-4 sm:gap-5 ${className}`}>
+      <span className="-rotate-2 inline-flex items-center px-7 py-3.5 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] shadow-[0_18px_42px_rgba(0,0,0,0.28)]">
+        Shop the Lamp
       </span>
-      <span className="inline-flex items-center px-5 py-3 rounded-full border border-[#221E1A]/22 text-[#221E1A] text-[13px] font-medium tracking-[0.02em]">
+      <span className="rotate-[2.5deg] translate-y-1.5 inline-flex items-center px-6 py-3.5 rounded-full border border-[#221E1A]/22 bg-[#F7F4EE] text-[#221E1A] text-[13px] font-medium tracking-[0.02em] shadow-[0_18px_42px_rgba(0,0,0,0.22)]">
         Learn More
       </span>
     </div>

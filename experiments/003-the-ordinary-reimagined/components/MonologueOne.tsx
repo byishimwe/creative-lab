@@ -413,35 +413,43 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         </p>
       </div>
 
-      {/* === PART B: Spatial Match-Cuts in ConventionalWebsite.tsx Zones === */}
+      {/* === PART B: Unexpected Spatial Placements & Orientations === */}
 
-      <div className="m1-s5 opacity-0 absolute inset-0 flex flex-col justify-start pt-14 sm:pt-20 px-6 sm:px-14 lg:px-20">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A name.</p>
-        <OrdinaryNameFragment className="w-full max-w-[680px] grayscale" />
+      <div className="m1-s5 opacity-0 absolute inset-0 flex flex-col justify-start items-end pt-20 sm:pt-28 px-8 sm:px-24">
+        <div className="-rotate-3 flex flex-col items-end">
+          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A name.</p>
+          <OrdinaryNameFragment className="grayscale" />
+        </div>
       </div>
 
-      <div className="m1-s6 opacity-0 absolute inset-0 flex flex-col justify-center px-6 sm:px-14 lg:px-20">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A headline.</p>
-        <OrdinaryHeadlineFragment className="w-full max-w-[580px] grayscale" />
+      <div className="m1-s6 opacity-0 absolute inset-0 flex flex-col justify-center items-start px-6 sm:px-20">
+        <div className="rotate-[-2.5deg] w-full max-w-[560px]">
+          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
+            A headline.
+          </p>
+          <OrdinaryHeadlineFragment className="w-full grayscale" />
+        </div>
       </div>
 
-      <div className="m1-s7 opacity-0 absolute inset-0 flex flex-col justify-center items-center md:items-end px-6 sm:px-14 lg:px-20">
-        <div className="w-[min(86vw,460px)]">
+      <div className="m1-s7 opacity-0 absolute inset-0 flex flex-col justify-center items-center px-6 sm:px-14">
+        <div className="rotate-[2.5deg] w-[min(86vw,460px)]">
           <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">An image.</p>
           <OrdinaryImageFragment className="w-full aspect-[4/3.6] grayscale" />
         </div>
       </div>
 
-      <div className="m1-s8 opacity-0 absolute inset-0 flex flex-col justify-end pb-24 sm:pb-28 px-6 sm:px-14 lg:px-20">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
-          A few reasons to choose.
-        </p>
-        <OrdinaryReasonsFragment className="w-full max-w-[540px] grayscale" />
+      <div className="m1-s8 opacity-0 absolute inset-0 flex flex-col justify-end items-end pb-20 sm:pb-28 px-6 sm:px-20">
+        <div className="rotate-[1.8deg] w-full max-w-[520px]">
+          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
+            A few reasons to choose.
+          </p>
+          <OrdinaryReasonsFragment className="w-full grayscale" />
+        </div>
       </div>
 
-      <div className="m1-s9 opacity-0 absolute inset-0 flex flex-col justify-end items-start pb-16 sm:pb-24 px-6 sm:px-14 lg:px-20">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A button.</p>
-        <OrdinaryButtonFragment className="grayscale" />
+      <div className="m1-s9 opacity-0 absolute inset-0 flex flex-col justify-center items-center px-6 sm:px-14">
+        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-5">A button.</p>
+        <OrdinaryButtonFragment className="grayscale justify-center" />
       </div>
 
       {/* === PART C: Pinned Standardized Callback Grid (Scenes 10–13) === */}
