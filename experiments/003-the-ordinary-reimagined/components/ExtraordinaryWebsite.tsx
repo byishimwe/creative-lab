@@ -161,7 +161,7 @@ export function ExtraordinaryWebsite() {
           <img
             src={extraordinaryLampHero}
             alt=""
-            className="w-full h-full object-cover object-[76%_70%] md:object-[72%_center]"
+            className="w-full h-full object-cover object-[76%_82%] md:object-[72%_66%]"
           />
         </div>
 
@@ -213,19 +213,20 @@ export function ExtraordinaryWebsite() {
           <a
             href="#auren"
             onClick={handleNavClick}
-            className="auren-wordmark text-[22px] sm:text-[25px] text-[#F2E5D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+            className="auren-wordmark text-[22px] sm:text-[25px] text-[#F2E5D2] hover:text-[#E7B775] focus-visible:text-[#E7B775] transition-colors duration-[280ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
           >
             Auren
           </a>
 
           <div className="flex items-center gap-6 sm:gap-8 lg:gap-10">
-            <ul className="flex items-center gap-5 sm:gap-8 lg:gap-10 text-[13px] font-medium tracking-[0.01em] text-[#F2E5D2]/75">
+            <ul className="flex items-center gap-5 sm:gap-8 lg:gap-10 font-medium">
               {NAV_ITEMS.map((item) => (
                 <li key={item} className={item === 'Products' ? '' : 'hidden md:block'}>
                   <a
                     href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
+                    data-label={item}
                     onClick={handleNavClick}
-                    className="py-1 border-b border-transparent hover:text-[#F2E5D2] hover:border-[#E7B775]/45 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+                    className="extra-nav-link py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
                   >
                     {item}
                   </a>
@@ -323,6 +324,33 @@ export function ExtraordinaryWebsite() {
               />
               <span className="relative">Learn More</span>
             </button>
+          </div>
+
+          {/* Restrained Social Proof */}
+          <div className="extra-cta extra-reveal opacity-0 mt-5 sm:mt-7 pt-3.5 sm:pt-4 border-t border-[#F2E5D2]/12 flex items-center text-[12px] text-[#F2E5D2]/65 max-w-[32ch]">
+            <div className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="inline-flex items-center gap-0.5 text-[#E7B775]">
+                {[0, 1, 2, 3].map((idx) => (
+                  <svg key={idx} width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.4l2.9 6.1 6.7.9-4.9 4.7 1.2 6.7L12 17.6l-5.9 3.2 1.2-6.7-4.9-4.7 6.7-.9L12 2.4z" />
+                  </svg>
+                ))}
+                <svg width="12" height="12" viewBox="0 0 24 24">
+                  <defs>
+                    <linearGradient id="extra-star-70" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="70%" stopColor="#E7B775" />
+                      <stop offset="70%" stopColor="#F2E5D2" stopOpacity="0.2" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    fill="url(#extra-star-70)"
+                    d="M12 2.4l2.9 6.1 6.7.9-4.9 4.7 1.2 6.7L12 17.6l-5.9 3.2 1.2-6.7-4.9-4.7 6.7-.9L12 2.4z"
+                  />
+                </svg>
+              </span>
+              <span className="font-medium text-[#F2E5D2]">4.7</span>
+              <span>Customer Rating</span>
+            </div>
           </div>
         </div>
       </section>
