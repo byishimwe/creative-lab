@@ -298,7 +298,10 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         { opacity: 0, y: 20 },
         { opacity: 1, y: 0, duration: 0.026, ease: EDITORIAL_OUT },
         0.915
-      ).to('.m1-s14', { opacity: 0, y: -12, duration: 0.024 }, 0.968)
+      )
+        .to('.m1-s14', { opacity: 0, y: -12, duration: 0.024 }, 0.962)
+        // Smooth tonal fade into ConventionalWebsite (#F7F4EE) across p = 0.325 -> 0.35
+        .to(rootRef.current, { opacity: 0, duration: 0.072, ease: 'power2.inOut' }, 0.928)
 
       let current = progressRef.current
       tl.progress(current)

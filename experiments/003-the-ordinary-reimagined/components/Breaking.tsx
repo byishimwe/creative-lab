@@ -1,66 +1,83 @@
 /**
- * Breaking — Scene 19: The Familiar Presentation Gives Way
+ * Breaking — Scene 19: The Familiar Presentation Gives Way (Scroll-Driven)
  *
  * Orchestrates the motivated structural collapse of ConventionalWebsite
- * into the dark #14100D exhibition stage of the Interlude.
+ * into the dark #14100D exhibition stage of the Interlude across p = 0.63 -> 0.67.
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MutableRefObject } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
 import { EDITORIAL_OUT, SOFT_IO } from '../motionTokens'
 
-export function Breaking() {
+interface BreakingProps {
+  /** Scroll-driven progress ref (0..1) across the Breaking runway */
+  progressRef: MutableRefObject<number>
+}
+
+export function Breaking({ progressRef }: BreakingProps) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const enterInterlude = useExperienceStore((s) => s.enterInterlude)
-  const config = useExperienceStore((s) => s.config)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
   useEffect(() => {
     if (!rootRef.current) return
+    let rafId = 0
 
     const ctx = gsap.context(() => {
-      const totalSec = reducedMotion ? 0.65 : config.breakingDuration / 1000
-      const tl = gsap.timeline({
-        onComplete: () => {
-          enterInterlude()
-        },
-      })
+      const tl = gsap.timeline({ paused: true })
 
       if (reducedMotion) {
         tl.fromTo(
           '.break-veil',
           { opacity: 0 },
-          { opacity: 1, duration: totalSec, ease: 'power2.inOut' }
+          { opacity: 1, duration: 0.7, ease: 'power2.inOut' },
+          0
         )
-        return
+      } else {
+        // 1. Crisp warm-amber pressure fracture seam across the collapsing Ordinary site
+        tl.fromTo(
+          '.break-amber-seam',
+          { scaleX: 0.08, opacity: 0 },
+          { scaleX: 1, opacity: 0.95, duration: 0.28, ease: EDITORIAL_OUT },
+          0
+        )
+          // 2. Structural compression veil settles over the fractured website into #14100D
+          .fromTo(
+            '.break-veil',
+            { opacity: 0 },
+            { opacity: 1, duration: 0.52, ease: SOFT_IO },
+            0.16
+          )
+          // 3. Amber seam releases outward as the Interlude surface takes over
+          .to(
+            '.break-amber-seam',
+            { opacity: 0, scaleY: 6, duration: 0.35, ease: EDITORIAL_OUT },
+            0.5
+          )
       }
 
-      // 1. Crisp warm-amber pressure fracture seam across the collapsing Ordinary site
-      tl.fromTo(
-        '.break-amber-seam',
-        { scaleX: 0.08, opacity: 0 },
-        { scaleX: 1, opacity: 0.95, duration: totalSec * 0.28, ease: EDITORIAL_OUT }
-      )
-        // 2. Structural compression veil settles over the fractured website into #14100D
-        .fromTo(
-          '.break-veil',
-          { opacity: 0 },
-          { opacity: 1, duration: totalSec * 0.52, ease: SOFT_IO },
-          totalSec * 0.16
-        )
-        // 3. Amber seam releases outward as the Interlude surface takes over
-        .to(
-          '.break-amber-seam',
-          { opacity: 0, scaleY: 6, duration: totalSec * 0.35, ease: EDITORIAL_OUT },
-          totalSec * 0.5
-        )
+      let current = progressRef.current
+      tl.progress(current)
+
+      const loop = () => {
+        const target = progressRef.current
+        if (reducedMotion) {
+          current = target
+        } else {
+          current += (target - current) * 0.16
+        }
+        tl.progress(Math.max(0, Math.min(1, current)))
+        rafId = window.requestAnimationFrame(loop)
+      }
+
+      rafId = window.requestAnimationFrame(loop)
     }, rootRef)
 
     return () => {
+      window.cancelAnimationFrame(rafId)
       ctx.revert()
     }
-  }, [enterInterlude, config.breakingDuration, reducedMotion])
+  }, [progressRef, reducedMotion])
 
   return (
     <div

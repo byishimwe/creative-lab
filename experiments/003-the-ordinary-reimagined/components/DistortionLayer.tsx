@@ -17,18 +17,7 @@ export function DistortionLayer() {
   const turbRef = useRef<SVGFETurbulenceElement>(null)
   const dispRef = useRef<SVGFEDisplacementMapElement>(null)
   const currentState = useExperienceStore((s) => s.currentState)
-  const triggerBreaking = useExperienceStore((s) => s.triggerBreaking)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
-
-  // Wire breaking threshold callback
-  useEffect(() => {
-    distortionEngine.onBreak(() => {
-      triggerBreaking()
-    })
-    return () => {
-      distortionEngine.onBreak(null)
-    }
-  }, [triggerBreaking])
 
   // Architectural refraction / spatial fracture canvas overlay + creeping pressure vignette
   useEffect(() => {
