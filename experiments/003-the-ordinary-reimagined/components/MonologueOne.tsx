@@ -211,16 +211,16 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
             x: -18,
             rotate: -2.8,
             scale: 0.92,
-            backgroundColor: 'rgba(247, 244, 238, 0)',
-            borderColor: 'rgba(242, 229, 210, 0)',
+            backgroundColor: 'rgba(255, 255, 255, 0)',
+            borderColor: 'rgba(17, 17, 17, 0)',
           },
           {
             y: 0,
             x: 0,
             rotate: 0,
             scale: 1,
-            backgroundColor: 'rgba(247, 244, 238, 1)',
-            borderColor: 'rgba(34, 30, 26, 0.14)',
+            backgroundColor: 'rgba(255, 255, 255, 1)',
+            borderColor: 'rgba(17, 17, 17, 0.15)',
             duration: 0.085,
             ease: EDITORIAL_OUT,
           },
@@ -232,15 +232,15 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
             y: 36,
             rotate: 2.0,
             scale: 1.08,
-            backgroundColor: 'rgba(247, 244, 238, 0)',
-            borderColor: 'rgba(242, 229, 210, 0)',
+            backgroundColor: 'rgba(255, 255, 255, 0)',
+            borderColor: 'rgba(17, 17, 17, 0)',
           },
           {
             y: 0,
             rotate: 0,
             scale: 1,
-            backgroundColor: 'rgba(247, 244, 238, 1)',
-            borderColor: 'rgba(34, 30, 26, 0.14)',
+            backgroundColor: 'rgba(255, 255, 255, 1)',
+            borderColor: 'rgba(17, 17, 17, 0.15)',
             duration: 0.085,
             ease: EDITORIAL_OUT,
           },
@@ -253,16 +253,16 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
             x: 18,
             rotate: 2.6,
             scale: 0.9,
-            backgroundColor: 'rgba(247, 244, 238, 0)',
-            borderColor: 'rgba(242, 229, 210, 0)',
+            backgroundColor: 'rgba(255, 255, 255, 0)',
+            borderColor: 'rgba(17, 17, 17, 0)',
           },
           {
             y: 0,
             x: 0,
             rotate: 0,
             scale: 1,
-            backgroundColor: 'rgba(247, 244, 238, 1)',
-            borderColor: 'rgba(34, 30, 26, 0.14)',
+            backgroundColor: 'rgba(255, 255, 255, 1)',
+            borderColor: 'rgba(17, 17, 17, 0.15)',
             duration: 0.085,
             ease: EDITORIAL_OUT,
           },
@@ -330,12 +330,12 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
     <div
       ref={rootRef}
       data-monologue-one
-      className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-[#0B0B0B] text-[#F5F5F5]"
+      className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-[#F4F3EF] text-[#111111]"
     >
       {/* Subtle scroll invitation at start of Monologue One */}
-      <div className="m1-scroll-cue absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-white/50">
+      <div className="m1-scroll-cue absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-[#111111]/65">
         <span>Scroll</span>
-        <span className="h-6 w-[1px] bg-gradient-to-b from-white/70 to-transparent" />
+        <span className="h-6 w-[1px] bg-gradient-to-b from-[#111111]/65 to-transparent" />
       </div>
 
       {/* === SCENE 01: Character — Watch dominant (~50%), Ceramic midground, Headphones tight vertical === */}
@@ -345,18 +345,18 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
             <span className="m1-s1-line opacity-0 block">Every product has its own</span>
           </span>
           <span className="block overflow-hidden">
-            <span className="m1-s1-line opacity-0 block italic text-white">character.</span>
+            <span className="m1-s1-line opacity-0 block italic text-[#111111]">character.</span>
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s1-card-1 m1-s1-mg opacity-0 col-span-5 sm:col-span-4 aspect-[4/3] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={ceramicCharacter} alt="Sculptural stoneware coffee cup" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s1-card-1 m1-s1-mg opacity-0 col-span-5 sm:col-span-4 aspect-[4/3] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={ceramicCharacter} alt="Sculptural stoneware coffee cup" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s1-card-2 m1-s1-fg opacity-0 col-span-7 sm:col-span-6 aspect-[4/3.6] sm:aspect-[4/3.3] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={watchCharacter} alt="Minimalist mechanical wristwatch" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s1-card-2 m1-s1-fg opacity-0 col-span-7 sm:col-span-6 aspect-[4/3.6] sm:aspect-[4/3.3] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={watchCharacter} alt="Minimalist mechanical wristwatch" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s1-card-3 m1-s1-bg opacity-0 col-span-6 col-start-4 sm:col-span-2 sm:col-start-auto aspect-[4/3] sm:aspect-[3/4.4] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={headphonesCharacter} alt="Anodized aluminum over-ear headphones" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s1-card-3 m1-s1-bg opacity-0 col-span-6 col-start-4 sm:col-span-2 sm:col-start-auto aspect-[4/3] sm:aspect-[3/4.4] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={headphonesCharacter} alt="Anodized aluminum over-ear headphones" className="w-full h-full object-cover" />
           </div>
         </div>
       </div>
@@ -366,19 +366,19 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-5 sm:mb-9">
           <span className="block overflow-hidden">
             <span className="m1-s2-line opacity-0 block">
-              Its own <span className="italic text-white">purpose.</span>
+              Its own <span className="italic text-[#111111]">purpose.</span>
             </span>
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s2-card m1-s2-fg opacity-0 col-span-7 sm:col-span-6 aspect-[16/11] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={ceramicPurpose} alt="Pouring warm coffee into a stoneware cup" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s2-card m1-s2-fg opacity-0 col-span-7 sm:col-span-6 aspect-[16/11] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={ceramicPurpose} alt="Pouring warm coffee into a stoneware cup" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s2-card m1-s2-bg opacity-0 col-span-5 sm:col-span-3 aspect-[4/4.2] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={watchPurpose} alt="Winding a mechanical wristwatch" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s2-card m1-s2-bg opacity-0 col-span-5 sm:col-span-3 aspect-[4/4.2] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={watchPurpose} alt="Winding a mechanical wristwatch" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s2-card m1-s2-mg opacity-0 col-span-6 col-start-4 sm:col-span-3 sm:col-start-auto aspect-[4/3.2] sm:aspect-[4/3.6] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={headphonesPurpose} alt="Putting on minimalist over-ear headphones" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s2-card m1-s2-mg opacity-0 col-span-6 col-start-4 sm:col-span-3 sm:col-start-auto aspect-[4/3.2] sm:aspect-[4/3.6] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={headphonesPurpose} alt="Putting on minimalist over-ear headphones" className="w-full h-full object-cover" />
           </div>
         </div>
       </div>
@@ -388,75 +388,75 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-5 sm:mb-9">
           <span className="block overflow-hidden">
             <span className="m1-s3-line opacity-0 block">
-              Its own <span className="italic text-white">place</span> in our lives.
+              Its own <span className="italic text-[#111111]">place</span> in our lives.
             </span>
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s3-card m1-s3-bg opacity-0 col-span-5 sm:col-span-2 aspect-[4/3.2] sm:aspect-[3/4.2] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={ceramicPlace} alt="Ceramic cup on a sunlit kitchen counter" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s3-card m1-s3-bg opacity-0 col-span-5 sm:col-span-2 aspect-[4/3.2] sm:aspect-[3/4.2] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={ceramicPlace} alt="Ceramic cup on a sunlit kitchen counter" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s3-card m1-s3-mg opacity-0 col-span-7 sm:col-span-4 aspect-[4/3.4] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={watchPlace} alt="Mechanical watch on a walnut bedside table" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s3-card m1-s3-mg opacity-0 col-span-7 sm:col-span-4 aspect-[4/3.4] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={watchPlace} alt="Mechanical watch on a walnut bedside table" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s3-card m1-s3-fg opacity-0 col-span-8 col-start-3 sm:col-span-6 sm:col-start-auto aspect-[16/11] overflow-hidden rounded-[10px] border border-white/15 bg-[#141414]">
-            <img src={headphonesPlace} alt="Over-ear headphones on a walnut study desk" className="w-full h-full object-cover grayscale contrast-[1.05]" />
+          <div className="m1-s3-card m1-s3-fg opacity-0 col-span-8 col-start-3 sm:col-span-6 sm:col-start-auto aspect-[16/11] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+            <img src={headphonesPlace} alt="Over-ear headphones on a walnut study desk" className="w-full h-full object-cover" />
           </div>
         </div>
       </div>
 
       {/* === SCENE 04: The Observation === */}
       <div className="m1-s4 opacity-0 absolute inset-0 flex items-center justify-center px-6 sm:px-12 text-center">
-        <p className="font-serif text-[clamp(2.15rem,5vw,4.35rem)] leading-[1.05] tracking-[-0.02em] text-[#F5F5F5] max-w-[20ch]">
+        <p className="font-serif text-[clamp(2.15rem,5vw,4.35rem)] leading-[1.05] tracking-[-0.02em] text-[#111111] max-w-[20ch]">
           Yet online, we often introduce them in{' '}
-          <span className="italic text-white">much the same way.</span>
+          <span className="italic text-[#111111]">much the same way.</span>
         </p>
       </div>
 
       {/* === PART B: Spatial Match-Cuts in ConventionalWebsite.tsx Zones === */}
 
       <div className="m1-s5 opacity-0 absolute inset-0 flex flex-col justify-start pt-14 sm:pt-20 px-6 sm:px-14 lg:px-20">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-white/90 mb-4">A name.</p>
+        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A name.</p>
         <OrdinaryNameFragment className="w-full max-w-[680px] grayscale" />
       </div>
 
       <div className="m1-s6 opacity-0 absolute inset-0 flex flex-col justify-center px-6 sm:px-14 lg:px-20">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-white/90 mb-4">A headline.</p>
+        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A headline.</p>
         <OrdinaryHeadlineFragment className="w-full max-w-[580px] grayscale" />
       </div>
 
       <div className="m1-s7 opacity-0 absolute inset-0 flex flex-col justify-center items-center md:items-end px-6 sm:px-14 lg:px-20">
         <div className="w-[min(86vw,460px)]">
-          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-white/90 mb-4">An image.</p>
+          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">An image.</p>
           <OrdinaryImageFragment className="w-full aspect-[4/3.6] grayscale" />
         </div>
       </div>
 
       <div className="m1-s8 opacity-0 absolute inset-0 flex flex-col justify-end pb-24 sm:pb-28 px-6 sm:px-14 lg:px-20">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-white/90 mb-4">
+        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
           A few reasons to choose.
         </p>
         <OrdinaryReasonsFragment className="w-full max-w-[540px] grayscale" />
       </div>
 
       <div className="m1-s9 opacity-0 absolute inset-0 flex flex-col justify-end items-start pb-16 sm:pb-24 px-6 sm:px-14 lg:px-20">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-white/90 mb-4">A button.</p>
+        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A button.</p>
         <OrdinaryButtonFragment className="grayscale" />
       </div>
 
       {/* === PART C: Pinned Standardized Callback Grid (Scenes 10–13) === */}
       <div className="absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12">
         <div className="relative h-20 sm:h-24 w-full max-w-[760px] mb-5 sm:mb-7 flex items-center justify-center text-center">
-          <p className="m1-s10-copy opacity-0 absolute font-serif text-[clamp(1.9rem,4vw,3.3rem)] text-[#F5F5F5]">
+          <p className="m1-s10-copy opacity-0 absolute font-serif text-[clamp(1.9rem,4vw,3.3rem)] text-[#111111]">
             It&apos;s familiar.
           </p>
-          <p className="m1-s11-copy opacity-0 absolute font-serif text-[clamp(1.9rem,4vw,3.3rem)] text-[#F5F5F5]">
+          <p className="m1-s11-copy opacity-0 absolute font-serif text-[clamp(1.9rem,4vw,3.3rem)] text-[#111111]">
             It works.
           </p>
-          <p className="m1-s12-copy opacity-0 absolute font-serif text-[clamp(1.75rem,3.6vw,3rem)] text-[#F5F5F5]">
+          <p className="m1-s12-copy opacity-0 absolute font-serif text-[clamp(1.75rem,3.6vw,3rem)] text-[#111111]">
             It helps us understand and choose.
           </p>
-          <p className="m1-s13-copy opacity-0 absolute font-serif text-[clamp(1.35rem,3vw,2.55rem)] leading-[1.12] text-[#F5F5F5] max-w-[30ch]">
+          <p className="m1-s13-copy opacity-0 absolute font-serif text-[clamp(1.35rem,3vw,2.55rem)] leading-[1.12] text-[#111111] max-w-[30ch]">
             When the same presentation is used for everything, different products can begin to feel
             alike.
           </p>
@@ -470,9 +470,9 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           ].map((card) => (
             <div
               key={card.cls}
-              className={`${card.cls} rounded-xl border p-2 sm:p-4 shadow-[0_20px_56px_rgba(0,0,0,0.45)] flex flex-col`}
+              className={`${card.cls} rounded-xl border border-black/15 p-2 sm:p-4 shadow-[0_20px_56px_rgba(0,0,0,0.08)] flex flex-col`}
             >
-              <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#141414] mb-2.5 sm:mb-3">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#E8E6DF] mb-2.5 sm:mb-3">
                 <img src={card.src} alt={card.alt} className="w-full h-full object-cover grayscale contrast-[1.05]" />
               </div>
               <div className="m1-cb-chrome opacity-0 space-y-1.5 sm:space-y-2">
@@ -490,9 +490,9 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       {/* === SCENE 14: The product changes. The formula stays. === */}
       <div className="m1-s14 opacity-0 absolute inset-0 flex items-center justify-center px-6 sm:px-12 text-center">
-        <h2 className="font-serif text-[clamp(2.5rem,6vw,5.25rem)] leading-[1.02] tracking-[-0.02em] text-[#F5F5F5] max-w-[16ch]">
+        <h2 className="font-serif text-[clamp(2.5rem,6vw,5.25rem)] leading-[1.02] tracking-[-0.02em] text-[#111111] max-w-[16ch]">
           <span className="block">The product changes.</span>
-          <span className="block italic text-white">The formula stays.</span>
+          <span className="block italic text-[#111111]">The formula stays.</span>
         </h2>
       </div>
     </div>

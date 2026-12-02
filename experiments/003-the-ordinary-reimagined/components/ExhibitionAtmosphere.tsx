@@ -123,7 +123,7 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
         mode === 'intro'
           ? {
               background:
-                'radial-gradient(ellipse 115% 78% at 50% 92%, #FAF8F3 0%, #F4EFE6 36%, rgba(140, 98, 57, 0.72) 72%, #574E44 100%)',
+                'linear-gradient(148deg, #FAF8F3 0%, #EFE6D8 46%, #E2D5C2 100%)',
             }
           : {
               background: 'linear-gradient(180deg, #0B0806 0%, #14100D 100%)',
@@ -137,28 +137,28 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       >
         {mode === 'intro' ? (
           <>
-            {/* Deep bronze-umber atmospheric crown at the top */}
+            {/* Sculptural diagonal warm-bronze light shaft from upper-right */}
             <div
-              className="absolute -top-[18%] -left-[10%] -right-[10%] h-[62vh] blur-3xl"
+              className="absolute -top-[22%] -right-[14%] w-[92vw] h-[118vh] blur-3xl"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(87, 78, 68, 0.78) 0%, rgba(140, 98, 57, 0.45) 48%, rgba(244, 239, 230, 0) 100%)',
+                  'linear-gradient(215deg, rgba(140, 98, 57, 0.28) 0%, rgba(140, 98, 57, 0.12) 38%, rgba(244, 239, 230, 0) 74%)',
               }}
             />
-            {/* Radiant ivory horizon bloom rising from the bottom center */}
+            {/* Soft warm-parchment & bronze radial bloom behind center-right */}
             <div
-              className="absolute -bottom-[24%] left-1/2 -translate-x-1/2 w-[110vw] h-[68vh] rounded-full blur-3xl"
+              className="absolute top-[12%] right-[8%] w-[62vw] h-[62vw] rounded-full blur-3xl"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 60%, #FAF8F3 0%, rgba(250, 248, 243, 0.85) 38%, rgba(244, 239, 230, 0) 75%)',
+                  'radial-gradient(circle, rgba(250, 248, 243, 0.72) 0%, rgba(140, 98, 57, 0.14) 48%, rgba(234, 225, 211, 0) 74%)',
               }}
             />
-            {/* Subtle warm-bronze side depth */}
+            {/* Architectural umber shadow grounding the lower-left */}
             <div
-              className="absolute top-[18%] -right-[12%] w-[52vw] h-[70vh] rounded-full blur-3xl"
+              className="absolute -bottom-[18%] -left-[14%] w-[72vw] h-[72vw] rounded-full blur-3xl"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(140, 98, 57, 0.34) 0%, rgba(140, 98, 57, 0) 72%)',
+                  'radial-gradient(circle, rgba(31, 27, 23, 0.16) 0%, rgba(87, 78, 68, 0.11) 42%, rgba(234, 225, 211, 0) 74%)',
               }}
             />
           </>
