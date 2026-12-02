@@ -1,13 +1,11 @@
 /**
- * ExhibitionAtmosphere — Architectural Chiaroscuro Light World (Intro & Outro)
+ * ExhibitionAtmosphere — Light-to-Dark Tonal Bookend Environment (Intro & Outro)
  *
- * Original 2D/2.5D light environment native to The Ordinary, Reimagined:
- * - Intro: Deep #0A0705 -> #14100D space pierced by a diagonal warm-amber light shaft
- *   grazing from upper-right toward lower-left.
- * - Outro: Same space opened and resolved — a wider, calmer warm-amber atmospheric wash.
- * - Canvas 2D living dust motes (~26 slow-drifting warm light motes, skipped for reducedMotion).
- * - Anti-banded 35mm film grain (opacity 0.06, mix-blend-soft-light).
- * - Subtle ±10px desktop pointer light-depth parallax (never distortion).
+ * - `mode === 'intro'`: Warm Daylight Editorial Paper (#FAF8F3 -> #F4EFE6 -> #EAE1D3)
+ *   with a soft diagonal morning-sunlight wash from upper-right and tactile paper grain.
+ * - `mode === 'outro'`: Warm Illuminated Umber Space (#0B0806 -> #14100D) opened by a
+ *   wide warm-amber atmospheric wash, ~24 Canvas 2D warm dust motes, and anti-banded film grain.
+ * - Subtle ±10px desktop pointer parallax on the light layer (skipped for reducedMotion).
  */
 
 import { useEffect, useRef } from 'react'
@@ -28,11 +26,10 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
   const lightLayerRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
-  // Subtle ±10px desktop pointer light parallax + Canvas 2D living dust motes
   useEffect(() => {
     if (reducedMotion) return
 
-    const canvas = canvasRef.current
+    const canvas = mode === 'outro' ? canvasRef.current : null
     const ctx = canvas?.getContext('2d') ?? null
 
     let width = window.innerWidth
@@ -52,15 +49,18 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
     resize()
     window.addEventListener('resize', resize)
 
-    const motes: Mote[] = Array.from({ length: 26 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.7 + Math.random() * 1.4,
-      vx: -0.08 - Math.random() * 0.14,
-      vy: 0.04 + Math.random() * 0.12,
-      alpha: 0.12 + Math.random() * 0.16,
-      phase: Math.random() * Math.PI * 2,
-    }))
+    const motes: Mote[] =
+      mode === 'outro'
+        ? Array.from({ length: 24 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 0.7 + Math.random() * 1.4,
+            vx: -0.08 - Math.random() * 0.14,
+            vy: 0.04 + Math.random() * 0.12,
+            alpha: 0.12 + Math.random() * 0.16,
+            phase: Math.random() * Math.PI * 2,
+          }))
+        : []
 
     let targetX = 0
     let targetY = 0
@@ -81,14 +81,12 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
     const tick = (now: number) => {
       const t = (now - start) / 1000
 
-      // Smooth ±10px light-shaft parallax
       currentX += (targetX - currentX) * 0.05
       currentY += (targetY - currentY) * 0.05
       if (lightLayerRef.current) {
         lightLayerRef.current.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`
       }
 
-      // Living dust motes catching the light shaft
       if (ctx) {
         ctx.clearRect(0, 0, width, height)
         for (const m of motes) {
@@ -115,26 +113,74 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       window.removeEventListener('pointermove', onPointerMove)
       window.cancelAnimationFrame(rafId)
     }
-  }, [reducedMotion])
+  }, [mode, reducedMotion])
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-b from-[#0A0705] via-[#120E0B] to-[#14100D]"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      style={
+        mode === 'intro'
+          ? {
+              background:
+                'linear-gradient(155deg, #FAF8F3 0%, #F4EFE6 54%, #EAE1D3 100%)',
+            }
+          : {
+              background: 'linear-gradient(180deg, #0B0806 0%, #14100D 100%)',
+            }
+      }
     >
-      {/* Architectural chiaroscuro space */}
+      {/* Living directional light layer */}
       <div
         ref={lightLayerRef}
         className={`${mode}-glow auren-ambient-breath opacity-0 absolute -inset-8 will-change-transform`}
-      />
+      >
+        {mode === 'intro' ? (
+          <>
+            {/* Soft diagonal morning-sunlight wash grazing upper-right -> lower-left */}
+            <div
+              className="absolute -top-[18%] -right-[10%] w-[85vw] h-[110vh] blur-3xl"
+              style={{
+                background:
+                  'linear-gradient(218deg, rgba(231, 183, 117, 0.24) 0%, rgba(140, 98, 57, 0.06) 44%, rgba(247, 244, 238, 0) 76%)',
+              }}
+            />
+            {/* Subtle warm shadow falloff at lower-left edge */}
+            <div
+              className="absolute -bottom-[14%] -left-[12%] w-[60vw] h-[60vw] rounded-full blur-3xl"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(140, 98, 57, 0.09) 0%, rgba(234, 225, 211, 0) 70%)',
+              }}
+            />
+          </>
+        ) : (
+          <>
+            {/* Serene, wide warm-amber atmospheric wash */}
+            <div
+              className="absolute inset-0 blur-3xl"
+              style={{
+                background:
+                  'radial-gradient(ellipse 84% 74% at 54% 46%, rgba(231, 183, 117, 0.2) 0%, rgba(140, 83, 36, 0.08) 48%, rgba(20, 16, 13, 0) 80%)',
+              }}
+            />
+          </>
+        )}
+      </div>
 
-      {/* Canvas 2D living dust motes */}
-      {!reducedMotion && (
+      {/* Canvas 2D warm dust motes (Outro) */}
+      {mode === 'outro' && !reducedMotion && (
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
       )}
 
-      {/* Anti-banded 35mm film grain */}
-      <svg className="absolute inset-0 w-full h-full opacity-[0.06] mix-blend-soft-light">
+      {/* Tactile paper / film grain */}
+      <svg
+        className={`absolute inset-0 w-full h-full ${
+          mode === 'intro'
+            ? 'opacity-[0.045] mix-blend-multiply'
+            : 'opacity-[0.06] mix-blend-soft-light'
+        }`}
+      >
         <filter id={`${mode}-film-grain`}>
           <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
         </filter>

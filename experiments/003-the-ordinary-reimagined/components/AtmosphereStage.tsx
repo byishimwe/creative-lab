@@ -1,8 +1,9 @@
 /**
  * AtmosphereStage — Persistent 2D / 2.5D Environment
  *
- * Maintains tonal continuity across Intro, Monologue 01, Ordinary Website,
- * Scroll Distortion, Breaking, Interlude, Monologue 02, Extraordinary Website, and Outro.
+ * Maintains tonal continuity across the light-to-dark arc:
+ * - Warm editorial ivory (#F7F4EE) across Intro, Monologue 01, Ordinary Reveal, Stillness, and Distortion
+ * - Deep obsidian-umber (#14100D) across Breaking, Interlude, Monologue 02, Extraordinary, and Outro
  */
 
 import { useExperienceStore } from '../experienceStore'
@@ -10,7 +11,9 @@ import { useExperienceStore } from '../experienceStore'
 export function AtmosphereStage() {
   const currentState = useExperienceStore((s) => s.currentState)
 
-  const isConventional =
+  const isLightWorld =
+    currentState === 'intro' ||
+    currentState === 'monologue1' ||
     currentState === 'ordinary-reveal' ||
     currentState === 'ordinary-stillness' ||
     currentState === 'distortion'
@@ -24,7 +27,7 @@ export function AtmosphereStage() {
       aria-hidden="true"
       className="fixed inset-0 z-0 overflow-hidden bg-[#14100D] pointer-events-none"
     >
-      {/* Base deep-espresso tonal gradient present across Intro / Monologues / Interlude / Outro */}
+      {/* Base deep-espresso tonal gradient present across Interlude / Monologue 02 / Outro */}
       <div
         className="absolute inset-0 transition-opacity duration-700"
         style={{
@@ -33,11 +36,11 @@ export function AtmosphereStage() {
         }}
       />
 
-      {/* Conventional warm-ivory canvas */}
+      {/* Warm-ivory editorial canvas (Intro -> Monologue 01 -> Ordinary -> Distortion) */}
       <div
         className="absolute inset-0 transition-opacity duration-700"
         style={{
-          opacity: isConventional ? 1 : isBreaking ? 0.2 : 0,
+          opacity: isLightWorld ? 1 : isBreaking ? 0.2 : 0,
           backgroundColor: '#F7F4EE',
         }}
       />
