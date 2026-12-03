@@ -507,7 +507,7 @@ export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsitePr
             <button
               type="button"
               onClick={handleNavClick}
-              className="group inline-flex items-center px-6 py-3 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] hover:bg-[#3A332C] active:scale-[0.985] transition-[background-color,transform] duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+              className="group inline-flex items-center px-6 py-3 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] hover:bg-[#111111] active:bg-[#0A0A0A] active:scale-[0.985] transition-[background-color,transform] duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
             >
               <span>Shop the Lamp</span>
             </button>
