@@ -152,40 +152,40 @@ export function Interlude({ progressRef }: InterludeProps) {
       />
 
       {/* Scattered, multi-orientation specimen composition of all 5 authentic Ordinary fragments */}
-      <div className="relative w-full max-w-[1100px] grid grid-cols-12 gap-3 sm:gap-5 items-center mb-6 sm:mb-9">
-        <div className="interlude-piece interlude-item opacity-0 col-span-6 md:col-span-4 flex flex-col items-start -rotate-3 md:-translate-y-4 md:translate-x-4">
-          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+      <div className="relative w-full max-w-[1040px] grid grid-cols-12 gap-2.5 sm:gap-4 items-center mb-4 sm:mb-6">
+        <div className="interlude-piece interlude-item opacity-0 col-span-6 md:col-span-4 flex flex-col items-start -rotate-2">
+          <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
             01 · Name
           </span>
-          <OrdinaryNameFragment className="!px-7 !py-3" />
+          <OrdinaryNameFragment className="!px-6 !py-2.5" />
         </div>
 
-        <div className="interlude-piece interlude-item opacity-0 col-span-6 md:col-span-4 md:col-start-9 flex flex-col items-end rotate-[2.5deg] md:translate-y-3">
-          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+        <div className="interlude-piece interlude-item opacity-0 col-span-6 md:col-span-5 md:col-start-8 flex flex-col items-end rotate-[1.8deg]">
+          <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
             05 · Action
           </span>
-          <OrdinaryButtonFragment className="justify-end" />
+          <OrdinaryButtonFragment className="justify-end scale-90 origin-right" />
         </div>
 
-        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-6 rotate-[-1.8deg] md:-translate-x-2">
-          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-6 rotate-[-1.2deg]">
+          <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
             02 · Headline
           </span>
-          <OrdinaryHeadlineFragment className="w-full !py-4 sm:!py-6" />
+          <OrdinaryHeadlineFragment className="w-full !py-3.5 sm:!py-5" />
         </div>
 
-        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-5 md:col-start-8 rotate-[2.4deg] md:-translate-y-4">
-          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-5 md:col-start-8 rotate-[1.6deg]">
+          <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
             03 · Image
           </span>
-          <OrdinaryImageFragment className="w-full aspect-[4/3] md:aspect-[4/3.6] max-h-[165px] md:max-h-[290px]" />
+          <OrdinaryImageFragment className="w-full aspect-[4/3] md:aspect-[4/3.2] max-h-[140px] md:max-h-[220px]" />
         </div>
 
-        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-7 md:col-start-3 rotate-[1.4deg] md:-translate-y-2">
-          <span className="block mb-1.5 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
+        <div className="interlude-piece interlude-item opacity-0 col-span-12 md:col-span-8 md:col-start-3 rotate-[0.8deg]">
+          <span className="block mb-1 text-[10px] uppercase tracking-[0.22em] text-[#E7B775]/55">
             04 · Reasons
           </span>
-          <OrdinaryReasonsFragment className="w-full !py-3.5 sm:!py-5" />
+          <OrdinaryReasonsFragment className="w-full !py-3 sm:!py-4" />
         </div>
       </div>
 
