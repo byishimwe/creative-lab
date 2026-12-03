@@ -100,7 +100,25 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           .fromTo('.m1-s1-mg', { y: 26 }, { y: 10, duration: 0.095, ease: 'none' }, 0.005)
           .fromTo('.m1-s1-bg', { y: -6 }, { y: -22, duration: 0.095, ease: 'none' }, 0.005)
       }
-      tl.to('.m1-s1', { opacity: 0, y: -14, duration: 0.022 }, 0.092)
+      if (reducedMotion) {
+        tl.to('.m1-s1', { opacity: 0, duration: 0.022 }, 0.092)
+      } else {
+        tl.to(
+          '.m1-s1-line',
+          { yPercent: -105, opacity: 0, duration: 0.02, stagger: 0.004, ease: 'power2.in' },
+          0.092
+        ).to(
+          ['.m1-s1-card-1', '.m1-s1-card-2', '.m1-s1-card-3'],
+          {
+            opacity: 0,
+            clipPath: 'inset(0% 0% 14% 0% round 6px)',
+            duration: 0.022,
+            stagger: 0.004,
+            ease: 'power2.in',
+          },
+          0.092
+        )
+      }
 
       // Scene 02 — Purpose (0.115 -> 0.228)
       tl.fromTo(
@@ -128,7 +146,25 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           .fromTo('.m1-s2-mg', { y: 26 }, { y: 10, duration: 0.095, ease: 'none' }, 0.118)
           .fromTo('.m1-s2-bg', { y: -6 }, { y: -22, duration: 0.095, ease: 'none' }, 0.118)
       }
-      tl.to('.m1-s2', { opacity: 0, y: -14, duration: 0.022 }, 0.204)
+      if (reducedMotion) {
+        tl.to('.m1-s2', { opacity: 0, duration: 0.022 }, 0.204)
+      } else {
+        tl.to(
+          '.m1-s2-line',
+          { yPercent: -105, opacity: 0, duration: 0.02, stagger: 0.004, ease: 'power2.in' },
+          0.204
+        ).to(
+          '.m1-s2-card',
+          {
+            opacity: 0,
+            clipPath: 'inset(0% 0% 14% 0% round 6px)',
+            duration: 0.022,
+            stagger: 0.004,
+            ease: 'power2.in',
+          },
+          0.204
+        )
+      }
 
       // Scene 03 — Everyday Place (0.228 -> 0.34)
       tl.fromTo(
@@ -156,7 +192,25 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           .fromTo('.m1-s3-mg', { y: 26 }, { y: 10, duration: 0.095, ease: 'none' }, 0.23)
           .fromTo('.m1-s3-bg', { y: -6 }, { y: -22, duration: 0.095, ease: 'none' }, 0.23)
       }
-      tl.to('.m1-s3', { opacity: 0, y: -14, duration: 0.022 }, 0.316)
+      if (reducedMotion) {
+        tl.to('.m1-s3', { opacity: 0, duration: 0.022 }, 0.316)
+      } else {
+        tl.to(
+          '.m1-s3-line',
+          { yPercent: -105, opacity: 0, duration: 0.02, stagger: 0.004, ease: 'power2.in' },
+          0.316
+        ).to(
+          '.m1-s3-card',
+          {
+            opacity: 0,
+            clipPath: 'inset(0% 0% 14% 0% round 6px)',
+            duration: 0.022,
+            stagger: 0.004,
+            ease: 'power2.in',
+          },
+          0.316
+        )
+      }
 
       // ================================================================
       // PART B — TIGHT EDITORIAL MONTAGE (0.34 -> 0.68)
