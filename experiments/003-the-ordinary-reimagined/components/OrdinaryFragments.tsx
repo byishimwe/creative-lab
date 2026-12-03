@@ -116,10 +116,9 @@ export function OrdinaryButtonFragment({
     <div className={`inline-flex flex-wrap items-center gap-4 sm:gap-5 ${className}`}>
       <Tag
         {...(interactive ? { type: 'button' as const } : {})}
-        className={`-rotate-2 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full border border-[#F7F4EE]/15 bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] shadow-[0_18px_42px_rgba(0,0,0,0.28)] ${interactivePrimary}`}
+        className={`-rotate-2 inline-flex items-center px-7 py-3.5 rounded-full border border-[#F7F4EE]/15 bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] shadow-[0_18px_42px_rgba(0,0,0,0.28)] ${interactivePrimary}`}
       >
-        <span>Shop the Lamp</span>
-        <span aria-hidden="true">→</span>
+        Shop the Lamp
       </Tag>
       <Tag
         {...(interactive ? { type: 'button' as const } : {})}
