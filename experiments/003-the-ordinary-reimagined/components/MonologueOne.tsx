@@ -225,45 +225,66 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
         0.342
       ).to('.m1-s4', { opacity: 0, y: -14, duration: 0.022 }, 0.394)
 
-      // Scene 05 — A name (0.412 -> 0.470)
-      tl.fromTo(
-        '.m1-s5',
-        { opacity: 0, clipPath: 'inset(0% 100% 0% 0% round 12px)' },
-        { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.022, ease: EDITORIAL_OUT },
-        0.412
-      ).to('.m1-s5', { opacity: 0, clipPath: 'inset(0% 0% 100% 0% round 12px)', duration: 0.018 }, 0.454)
+      // Scene 05 — A name (right-aligned: 0.410 -> 0.468)
+      if (reducedMotion) {
+        tl.fromTo('.m1-s5', { opacity: 0 }, { opacity: 1, duration: 0.022 }, 0.41)
+          .to('.m1-s5', { opacity: 0, duration: 0.018 }, 0.454)
+      } else {
+        tl.set('.m1-s5', { opacity: 1 }, 0.41)
+          .fromTo('.m1-s5-label', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.018, ease: EDITORIAL_OUT }, 0.41)
+          .fromTo('.m1-s5-card', { opacity: 0, x: 18, scale: 0.97 }, { opacity: 1, x: 0, scale: 1, duration: 0.022, ease: EDITORIAL_OUT }, 0.418)
+          .to('.m1-s5-label', { opacity: 0, y: -8, duration: 0.016, ease: 'power2.in' }, 0.452)
+          .to('.m1-s5-card', { opacity: 0, x: -10, y: -10, duration: 0.018, ease: 'power2.in' }, 0.454)
+      }
 
-      // Scene 06 — A headline (overlaps at 0.462 -> 0.522)
-      tl.fromTo(
-        '.m1-s6',
-        { opacity: 0, clipPath: 'inset(100% 0% 0% 0% round 12px)' },
-        { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.022, ease: EDITORIAL_OUT },
-        0.462
-      ).to('.m1-s6', { opacity: 0, clipPath: 'inset(0% 100% 0% 0% round 12px)', duration: 0.018 }, 0.506)
+      // Scene 06 — A headline (left-aligned, overlaps at 0.460 -> 0.520)
+      if (reducedMotion) {
+        tl.fromTo('.m1-s6', { opacity: 0 }, { opacity: 1, duration: 0.022 }, 0.46)
+          .to('.m1-s6', { opacity: 0, duration: 0.018 }, 0.506)
+      } else {
+        tl.set('.m1-s6', { opacity: 1 }, 0.46)
+          .fromTo('.m1-s6-label', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.018, ease: EDITORIAL_OUT }, 0.46)
+          .fromTo('.m1-s6-card', { opacity: 0, x: -18, scale: 0.97 }, { opacity: 1, x: 0, scale: 1, duration: 0.022, ease: EDITORIAL_OUT }, 0.468)
+          .to('.m1-s6-label', { opacity: 0, y: -8, duration: 0.016, ease: 'power2.in' }, 0.504)
+          .to('.m1-s6-card', { opacity: 0, x: 10, y: -10, duration: 0.018, ease: 'power2.in' }, 0.506)
+      }
 
-      // Scene 07 — An image (overlaps at 0.514 -> 0.576)
-      tl.fromTo(
-        '.m1-s7',
-        { opacity: 0, scale: 1.04, clipPath: 'inset(0% 0% 0% 100% round 12px)' },
-        { opacity: 1, scale: 1, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.022, ease: EDITORIAL_OUT },
-        0.514
-      ).to('.m1-s7', { opacity: 0, scale: 0.98, clipPath: 'inset(100% 0% 0% 0% round 12px)', duration: 0.018 }, 0.56)
+      // Scene 07 — An image (center, overlaps at 0.512 -> 0.574)
+      if (reducedMotion) {
+        tl.fromTo('.m1-s7', { opacity: 0 }, { opacity: 1, duration: 0.022 }, 0.512)
+          .to('.m1-s7', { opacity: 0, duration: 0.018 }, 0.56)
+      } else {
+        tl.set('.m1-s7', { opacity: 1 }, 0.512)
+          .fromTo('.m1-s7-label', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.018, ease: EDITORIAL_OUT }, 0.512)
+          .fromTo('.m1-s7-card', { opacity: 0, y: 16, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.022, ease: EDITORIAL_OUT }, 0.52)
+          .to('.m1-s7-label', { opacity: 0, y: -8, duration: 0.016, ease: 'power2.in' }, 0.558)
+          .to('.m1-s7-card', { opacity: 0, y: -12, duration: 0.018, ease: 'power2.in' }, 0.56)
+      }
 
-      // Scene 08 — A few reasons to choose (overlaps at 0.568 -> 0.628)
-      tl.fromTo(
-        '.m1-s8',
-        { opacity: 0, clipPath: 'inset(0% 0% 100% 0% round 12px)' },
-        { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 0.022, ease: EDITORIAL_OUT },
-        0.568
-      ).to('.m1-s8', { opacity: 0, clipPath: 'inset(0% 100% 0% 0% round 12px)', duration: 0.018 }, 0.612)
+      // Scene 08 — A few reasons to choose (right-aligned, overlaps at 0.566 -> 0.626)
+      if (reducedMotion) {
+        tl.fromTo('.m1-s8', { opacity: 0 }, { opacity: 1, duration: 0.022 }, 0.566)
+          .to('.m1-s8', { opacity: 0, duration: 0.018 }, 0.612)
+      } else {
+        tl.set('.m1-s8', { opacity: 1 }, 0.566)
+          .fromTo('.m1-s8-label', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.018, ease: EDITORIAL_OUT }, 0.566)
+          .fromTo('.m1-s8-card', { opacity: 0, x: 18, scale: 0.97 }, { opacity: 1, x: 0, scale: 1, duration: 0.022, ease: EDITORIAL_OUT }, 0.574)
+          .to('.m1-s8-label', { opacity: 0, y: -8, duration: 0.016, ease: 'power2.in' }, 0.61)
+          .to('.m1-s8-card', { opacity: 0, x: -10, y: -10, duration: 0.018, ease: 'power2.in' }, 0.612)
+      }
 
-      // Scene 09 — A button (overlaps at 0.620 -> 0.680)
-      tl.fromTo(
-        '.m1-s9',
-        { opacity: 0, y: 14, scale: 0.97, pointerEvents: 'none' },
-        { opacity: 1, y: 0, scale: 1, pointerEvents: 'auto', duration: 0.022, ease: EDITORIAL_OUT },
-        0.62
-      ).to('.m1-s9', { opacity: 0, y: -10, pointerEvents: 'none', duration: 0.018 }, 0.664)
+      // Scene 09 — A button (center, overlaps at 0.618 -> 0.680)
+      if (reducedMotion) {
+        tl.fromTo('.m1-s9', { opacity: 0, pointerEvents: 'none' }, { opacity: 1, pointerEvents: 'auto', duration: 0.022 }, 0.618)
+          .to('.m1-s9', { opacity: 0, pointerEvents: 'none', duration: 0.018 }, 0.664)
+      } else {
+        tl.set('.m1-s9', { opacity: 1, pointerEvents: 'auto' }, 0.618)
+          .fromTo('.m1-s9-label', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.018, ease: EDITORIAL_OUT }, 0.618)
+          .fromTo('.m1-s9-card', { opacity: 0, y: 16, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.022, ease: EDITORIAL_OUT }, 0.626)
+          .to('.m1-s9-label', { opacity: 0, y: -8, duration: 0.016, ease: 'power2.in' }, 0.662)
+          .to('.m1-s9-card', { opacity: 0, y: -12, duration: 0.018, ease: 'power2.in' }, 0.664)
+          .set('.m1-s9', { pointerEvents: 'none' }, 0.68)
+      }
 
       // ================================================================
       // PART C — PIN & VISIBLY CLAMP INTO UNIFORMITY (0.68 -> 1.00)
@@ -537,39 +558,39 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       <div className="m1-s5 opacity-0 absolute inset-0 flex flex-col justify-start items-end pt-24 sm:pt-[22vh] px-8 sm:pr-[16%]">
         <div className="-rotate-3 flex flex-col items-end">
-          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A name.</p>
-          <OrdinaryNameFragment className="grayscale" />
+          <p className="m1-s5-label opacity-0 font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A name.</p>
+          <OrdinaryNameFragment className="m1-s5-card opacity-0 grayscale" />
         </div>
       </div>
 
       <div className="m1-s6 opacity-0 absolute inset-0 flex flex-col justify-center items-start px-6 sm:px-20">
         <div className="rotate-[-2.5deg] w-full max-w-[560px]">
-          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
+          <p className="m1-s6-label opacity-0 font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
             A headline.
           </p>
-          <OrdinaryHeadlineFragment className="w-full grayscale" />
+          <OrdinaryHeadlineFragment className="m1-s6-card opacity-0 w-full grayscale" />
         </div>
       </div>
 
       <div className="m1-s7 opacity-0 absolute inset-0 flex flex-col justify-center items-center px-6 sm:px-14">
         <div className="rotate-[2.5deg] w-[min(86vw,460px)]">
-          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">An image.</p>
-          <OrdinaryImageFragment className="w-full aspect-[4/3.6] grayscale" />
+          <p className="m1-s7-label opacity-0 font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">An image.</p>
+          <OrdinaryImageFragment className="m1-s7-card opacity-0 w-full aspect-[4/3.6] grayscale" />
         </div>
       </div>
 
       <div className="m1-s8 opacity-0 absolute inset-0 flex flex-col justify-end items-end pb-20 sm:pb-28 px-6 sm:px-20">
         <div className="rotate-[1.8deg] w-full max-w-[520px]">
-          <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
+          <p className="m1-s8-label opacity-0 font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">
             A few reasons to choose.
           </p>
-          <OrdinaryReasonsFragment className="w-full grayscale" />
+          <OrdinaryReasonsFragment className="m1-s8-card opacity-0 w-full grayscale" />
         </div>
       </div>
 
       <div className="m1-s9 opacity-0 absolute inset-0 flex flex-col justify-center items-center px-6 sm:px-14">
-        <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-5">A button.</p>
-        <OrdinaryButtonFragment interactive className="grayscale justify-center" />
+        <p className="m1-s9-label opacity-0 font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-5">A button.</p>
+        <OrdinaryButtonFragment interactive className="m1-s9-card opacity-0 grayscale justify-center" />
       </div>
 
       {/* === PART C: Pinned Standardized Callback Grid (Scenes 10–13) === */}
