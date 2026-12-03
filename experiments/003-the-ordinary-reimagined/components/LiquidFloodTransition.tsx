@@ -1,20 +1,19 @@
 /**
- * LiquidFloodTransition — Scroll-Driven Dark Umber Liquid Flood (p = 0.50 -> 0.70)
+ * LiquidFloodTransition — WebGL/GLSL 2D Glossy Dark Umber Liquid Pour (p = 0.50 -> 0.685)
  *
- * Pure 2D SVG fluid wave (zero WebGL, 60fps):
- * - Phase 1 (0.50 -> 0.61): Dark umber liquid (#18130F -> #14100D -> #0F0C0A) pours down
- *   over the live ConventionalWebsite with an asymmetric glossy meniscus, soft dark drop shadow,
- *   and luminous #E7B775 amber-gold rim, organically uncovering "But what if...?" clipped inside.
- * - Phase 2 (0.61 -> 0.645): Full #14100D coverage holds "But what if...?" in quiet stillness.
- * - Phase 3 (0.645 -> 0.70): "But what if...?" fades out while the liquid drains downward
- *   off the bottom of the screen to reveal MonologueTwo underneath.
- * - Cleanly bidirectional: scrolling back up reverses every phase seamlessly.
+ * - Phase 1 (0.50 -> 0.60): Full-viewport transparent WebGL shader pours viscous dark umber (#14100D)
+ *   over live ConventionalWebsite with broad asymmetric lobes, downward drop shadow (#0E0A07),
+ *   wet glossy bevel, and slope-modulated #E7B775 specular rim.
+ * - Phase 2 (0.60 -> 0.655): At 100% #14100D coverage, "But what if...?" rises cleanly inside a
+ *   tight overflow-hidden mask (crisp Instrument Serif italic #E7B775, zero glow).
+ * - Phase 3 (0.655 -> 0.685): "But what if...?" tucks cleanly upward into its mask while the
+ *   solid #14100D overlay hands off seamlessly to AtmosphereStage and MonologueTwo (p = 0.67 -> 0.89).
  */
 
-import { useEffect, useId, useRef, type MutableRefObject } from 'react'
+import { useEffect, useRef, type MutableRefObject } from 'react'
+import * as THREE from 'three'
 
 interface LiquidFloodTransitionProps {
-  /** Global normalized scroll progress ref (0..1) */
   scrollProgressRef: MutableRefObject<number>
   reducedMotion: boolean
 }
@@ -28,204 +27,213 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t)
 }
 
-/**
- * Sample an asymmetric, heavy 4-harmonic organic wave across [0, width]
- * and convert to a smooth Catmull-Rom -> cubic-bezier SVG path string.
- */
-function buildWaveEdge(
-  width: number,
-  baseY: number,
-  amplitude: number,
-  phase: number,
-  invertProfile: boolean
-): { edgePath: string; firstY: number; lastY: number } {
-  const segments = 10
-  const pts: Array<[number, number]> = []
+const VERTEX_SHADER = /* glsl */ `
+  void main() {
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`
 
-  for (let i = 0; i <= segments; i++) {
-    const u = i / segments
-    const x = u * width
+const FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
 
-    // Asymmetric 4-harmonic profile matching the heavy right-of-center glossy droop
-    const h1 = Math.sin(u * Math.PI * 1.15 - 0.35 + phase * 0.45) * 0.48
-    const h2 = Math.sin(u * Math.PI * 2.4 + 1.05 - phase * 0.7) * 0.28
-    const h3 = Math.sin(u * Math.PI * 3.8 - 0.8 + phase * 0.95) * 0.14
-    const h4 = Math.cos(u * Math.PI * 5.2 + 0.4 - phase * 0.55) * 0.06
-    // Heavy central-right pool weight (matching reference mockup's deep lower-center lobe)
-    const lobe = Math.exp(-Math.pow((u - 0.58) / 0.22, 2)) * 0.72
-    const leftShoulder = Math.exp(-Math.pow((u - 0.24) / 0.2, 2)) * 0.26
+  uniform float uPour;
+  uniform float uPhase;
+  uniform float uVel;
+  uniform vec2 uResolution;
 
-    const offset = (h1 + h2 + h3 + h4 + lobe + leftShoulder) * amplitude
-    const y = baseY + (invertProfile ? -offset : offset)
-    pts.push([x, y])
+  float waveY(float x) {
+    float baseY = mix(1.14, -0.14, uPour);
+    float env = sin(uPour * 3.14159265);
+    float amp = (0.085 + 0.032 * uVel) * env;
+
+    // 2-3 broad asymmetric lobes: heavy central-right droop + gentle left shoulder
+    float w1 = sin(x * 3.4 - 0.35 + uPhase * 0.42) * 0.34;
+    float w2 = cos(x * 5.8 + 0.85 - uPhase * 0.58) * 0.16;
+    float lobe = exp(-pow((x - 0.58) / 0.21, 2.0)) * 0.78;
+    float shoulder = exp(-pow((x - 0.22) / 0.19, 2.0)) * 0.28;
+
+    return baseY - (w1 + w2 + lobe + shoulder) * amp;
   }
 
-  let d = `M ${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)]
-    const p1 = pts[i]
-    const p2 = pts[i + 1]
-    const p3 = pts[Math.min(pts.length - 1, i + 2)]
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uResolution;
+    float wY = waveY(uv.x);
+    float d = uv.y - wY;
 
-    const cp1x = p1[0] + (p2[0] - p0[0]) / 6
-    const cp1y = p1[1] + (p2[1] - p0[1]) / 6
-    const cp2x = p2[0] - (p3[0] - p1[0]) / 6
-    const cp2y = p2[1] - (p3[1] - p1[1]) / 6
+    // Below the lip: soft dark drop shadow cast onto ConventionalWebsite
+    float shadowAlpha = smoothstep(-0.085, 0.0, d) * 0.42;
+    vec3 shadowCol = vec3(14.0 / 255.0, 10.0 / 255.0, 7.0 / 255.0);
 
-    d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`
+    // Inside the lip: curved meniscus normal & lighting
+    float eps = 0.003;
+    float dw = (waveY(uv.x + eps) - waveY(uv.x - eps)) / (2.0 * eps);
+    float dPos = max(0.0, d);
+    float dh = (smoothstep(0.0, 0.075, dPos + 0.004) - smoothstep(0.0, 0.075, max(0.0, dPos - 0.004))) * 125.0;
+    vec3 N = normalize(vec3(-dw * 0.45, -dh * 0.12, 1.0));
+    vec3 L = normalize(vec3(0.18, 0.82, 0.54));
+    float ndl = clamp(dot(N, L), 0.0, 1.0);
+
+    vec3 umber = vec3(20.0 / 255.0, 16.0 / 255.0, 13.0 / 255.0); // #14100D
+    vec3 glossCol = vec3(1.0, 240.0 / 255.0, 214.0 / 255.0);     // rgba(255, 240, 214)
+    vec3 rimCol = vec3(231.0 / 255.0, 183.0 / 255.0, 117.0 / 255.0); // #E7B775
+
+    float edgeVis = smoothstep(0.005, 0.04, uPour) * (1.0 - smoothstep(0.94, 0.995, uPour));
+
+    // Wet glossy bevel highlight just inside the lip (d ~ 0.012 - 0.032)
+    float bevelBand = smoothstep(0.008, 0.018, d) * (1.0 - smoothstep(0.022, 0.036, d));
+    float bevelMask = bevelBand * (0.45 + 0.55 * ndl) * 0.14 * edgeVis;
+
+    // Specular warm amber-gold rim hugging the curved lip (d ~ 0.002 - 0.010)
+    float rimBand = smoothstep(0.0005, 0.0035, d) * (1.0 - smoothstep(0.0055, 0.0115, d));
+    float slopeGlint = 0.5 + 0.5 * ndl;
+    float rimMask = rimBand * slopeGlint * 0.82 * edgeVis;
+
+    vec3 liquidCol = mix(umber, glossCol, bevelMask);
+    liquidCol = mix(liquidCol, rimCol, rimMask);
+
+    float aa = 1.5 / max(1.0, uResolution.y);
+    float liquidMask = smoothstep(-aa, aa, d);
+
+    vec3 finalCol = mix(shadowCol, liquidCol, liquidMask);
+    float finalAlpha = mix(shadowAlpha, 1.0, liquidMask);
+
+    gl_FragColor = vec4(finalCol, finalAlpha);
   }
-
-  return {
-    edgePath: d,
-    firstY: pts[0][1],
-    lastY: pts[pts.length - 1][1],
-  }
-}
+`
 
 export function LiquidFloodTransition({
   scrollProgressRef,
   reducedMotion,
 }: LiquidFloodTransitionProps) {
-  const uid = useId().replace(/:/g, '')
-  const clipId = `liquid-flood-clip-${uid}`
-  const gradId = `liquid-umber-grad-${uid}`
-  const shadowId = `liquid-drop-shadow-${uid}`
-
-  const svgRef = useRef<SVGSVGElement>(null)
-  const bodyPathRef = useRef<SVGPathElement>(null)
-  const clipPathRef = useRef<SVGPathElement>(null)
-  const rimPathRef = useRef<SVGPathElement>(null)
-  const glossPathRef = useRef<SVGPathElement>(null)
-  const promptRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const promptLineRef = useRef<HTMLParagraphElement>(null)
   const reducedVeilRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    let rafId = 0
-    let vw = window.innerWidth
-    let vh = window.innerHeight
+    if (reducedMotion) {
+      let rafId = 0
+      const tickReduced = () => {
+        const p = scrollProgressRef.current
+        const fadeIn = smoothstep(0.5, 0.58, p)
+        const fadeOut = 1 - smoothstep(0.655, 0.685, p)
+        const veilOpacity = fadeIn * fadeOut
+        const promptIn = smoothstep(0.58, 0.615, p)
+        const promptOut = 1 - smoothstep(0.655, 0.68, p)
 
-    const syncViewport = () => {
-      vw = Math.max(1, window.innerWidth)
-      vh = Math.max(1, window.innerHeight)
-      if (svgRef.current) {
-        svgRef.current.setAttribute('viewBox', `0 0 ${vw} ${vh}`)
+        if (reducedVeilRef.current) {
+          reducedVeilRef.current.style.opacity = veilOpacity.toFixed(3)
+        }
+        if (promptLineRef.current) {
+          promptLineRef.current.style.opacity = (promptIn * promptOut).toFixed(3)
+        }
+        rafId = window.requestAnimationFrame(tickReduced)
       }
+      rafId = window.requestAnimationFrame(tickReduced)
+      return () => window.cancelAnimationFrame(rafId)
     }
 
-    syncViewport()
-    window.addEventListener('resize', syncViewport, { passive: true })
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    })
+    renderer.setClearColor(0x000000, 0)
+
+    const scene = new THREE.Scene()
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+
+    const uniforms = {
+      uPour: { value: 0 },
+      uPhase: { value: 0 },
+      uVel: { value: 0 },
+      uResolution: { value: new THREE.Vector2(1, 1) },
+    }
+
+    const geometry = new THREE.PlaneGeometry(2, 2)
+    const material = new THREE.ShaderMaterial({
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: FRAGMENT_SHADER,
+      uniforms,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    })
+
+    const quad = new THREE.Mesh(geometry, material)
+    scene.add(quad)
+
+    const syncSize = () => {
+      const vw = Math.max(1, window.innerWidth)
+      const vh = Math.max(1, window.innerHeight)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      renderer.setPixelRatio(dpr)
+      renderer.setSize(vw, vh, false)
+      uniforms.uResolution.value.set(vw * dpr, vh * dpr)
+    }
+
+    syncSize()
+    window.addEventListener('resize', syncSize, { passive: true })
 
     let smoothedP = scrollProgressRef.current
     let smoothedVel = 0
-    let wavePhase = 0
+    let phase = 0
     let lastTime = performance.now()
+    let rafId = 0
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
       lastTime = now
 
       const targetP = scrollProgressRef.current
-
-      if (reducedMotion) {
-        const fadeIn = smoothstep(0.5, 0.56, targetP)
-        const fadeOut = 1 - smoothstep(0.65, 0.7, targetP)
-        const veilOpacity = fadeIn * fadeOut
-        const promptOpacity = smoothstep(0.53, 0.58, targetP) * (1 - smoothstep(0.64, 0.68, targetP))
-
-        if (reducedVeilRef.current) {
-          reducedVeilRef.current.style.opacity = veilOpacity.toFixed(3)
-        }
-        if (promptRef.current) {
-          promptRef.current.style.opacity = promptOpacity.toFixed(3)
-        }
-
-        rafId = window.requestAnimationFrame(tick)
-        return
-      }
-
       const prevP = smoothedP
-      smoothedP += (targetP - smoothedP) * 0.16
+      smoothedP += (targetP - smoothedP) * 0.18
       const instVel = Math.abs(smoothedP - prevP) / dt
       smoothedVel += (Math.min(1.8, instVel * 3.2) - smoothedVel) * 0.12
-      wavePhase += dt * (0.45 + smoothedVel * 1.4)
+      phase += dt * (0.45 + smoothedVel * 1.4)
 
       const p = smoothedP
-      const margin = Math.max(140, vh * 0.22)
+      // Phase 1: Pour (0.50 -> 0.60), then hold at 1.0 across Phase 2 & 3
+      const pourRaw = clamp01((p - 0.5) / 0.1)
+      const pourEased = pourRaw * pourRaw * (3 - 2 * pourRaw)
 
-      let bodyD = ''
-      let rimD = ''
-      let rimOpacity = 0
-      let shadowOpacity = 0
-      let promptOpacity = 0
+      uniforms.uPour.value = pourEased
+      uniforms.uPhase.value = phase
+      uniforms.uVel.value = smoothedVel
+      renderer.render(scene, camera)
 
-      if (p < 0.61) {
-        // Phase 1 — Pour down (0.50 -> 0.61)
-        const pourT = clamp01((p - 0.5) / 0.11)
-        const easedPour = pourT * pourT * (3 - 2 * pourT)
-        const baseY = -margin + easedPour * (vh + margin * 2.15)
-
-        // Lush wave while pouring, settling calmly flat at 0% and 100%
-        const envelope = Math.sin(pourT * Math.PI)
-        const amp = (vh * 0.085 + vh * 0.045 * smoothedVel) * envelope
-
-        const { edgePath } = buildWaveEdge(vw, baseY, amp, wavePhase, false)
-        bodyD = `${edgePath} L ${vw.toFixed(1)},-60 L 0,-60 Z`
-        rimD = edgePath
-        rimOpacity = smoothstep(0.01, 0.08, pourT) * (1 - smoothstep(0.88, 1.0, pourT))
-        shadowOpacity = rimOpacity
-        // Prompt sits inside the dark pool and is naturally uncovered by the clipPath
-        promptOpacity = smoothstep(0.32, 0.5, pourT)
-      } else if (p < 0.645) {
-        // Phase 2 — Still beat (0.61 -> 0.645): full #14100D coverage
-        bodyD = `M 0,-20 L ${vw.toFixed(1)},-20 L ${vw.toFixed(1)},${(vh + 20).toFixed(1)} L 0,${(vh + 20).toFixed(1)} Z`
-        rimD = ''
-        rimOpacity = 0
-        shadowOpacity = 0
-        promptOpacity = 1
-      } else {
-        // Phase 3 — Drain down into MonologueTwo (0.645 -> 0.70)
-        const drainT = clamp01((p - 0.645) / 0.055)
-        const easedDrain = drainT * drainT * (3 - 2 * drainT)
-        const baseY = -margin * 0.85 + easedDrain * (vh + margin * 2.0)
-
-        const envelope = Math.sin(drainT * Math.PI)
-        const amp = (vh * 0.095 + vh * 0.035 * smoothedVel) * envelope
-
-        const { edgePath } = buildWaveEdge(vw, baseY, amp, wavePhase, true)
-        bodyD = `${edgePath} L ${vw.toFixed(1)},${(vh + 60).toFixed(1)} L 0,${(vh + 60).toFixed(1)} Z`
-        rimD = edgePath
-        rimOpacity =
-          smoothstep(0.02, 0.14, drainT) * (1 - smoothstep(0.82, 1.0, drainT)) * 0.8
-        shadowOpacity = 0
-        promptOpacity = 1 - smoothstep(0.0, 0.45, drainT)
-      }
-
-      if (bodyPathRef.current) {
-        bodyPathRef.current.setAttribute('d', bodyD)
-        bodyPathRef.current.style.filter = shadowOpacity > 0.01 ? `url(#${shadowId})` : 'none'
-      }
-      if (clipPathRef.current) {
-        clipPathRef.current.setAttribute('d', bodyD)
-      }
-      if (rimPathRef.current) {
-        rimPathRef.current.setAttribute('d', rimD)
-        rimPathRef.current.style.opacity = (rimOpacity * 0.78).toFixed(3)
-      }
-      if (glossPathRef.current) {
-        glossPathRef.current.setAttribute('d', rimD)
-        glossPathRef.current.style.opacity = rimOpacity.toFixed(3)
-      }
-      if (promptRef.current) {
-        promptRef.current.style.opacity = promptOpacity.toFixed(3)
+      // "But what if...?" masked baseline rise (0.60 -> 0.655) and tuck-up exit (0.655 -> 0.685)
+      if (promptLineRef.current) {
+        if (p < 0.6) {
+          promptLineRef.current.style.opacity = '0'
+          promptLineRef.current.style.transform = 'translate3d(0, 108%, 0)'
+        } else if (p < 0.655) {
+          const riseT = smoothstep(0.6, 0.625, p)
+          const yPct = (1 - riseT) * 108
+          promptLineRef.current.style.opacity = riseT.toFixed(3)
+          promptLineRef.current.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`
+        } else {
+          const exitT = smoothstep(0.655, 0.685, p)
+          const yPct = -exitT * 105
+          promptLineRef.current.style.opacity = (1 - exitT).toFixed(3)
+          promptLineRef.current.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`
+        }
       }
 
       rafId = window.requestAnimationFrame(tick)
     }
 
     rafId = window.requestAnimationFrame(tick)
+
     return () => {
       window.cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', syncViewport)
+      window.removeEventListener('resize', syncSize)
+      geometry.dispose()
+      material.dispose()
+      renderer.dispose()
     }
   }, [scrollProgressRef, reducedMotion])
 
@@ -235,15 +243,12 @@ export function LiquidFloodTransition({
         aria-hidden="true"
         className="fixed inset-0 z-30 pointer-events-none flex items-center justify-center"
       >
-        <div
-          ref={reducedVeilRef}
-          className="absolute inset-0 bg-[#14100D] opacity-0"
-        />
-        <div
-          ref={promptRef}
-          className="relative z-10 px-6 text-center opacity-0"
-        >
-          <p className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775]">
+        <div ref={reducedVeilRef} className="absolute inset-0 bg-[#14100D] opacity-0" />
+        <div className="relative z-10 px-6 text-center overflow-hidden pb-[0.14em]">
+          <p
+            ref={promptLineRef}
+            className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775] opacity-0"
+          >
             But what if...?
           </p>
         </div>
@@ -255,75 +260,16 @@ export function LiquidFloodTransition({
     <div
       data-liquid-flood
       aria-hidden="true"
-      className="fixed inset-0 z-30 pointer-events-none overflow-hidden"
+      className="fixed inset-0 z-30 pointer-events-none overflow-hidden flex items-center justify-center"
     >
-      <svg
-        ref={svgRef}
-        className="absolute inset-0 w-full h-full overflow-visible"
-        preserveAspectRatio="none"
-      >
-        <defs>
-          {/* Viscous dark umber vertical depth gradient */}
-          <linearGradient id={gradId} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#14100D" />
-            <stop offset="70%" stopColor="#14100D" />
-            <stop offset="100%" stopColor="#100C0A" />
-          </linearGradient>
-
-          {/* Soft dark drop shadow cast downward onto the light Ordinary website */}
-          <filter id={shadowId} x="-10%" y="-10%" width="120%" height="135%">
-            <feDropShadow
-              dx="0"
-              dy="14"
-              stdDeviation="16"
-              floodColor="#0E0A07"
-              floodOpacity="0.42"
-            />
-          </filter>
-
-          {/* Clip path matching the exact liquid body shape */}
-          <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
-            <path ref={clipPathRef} d="" />
-          </clipPath>
-        </defs>
-
-        {/* Viscous dark umber liquid body */}
-        <path ref={bodyPathRef} d="" fill={`url(#${gradId})`} />
-
-        {/* Subtle glossy inner bevel just above the rim */}
-        <path
-          ref={glossPathRef}
-          d=""
-          fill="none"
-          stroke="rgba(255, 240, 214, 0.18)"
-          strokeWidth="6"
-          strokeLinecap="round"
-          transform="translate(0, -3)"
-          style={{ opacity: 0 }}
-        />
-
-        {/* Crisp 2px warm amber-gold rim */}
-        <path
-          ref={rimPathRef}
-          d=""
-          fill="none"
-          stroke="#E7B775"
-          strokeWidth="2"
-          strokeLinecap="round"
-          style={{ opacity: 0 }}
-        />
-      </svg>
-
-      {/* "But what if...?" clipped strictly inside the dark liquid pool */}
-      <div
-        className="absolute inset-0 flex items-center justify-center px-6 text-center"
-        style={{ clipPath: `url(#${clipId})` }}
-      >
-        <div ref={promptRef} className="opacity-0">
-          <p className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775]">
-            But what if...?
-          </p>
-        </div>
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
+      <div className="relative z-10 px-6 text-center overflow-hidden pb-[0.14em]">
+        <p
+          ref={promptLineRef}
+          className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775] opacity-0 will-change-transform"
+        >
+          But what if...?
+        </p>
       </div>
     </div>
   )
