@@ -84,7 +84,7 @@ export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsitePr
             '.conv-label',
             { opacity: 0, y: 8 },
             { opacity: 1, y: 0, duration: 0.44, ease: 'power2.out' },
-            '-=0.22'
+            '-=0.12'
           )
           .fromTo(
             '.conv-headline-line',
@@ -468,12 +468,12 @@ export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsitePr
             className="conv-headline-wrap relative mb-3 sm:mb-5"
           >
             <h1 className="font-serif text-[clamp(2.25rem,4.7vw,4.35rem)] leading-[0.98] tracking-[-0.02em] text-[#1F1B17]">
-              <span className="block overflow-hidden pb-0.5">
+              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
                 <span className="conv-headline-line conv-reveal opacity-0 block">
                   A little more light
                 </span>
               </span>
-              <span className="block overflow-hidden pb-1">
+              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
                 <span className="conv-headline-line conv-reveal opacity-0 block">
                   for everyday living.
                 </span>
