@@ -77,28 +77,28 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
       )
         .fromTo(
           '.m1-s1-card-1',
-          { opacity: 0, clipPath: 'inset(14% 0% 14% 0% round 10px)' },
-          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.034, ease: EDITORIAL_OUT },
+          { opacity: 0, clipPath: 'inset(14% 0% 14% 0% round 6px)' },
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 0.034, ease: EDITORIAL_OUT },
           0.008
         )
         .fromTo(
           '.m1-s1-card-2',
-          { opacity: 0, clipPath: 'inset(12% 0% 12% 0% round 10px)' },
-          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.036, ease: EDITORIAL_OUT },
+          { opacity: 0, clipPath: 'inset(12% 0% 12% 0% round 6px)' },
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 0.036, ease: EDITORIAL_OUT },
           0.014
         )
         .fromTo(
           '.m1-s1-card-3',
-          { opacity: 0, clipPath: 'inset(16% 0% 16% 0% round 10px)' },
-          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 10px)', duration: 0.034, ease: EDITORIAL_OUT },
+          { opacity: 0, clipPath: 'inset(16% 0% 16% 0% round 6px)' },
+          { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 0.034, ease: EDITORIAL_OUT },
           0.02
         )
-        .fromTo('.m1-s1 img', { scale: 1.07 }, { scale: 1.0, duration: 0.088, ease: 'none' }, 0.01)
 
       if (!reducedMotion) {
-        tl.fromTo('.m1-s1-fg', { y: 36 }, { y: -36, duration: 0.095, ease: 'none' }, 0.005)
-          .fromTo('.m1-s1-mg', { y: 18 }, { y: -18, duration: 0.095, ease: 'none' }, 0.005)
-          .fromTo('.m1-s1-bg', { y: -12 }, { y: 14, duration: 0.095, ease: 'none' }, 0.005)
+        tl.fromTo('.m1-s1 img', { scale: 1.0 }, { scale: 1.045, duration: 0.088, ease: 'none' }, 0.01)
+          .fromTo('.m1-s1-fg', { y: 12 }, { y: -10, duration: 0.095, ease: 'none' }, 0.005)
+          .fromTo('.m1-s1-mg', { y: 26 }, { y: 10, duration: 0.095, ease: 'none' }, 0.005)
+          .fromTo('.m1-s1-bg', { y: -6 }, { y: -22, duration: 0.095, ease: 'none' }, 0.005)
       }
       tl.to('.m1-s1', { opacity: 0, y: -14, duration: 0.022 }, 0.092)
 
@@ -111,22 +111,22 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
       )
         .fromTo(
           '.m1-s2-card',
-          { opacity: 0, clipPath: 'inset(14% 0% 14% 0% round 10px)' },
+          { opacity: 0, clipPath: 'inset(14% 0% 14% 0% round 6px)' },
           {
             opacity: 1,
-            clipPath: 'inset(0% 0% 0% 0% round 10px)',
+            clipPath: 'inset(0% 0% 0% 0% round 6px)',
             duration: 0.034,
             stagger: 0.008,
             ease: EDITORIAL_OUT,
           },
           0.122
         )
-        .fromTo('.m1-s2 img', { scale: 1.06 }, { scale: 1.0, duration: 0.088, ease: 'none' }, 0.122)
 
       if (!reducedMotion) {
-        tl.fromTo('.m1-s2-fg', { y: 34 }, { y: -34, duration: 0.095, ease: 'none' }, 0.118)
-          .fromTo('.m1-s2-mg', { y: 16 }, { y: -18, duration: 0.095, ease: 'none' }, 0.118)
-          .fromTo('.m1-s2-bg', { y: -12 }, { y: 14, duration: 0.095, ease: 'none' }, 0.118)
+        tl.fromTo('.m1-s2 img', { scale: 1.0 }, { scale: 1.045, duration: 0.088, ease: 'none' }, 0.122)
+          .fromTo('.m1-s2-fg', { y: 12 }, { y: -10, duration: 0.095, ease: 'none' }, 0.118)
+          .fromTo('.m1-s2-mg', { y: 26 }, { y: 10, duration: 0.095, ease: 'none' }, 0.118)
+          .fromTo('.m1-s2-bg', { y: -6 }, { y: -22, duration: 0.095, ease: 'none' }, 0.118)
       }
       tl.to('.m1-s2', { opacity: 0, y: -14, duration: 0.022 }, 0.204)
 
@@ -139,22 +139,22 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
       )
         .fromTo(
           '.m1-s3-card',
-          { opacity: 0, clipPath: 'inset(12% 0% 12% 0% round 10px)' },
+          { opacity: 0, clipPath: 'inset(12% 0% 12% 0% round 6px)' },
           {
             opacity: 1,
-            clipPath: 'inset(0% 0% 0% 0% round 10px)',
+            clipPath: 'inset(0% 0% 0% 0% round 6px)',
             duration: 0.034,
             stagger: 0.008,
             ease: EDITORIAL_OUT,
           },
           0.235
         )
-        .fromTo('.m1-s3 img', { scale: 1.06 }, { scale: 1.0, duration: 0.088, ease: 'none' }, 0.235)
 
       if (!reducedMotion) {
-        tl.fromTo('.m1-s3-fg', { y: 34 }, { y: -34, duration: 0.095, ease: 'none' }, 0.23)
-          .fromTo('.m1-s3-mg', { y: 18 }, { y: -16, duration: 0.095, ease: 'none' }, 0.23)
-          .fromTo('.m1-s3-bg', { y: -12 }, { y: 14, duration: 0.095, ease: 'none' }, 0.23)
+        tl.fromTo('.m1-s3 img', { scale: 1.0 }, { scale: 1.045, duration: 0.088, ease: 'none' }, 0.235)
+          .fromTo('.m1-s3-fg', { y: 12 }, { y: -10, duration: 0.095, ease: 'none' }, 0.23)
+          .fromTo('.m1-s3-mg', { y: 26 }, { y: 10, duration: 0.095, ease: 'none' }, 0.23)
+          .fromTo('.m1-s3-bg', { y: -6 }, { y: -22, duration: 0.095, ease: 'none' }, 0.23)
       }
       tl.to('.m1-s3', { opacity: 0, y: -14, duration: 0.022 }, 0.316)
 
@@ -406,7 +406,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       {/* === SCENE 01: Character — Watch dominant (~50%), Ceramic midground, Headphones tight vertical === */}
       <div className="m1-s1 absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12">
-        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-5 sm:mb-9 max-w-[20ch]">
+        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-10 sm:mb-12 max-w-[20ch]">
           <span className="block overflow-hidden">
             <span className="m1-s1-line opacity-0 block">Every product has its own</span>
           </span>
@@ -415,13 +415,13 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s1-card-1 m1-s1-mg opacity-0 col-span-5 sm:col-span-4 aspect-[4/3] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s1-card-1 m1-s1-mg opacity-0 col-span-5 sm:col-span-4 aspect-[4/3] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={ceramicCharacter} alt="Sculptural stoneware coffee cup" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s1-card-2 m1-s1-fg opacity-0 col-span-7 sm:col-span-6 aspect-[4/3.6] sm:aspect-[4/3.3] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s1-card-2 m1-s1-fg opacity-0 col-span-7 sm:col-span-6 aspect-[4/3.6] sm:aspect-[4/3.3] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={watchCharacter} alt="Minimalist mechanical wristwatch" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s1-card-3 m1-s1-bg opacity-0 col-span-6 col-start-4 sm:col-span-2 sm:col-start-auto aspect-[4/3] sm:aspect-[3/4.4] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s1-card-3 m1-s1-bg opacity-0 col-span-6 col-start-4 sm:col-span-2 sm:col-start-auto aspect-[4/3] sm:aspect-[3/4.4] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={headphonesCharacter} alt="Anodized aluminum over-ear headphones" className="w-full h-full object-cover" />
           </div>
         </div>
@@ -429,7 +429,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       {/* === SCENE 02: Purpose — Ceramic dominant (~50%), Headphones midground, Watch tight === */}
       <div className="m1-s2 absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12">
-        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-5 sm:mb-9">
+        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-10 sm:mb-12">
           <span className="block overflow-hidden">
             <span className="m1-s2-line opacity-0 block">
               Its own <span className="italic text-[#111111]">purpose.</span>
@@ -437,13 +437,13 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s2-card m1-s2-fg opacity-0 col-span-7 sm:col-span-6 aspect-[16/11] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s2-card m1-s2-fg opacity-0 col-span-7 sm:col-span-6 aspect-[16/11] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={ceramicPurpose} alt="Pouring warm coffee into a stoneware cup" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s2-card m1-s2-bg opacity-0 col-span-5 sm:col-span-3 aspect-[4/4.2] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s2-card m1-s2-bg opacity-0 col-span-5 sm:col-span-3 aspect-[4/4.2] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={watchPurpose} alt="Winding a mechanical wristwatch" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s2-card m1-s2-mg opacity-0 col-span-6 col-start-4 sm:col-span-3 sm:col-start-auto aspect-[4/3.2] sm:aspect-[4/3.6] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s2-card m1-s2-mg opacity-0 col-span-6 col-start-4 sm:col-span-3 sm:col-start-auto aspect-[4/3.2] sm:aspect-[4/3.6] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={headphonesPurpose} alt="Putting on minimalist over-ear headphones" className="w-full h-full object-cover" />
           </div>
         </div>
@@ -451,7 +451,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       {/* === SCENE 03: Everyday Place — Headphones dominant (~50%), Watch midground, Ceramic tight === */}
       <div className="m1-s3 absolute inset-0 flex flex-col items-center justify-center px-5 sm:px-12">
-        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-5 sm:mb-9">
+        <p className="font-serif text-[clamp(1.85rem,4.6vw,3.95rem)] leading-[1.06] tracking-[-0.02em] text-center mb-10 sm:mb-12">
           <span className="block overflow-hidden">
             <span className="m1-s3-line opacity-0 block">
               Its own <span className="italic text-[#111111]">place</span> in our lives.
@@ -459,13 +459,13 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           </span>
         </p>
         <div className="w-full max-w-[1080px] grid grid-cols-12 gap-3 sm:gap-5 items-center">
-          <div className="m1-s3-card m1-s3-bg opacity-0 col-span-5 sm:col-span-2 aspect-[4/3.2] sm:aspect-[3/4.2] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s3-card m1-s3-bg opacity-0 col-span-5 sm:col-span-2 aspect-[4/3.2] sm:aspect-[3/4.2] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={ceramicPlace} alt="Ceramic cup on a sunlit kitchen counter" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s3-card m1-s3-mg opacity-0 col-span-7 sm:col-span-4 aspect-[4/3.4] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s3-card m1-s3-mg opacity-0 col-span-7 sm:col-span-4 aspect-[4/3.4] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={watchPlace} alt="Mechanical watch on a walnut bedside table" className="w-full h-full object-cover" />
           </div>
-          <div className="m1-s3-card m1-s3-fg opacity-0 col-span-8 col-start-3 sm:col-span-6 sm:col-start-auto aspect-[16/11] overflow-hidden rounded-[10px] border border-black/10 bg-[#EAE8E1]">
+          <div className="m1-s3-card m1-s3-fg opacity-0 col-span-8 col-start-3 sm:col-span-6 sm:col-start-auto aspect-[16/11] overflow-hidden rounded-[6px] border border-black/10 bg-[#EAE8E1]">
             <img src={headphonesPlace} alt="Over-ear headphones on a walnut study desk" className="w-full h-full object-cover" />
           </div>
         </div>
