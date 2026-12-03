@@ -69,8 +69,8 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return
-      targetX = ((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1) * 10
-      targetY = ((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1) * 10
+      targetX = ((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1) * 12
+      targetY = ((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1) * 12
     }
 
     window.addEventListener('pointermove', onPointerMove, { passive: true })
@@ -84,7 +84,16 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       currentX += (targetX - currentX) * 0.05
       currentY += (targetY - currentY) * 0.05
       if (lightLayerRef.current) {
-        lightLayerRef.current.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`
+        if (mode === 'intro') {
+          const breathPhase = (t / 16) * Math.PI * 2
+          const breathX = Math.sin(breathPhase) * 1.5
+          const breathY = Math.cos(breathPhase * 0.85) * 1.1
+          const breathOpacity = 1 - 0.03 * (0.5 - 0.5 * Math.cos(breathPhase))
+          lightLayerRef.current.style.transform = `translate3d(calc(${currentX.toFixed(2)}px + ${breathX.toFixed(2)}%), calc(${currentY.toFixed(2)}px + ${breathY.toFixed(2)}%), 0)`
+          lightLayerRef.current.style.opacity = breathOpacity.toFixed(3)
+        } else {
+          lightLayerRef.current.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`
+        }
       }
 
       if (ctx) {
@@ -122,8 +131,7 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       style={
         mode === 'intro'
           ? {
-              background:
-                'linear-gradient(148deg, #FAF8F3 0%, #EFE6D8 46%, #E2D5C2 100%)',
+              backgroundColor: '#F4F3EF',
             }
           : {
               background: 'linear-gradient(180deg, #0B0806 0%, #14100D 100%)',
@@ -133,48 +141,80 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       {/* Living directional light layer */}
       <div
         ref={lightLayerRef}
-        className={`${mode}-glow auren-ambient-breath opacity-0 absolute -inset-8 will-change-transform`}
+        className={`${mode}-glow opacity-0 absolute -inset-12 will-change-transform`}
       >
         {mode === 'intro' ? (
           <>
-            {/* Sculptural diagonal warm-bronze light shaft from upper-right */}
+            {/* Primary diagonal window light shaft (-28deg) from upper-left across center-right */}
             <div
-              className="absolute -top-[22%] -right-[14%] w-[92vw] h-[118vh] blur-3xl"
+              className="absolute -top-[28%] left-[8%] w-[64vw] h-[155vh] pointer-events-none"
               style={{
+                transform: 'rotate(-28deg)',
+                filter: 'blur(40px)',
                 background:
-                  'linear-gradient(215deg, rgba(140, 98, 57, 0.28) 0%, rgba(140, 98, 57, 0.12) 38%, rgba(244, 239, 230, 0) 74%)',
+                  'linear-gradient(90deg, rgba(252, 251, 248, 0) 0%, rgba(252, 251, 248, 0.78) 22%, rgba(248, 246, 241, 0.85) 55%, rgba(252, 251, 248, 0) 100%)',
               }}
             />
-            {/* Soft warm-parchment & bronze radial bloom behind center-right */}
+            {/* Secondary softer daylight wash */}
             <div
-              className="absolute top-[12%] right-[8%] w-[62vw] h-[62vw] rounded-full blur-3xl"
+              className="absolute -top-[18%] left-[26%] w-[48vw] h-[145vh] pointer-events-none"
               style={{
+                transform: 'rotate(-28deg)',
+                filter: 'blur(48px)',
                 background:
-                  'radial-gradient(circle, rgba(250, 248, 243, 0.72) 0%, rgba(140, 98, 57, 0.14) 48%, rgba(234, 225, 211, 0) 74%)',
+                  'linear-gradient(90deg, rgba(252, 251, 248, 0) 0%, rgba(252, 251, 248, 0.52) 45%, rgba(248, 246, 241, 0) 100%)',
               }}
             />
-            {/* Architectural umber shadow grounding the lower-left */}
+            {/* Muted stone-shadow mullion bands angled at -28deg */}
             <div
-              className="absolute -bottom-[18%] -left-[14%] w-[72vw] h-[72vw] rounded-full blur-3xl"
+              className="absolute -top-[22%] left-[22%] w-[4.5vw] min-w-[36px] h-[150vh] pointer-events-none"
               style={{
-                background:
-                  'radial-gradient(circle, rgba(31, 27, 23, 0.16) 0%, rgba(87, 78, 68, 0.11) 42%, rgba(234, 225, 211, 0) 74%)',
+                transform: 'rotate(-28deg)',
+                filter: 'blur(34px)',
+                backgroundColor: 'rgba(196, 188, 174, 0.28)',
+              }}
+            />
+            <div
+              className="absolute top-[18%] -left-[6%] w-[85vw] h-[3.8vh] min-h-[28px] pointer-events-none"
+              style={{
+                transform: 'rotate(-28deg)',
+                filter: 'blur(36px)',
+                backgroundColor: 'rgba(196, 188, 174, 0.24)',
+              }}
+            />
+            <div
+              className="absolute top-[46%] -left-[8%] w-[95vw] h-[3.2vh] min-h-[24px] pointer-events-none"
+              style={{
+                transform: 'rotate(-28deg)',
+                filter: 'blur(38px)',
+                backgroundColor: 'rgba(196, 188, 174, 0.22)',
               }}
             />
           </>
         ) : null}
       </div>
 
+      {/* Subtle architectural room-corner depth shading on far left and right edges */}
+      {mode === 'intro' && (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(31, 27, 23, 0.045) 0%, rgba(31, 27, 23, 0) 12%, rgba(31, 27, 23, 0) 88%, rgba(31, 27, 23, 0.045) 100%)',
+          }}
+        />
+      )}
+
       {/* Canvas 2D warm dust motes (Outro) */}
       {mode === 'outro' && !reducedMotion && (
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
       )}
 
-      {/* Tactile paper / film grain */}
+      {/* Tactile plaster / film grain */}
       <svg
         className={`absolute inset-0 w-full h-full ${
           mode === 'intro'
-            ? 'opacity-[0.045] mix-blend-multiply'
+            ? 'opacity-[0.02] mix-blend-multiply'
             : 'opacity-[0.06] mix-blend-soft-light'
         }`}
       >
