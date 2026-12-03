@@ -72,6 +72,7 @@ function ExperienceStage() {
   const [showPaper3D, setShowPaper3D] = useState(false)
   const [showBreaking, setShowBreaking] = useState(false)
   const [showInterlude, setShowInterlude] = useState(false)
+  const [interludeMeasureOnly, setInterludeMeasureOnly] = useState(false)
   const [showMonologue2, setShowMonologue2] = useState(false)
   const [showExtraordinary, setShowExtraordinary] = useState(currentState === 'final')
 
@@ -97,7 +98,8 @@ function ExperienceStage() {
       const nextShowBreak = p >= 0.62 && p < 0.655
       const nextShowInterlude = reducedMotion
         ? p >= 0.648 && p < 0.75
-        : p >= 0.735 && p < 0.755
+        : p >= 0.49 && p < 0.755
+      const nextMeasureOnly = !reducedMotion && p < 0.735
       const nextShowM2 = p >= 0.735 && p < 0.915
       const nextShowExtra = p >= 0.89
 
@@ -106,6 +108,7 @@ function ExperienceStage() {
       setShowPaper3D((prev) => (prev === nextShowPaper3D ? prev : nextShowPaper3D))
       setShowBreaking((prev) => (prev === nextShowBreak ? prev : nextShowBreak))
       setShowInterlude((prev) => (prev === nextShowInterlude ? prev : nextShowInterlude))
+      setInterludeMeasureOnly((prev) => (prev === nextMeasureOnly ? prev : nextMeasureOnly))
       setShowMonologue2((prev) => (prev === nextShowM2 ? prev : nextShowM2))
       setShowExtraordinary((prev) => (prev === nextShowExtra ? prev : nextShowExtra))
 
@@ -202,7 +205,9 @@ function ExperienceStage() {
       )}
       {showPaper3D && <PaperCrumple3D scrollProgressRef={scrollProgressRef} />}
       {showBreaking && <Breaking progressRef={breakingProgressRef} />}
-      {showInterlude && <Interlude progressRef={interludeProgressRef} />}
+      {showInterlude && (
+        <Interlude progressRef={interludeProgressRef} hiddenForMeasure={interludeMeasureOnly} />
+      )}
       {showMonologue2 && (
         <MonologueTwo progressRef={monologue2ProgressRef} reducedMotion={reducedMotion} />
       )}

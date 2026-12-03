@@ -157,7 +157,7 @@ export async function buildOrdinaryPaperTexture(
         ctx.fillText(link.textContent?.trim() || '', lr.left, lr.top + lr.height / 2)
       })
 
-      const cartBtn = header.querySelector('[aria-label="Shopping bag"]')
+      const cartBtn = header.querySelector('[aria-label="Shopping cart"]')
       if (cartBtn) {
         const cr = cartBtn.getBoundingClientRect()
         const cs = getComputedStyle(cartBtn)
@@ -315,7 +315,45 @@ export async function buildOrdinaryPaperTexture(
 /**
  * Build the back-face texture matching the #14100D Interlude composition.
  */
-export async function buildInterludePaperTexture(): Promise<THREE.CanvasTexture> {
+function getElementRotation(el: Element): number {
+  const s = getComputedStyle(el)
+  let angle = 0
+  if (s.rotate && s.rotate !== 'none') {
+    const deg = parseFloat(s.rotate)
+    if (!Number.isNaN(deg)) angle += (deg * Math.PI) / 180
+  }
+  if (s.transform && s.transform !== 'none') {
+    const m = new DOMMatrix(s.transform)
+    angle += Math.atan2(m.b, m.a)
+  }
+  return angle
+}
+
+function drawCardBox(
+  ctx: CanvasRenderingContext2D,
+  el: HTMLElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const s = getComputedStyle(el)
+  const radius = parseFloat(s.borderRadius) || 0
+  drawRoundedRect(ctx, x, y, w, h, radius)
+  if (s.backgroundColor && s.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+    ctx.fillStyle = s.backgroundColor
+    ctx.fill()
+  }
+  if (parseFloat(s.borderWidth) > 0) {
+    ctx.strokeStyle = s.borderColor
+    ctx.lineWidth = parseFloat(s.borderWidth)
+    ctx.stroke()
+  }
+}
+
+export async function buildInterludePaperTexture(
+  interludeRoot: HTMLElement | null
+): Promise<THREE.CanvasTexture> {
   await document.fonts.ready
   const lampImg = await loadImage(ordinaryLampHeroUrl)
 
@@ -346,85 +384,215 @@ export async function buildInterludePaperTexture(): Promise<THREE.CanvasTexture>
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, vw, vh)
 
-  // Central "But what if...?"
-  ctx.fillStyle = '#E7B775'
-  ctx.font = `italic 400 ${Math.max(30, Math.min(48, vw * 0.036))}px "Instrument Serif", Georgia, serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('But what if...?', vw * 0.5, vh * 0.5)
-  ctx.textAlign = 'left'
+  if (!interludeRoot) {
+    const tex = new THREE.CanvasTexture(canvas)
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.needsUpdate = true
+    return tex
+  }
 
-  // 1. A name. (upper-left)
-  ctx.fillStyle = 'rgba(242, 229, 210, 0.7)'
-  ctx.font = '400 16px "Instrument Serif", Georgia, serif'
-  ctx.fillText('A name.', vw * 0.08, vh * 0.09)
-  ctx.fillStyle = '#F7F4EE'
-  drawRoundedRect(ctx, vw * 0.08, vh * 0.12, 116, 46, 23)
-  ctx.fill()
-  ctx.fillStyle = '#1F1B17'
-  ctx.font = '500 22px "Instrument Sans", sans-serif'
-  ctx.fillText('Auren', vw * 0.08 + 28, vh * 0.12 + 23)
+  // 1. Central "But what if...?" (.interlude-beat p)
+  const beatP = interludeRoot.querySelector<HTMLElement>('.interlude-beat p')
+  if (beatP) {
+    const br = beatP.getBoundingClientRect()
+    const bs = getComputedStyle(beatP)
+    ctx.fillStyle = bs.color
+    ctx.font = getCanvasFont(bs)
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'center'
+    ctx.fillText(
+      beatP.textContent?.trim() || 'But what if...?',
+      br.left + br.width / 2,
+      br.top + br.height / 2
+    )
+    ctx.textAlign = 'left'
+  }
 
-  // 2. An image. (upper-right)
-  const imgW = Math.min(275, vw * 0.24)
-  const imgH = imgW * 0.9
-  const imgX = vw * 0.91 - imgW
-  const imgY = vh * 0.1
-  ctx.fillStyle = 'rgba(242, 229, 210, 0.7)'
-  ctx.font = '400 16px "Instrument Serif", Georgia, serif'
-  ctx.fillText('An image.', imgX, imgY - 16)
-  drawImageCover(ctx, lampImg, imgX, imgY, imgW, imgH, 24)
+  // 2. Each .interlude-piece rotated to match its live DOM transform
+  interludeRoot.querySelectorAll<HTMLElement>('.interlude-piece').forEach((piece) => {
+    const pr = piece.getBoundingClientRect()
+    if (pr.width === 0 || pr.height === 0) return
+    const angle = getElementRotation(piece)
+    const cx = pr.left + pr.width / 2
+    const cy = pr.top + pr.height / 2
+    const pw = piece.offsetWidth
+    const ph = piece.offsetHeight
 
-  // 3. A headline. (mid-left)
-  const hlX = vw * 0.05
-  const hlY = vh * 0.34
-  ctx.fillStyle = 'rgba(242, 229, 210, 0.7)'
-  ctx.fillText('A headline.', hlX, hlY - 16)
-  ctx.fillStyle = '#F7F4EE'
-  drawRoundedRect(ctx, hlX, hlY, Math.min(340, vw * 0.32), 130, 24)
-  ctx.fill()
-  ctx.fillStyle = '#1F1B17'
-  ctx.font = '400 28px "Instrument Serif", Georgia, serif'
-  ctx.fillText('A little more light', hlX + 24, hlY + 52)
-  ctx.fillText('for everyday living.', hlX + 24, hlY + 86)
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(angle)
+    ctx.translate(-pw / 2, -ph / 2)
 
-  // 4. A few reasons to choose. (lower-right)
-  const rsW = Math.min(380, vw * 0.34)
-  const rsX = vw * 0.94 - rsW
-  const rsY = vh * 0.7
-  ctx.fillStyle = 'rgba(242, 229, 210, 0.7)'
-  ctx.font = '400 16px "Instrument Serif", Georgia, serif'
-  ctx.fillText('A few reasons to choose.', rsX, rsY - 16)
-  ctx.fillStyle = '#F7F4EE'
-  drawRoundedRect(ctx, rsX, rsY, rsW, 118, 24)
-  ctx.fill()
-  ctx.fillStyle = '#574E44'
-  ctx.font = '400 13px "Instrument Sans", sans-serif'
-  ctx.fillText('Auren brings warm, comfortable illumination', rsX + 22, rsY + 34)
-  ctx.fillText('to bedside tables and living spaces.', rsX + 22, rsY + 54)
-  ctx.fillStyle = '#8C6239'
-  ctx.fillText('★★★★★  4.7 Customer Rating', rsX + 22, rsY + 90)
+    const toLocal = (el: HTMLElement) => {
+      let lx = 0
+      let ly = 0
+      let cur: HTMLElement | null = el
+      while (cur && cur !== piece) {
+        lx += cur.offsetLeft
+        ly += cur.offsetTop
+        cur = cur.offsetParent as HTMLElement | null
+      }
+      return { x: lx, y: ly, w: el.offsetWidth, h: el.offsetHeight }
+    }
 
-  // 5. A button. (lower-left)
-  const btX = vw * 0.1
-  const btY = vh * 0.8
-  ctx.fillStyle = 'rgba(242, 229, 210, 0.7)'
-  ctx.font = '400 16px "Instrument Serif", Georgia, serif'
-  ctx.fillText('A button.', btX, btY - 18)
-  ctx.fillStyle = '#221E1A'
-  ctx.strokeStyle = 'rgba(247, 244, 238, 0.2)'
-  drawRoundedRect(ctx, btX, btY, 138, 42, 21)
-  ctx.fill()
-  ctx.stroke()
-  ctx.fillStyle = '#F7F4EE'
-  ctx.font = '500 12px "Instrument Sans", sans-serif'
-  ctx.fillText('Shop the Lamp', btX + 24, btY + 21)
+    const label = piece.querySelector<HTMLElement>('p')
+    if (label && !label.closest('.rounded-\\[26px\\]')) {
+      const lbox = toLocal(label)
+      const ls = getComputedStyle(label)
+      ctx.fillStyle = ls.color
+      ctx.font = getCanvasFont(ls)
+      ctx.textBaseline = 'top'
+      ctx.fillText(label.textContent?.trim() || '', lbox.x, lbox.y)
+    }
 
-  ctx.fillStyle = '#F7F4EE'
-  drawRoundedRect(ctx, btX + 150, btY + 4, 108, 42, 21)
-  ctx.fill()
-  ctx.fillStyle = '#221E1A'
-  ctx.fillText('Learn More', btX + 172, btY + 25)
+    const wordmark = piece.querySelector<HTMLElement>('.auren-wordmark')
+    if (wordmark && wordmark.parentElement) {
+      const card = wordmark.parentElement
+      const cbox = toLocal(card)
+      drawCardBox(ctx, card, cbox.x, cbox.y, cbox.w, cbox.h)
+      const ws = getComputedStyle(wordmark)
+      ctx.fillStyle = ws.color
+      ctx.font = getCanvasFont(ws)
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'center'
+      ctx.fillText(
+        wordmark.textContent?.trim() || 'Auren',
+        cbox.x + cbox.w / 2,
+        cbox.y + cbox.h / 2
+      )
+      ctx.textAlign = 'left'
+    }
+
+    const imgEl = piece.querySelector<HTMLImageElement>('img')
+    if (imgEl && imgEl.parentElement) {
+      const card = imgEl.parentElement
+      const cbox = toLocal(card)
+      const radius = parseFloat(getComputedStyle(card).borderRadius) || 26
+      drawImageCover(ctx, lampImg, cbox.x, cbox.y, cbox.w, cbox.h, radius)
+    }
+
+    const roundedCard = piece.querySelector<HTMLElement>('.rounded-\\[26px\\]')
+    if (roundedCard && !imgEl) {
+      const cbox = toLocal(roundedCard)
+      drawCardBox(ctx, roundedCard, cbox.x, cbox.y, cbox.w, cbox.h)
+
+      const headlineSpans = roundedCard.querySelectorAll<HTMLElement>('.font-serif span')
+      if (headlineSpans.length > 0) {
+        const pillContainer = roundedCard.firstElementChild as HTMLElement | null
+        if (pillContainer) {
+          Array.from(pillContainer.children).forEach((pill) => {
+            const pEl = pill as HTMLElement
+            const pbox = toLocal(pEl)
+            drawCardBox(ctx, pEl, pbox.x, pbox.y, pbox.w, pbox.h)
+            const ps = getComputedStyle(pEl)
+            const dot = pEl.querySelector<HTMLElement>('span[aria-hidden="true"]')
+            if (dot) {
+              const dbox = toLocal(dot)
+              ctx.fillStyle = getComputedStyle(dot).backgroundColor
+              ctx.beginPath()
+              ctx.arc(dbox.x + dbox.w / 2, dbox.y + dbox.h / 2, dbox.w / 2, 0, Math.PI * 2)
+              ctx.fill()
+            }
+            ctx.fillStyle = ps.color
+            ctx.font = getCanvasFont(ps)
+            ctx.textBaseline = 'middle'
+            const textSpan = Array.from(pEl.querySelectorAll('span')).find(
+              (sp) => sp.getAttribute('aria-hidden') !== 'true'
+            )
+            if (textSpan) {
+              const tbox = toLocal(textSpan)
+              ctx.fillText(textSpan.textContent?.trim() || '', tbox.x, tbox.y + tbox.h / 2)
+            } else {
+              ctx.fillText(pEl.textContent?.trim() || '', pbox.x + (dot ? 22 : 12), pbox.y + pbox.h / 2)
+            }
+          })
+        }
+        headlineSpans.forEach((sp) => {
+          const sbox = toLocal(sp)
+          const ss = getComputedStyle(sp)
+          ctx.fillStyle = ss.color
+          ctx.font = getCanvasFont(ss)
+          ctx.textBaseline = 'top'
+          ctx.fillText(sp.textContent?.trim() || '', sbox.x, sbox.y)
+        })
+      } else {
+        const desc = roundedCard.querySelector<HTMLElement>('p')
+        if (desc) {
+          const dbox = toLocal(desc)
+          const ds = getComputedStyle(desc)
+          ctx.fillStyle = ds.color
+          ctx.font = getCanvasFont(ds)
+          ctx.textBaseline = 'top'
+          const lh = parseFloat(ds.lineHeight) || parseFloat(ds.fontSize) * 1.6
+          drawWrappedText(ctx, desc.textContent || '', dbox.x, dbox.y, dbox.w, lh)
+        }
+        const ratingRow = roundedCard.querySelector<HTMLElement>('.border-t')
+        if (ratingRow) {
+          const rbox = toLocal(ratingRow)
+          const rs = getComputedStyle(ratingRow)
+          ctx.strokeStyle = rs.borderTopColor
+          ctx.lineWidth = 1
+          ctx.beginPath()
+          ctx.moveTo(rbox.x, rbox.y)
+          ctx.lineTo(rbox.x + rbox.w, rbox.y)
+          ctx.stroke()
+
+          const starsEl = ratingRow.querySelector<HTMLElement>('span[aria-hidden="true"]')
+          const ratingNumEl = ratingRow.querySelector<HTMLElement>('.font-medium')
+          const ratingLabelEl = ratingNumEl?.nextElementSibling as HTMLElement | null
+
+          if (starsEl) {
+            const sbox = toLocal(starsEl)
+            ctx.fillStyle = '#8C6239'
+            ctx.font = getCanvasFont(rs)
+            ctx.textBaseline = 'middle'
+            ctx.fillText('★★★★★', sbox.x, sbox.y + sbox.h / 2)
+          }
+          if (ratingNumEl) {
+            const nbox = toLocal(ratingNumEl)
+            const ns = getComputedStyle(ratingNumEl)
+            ctx.fillStyle = ns.color
+            ctx.font = getCanvasFont(ns)
+            ctx.textBaseline = 'middle'
+            ctx.fillText(ratingNumEl.textContent?.trim() || '4.7', nbox.x, nbox.y + nbox.h / 2)
+          }
+          if (ratingLabelEl) {
+            const lbox = toLocal(ratingLabelEl)
+            const ls = getComputedStyle(ratingLabelEl)
+            ctx.fillStyle = ls.color
+            ctx.font = getCanvasFont(ls)
+            ctx.textBaseline = 'middle'
+            ctx.fillText(
+              ratingLabelEl.textContent?.trim() || 'Customer Rating',
+              lbox.x,
+              lbox.y + lbox.h / 2
+            )
+          }
+        }
+      }
+    }
+
+    piece.querySelectorAll<HTMLElement>('button, span.rounded-full').forEach((btn) => {
+      if (btn.closest('.rounded-\\[26px\\]') || btn.querySelector('.auren-wordmark')) return
+      const bbox = toLocal(btn)
+      const bAngle = getElementRotation(btn)
+      const bcx = bbox.x + bbox.w / 2
+      const bcy = bbox.y + bbox.h / 2
+      ctx.save()
+      ctx.translate(bcx, bcy)
+      ctx.rotate(bAngle)
+      drawCardBox(ctx, btn, -bbox.w / 2, -bbox.h / 2, bbox.w, bbox.h)
+      const bs = getComputedStyle(btn)
+      ctx.fillStyle = bs.color
+      ctx.font = getCanvasFont(bs)
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'center'
+      ctx.fillText(btn.textContent?.trim() || '', 0, 0)
+      ctx.restore()
+    })
+
+    ctx.restore()
+  })
 
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace

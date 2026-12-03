@@ -123,6 +123,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     finalColor += vec3(0.95, 0.88, 0.76) * pow(vCrease, 3.0) * 0.09 * shadeMix;
 
     gl_FragColor = vec4(finalColor, 1.0);
+    #include <colorspace_fragment>
   }
 `
 
@@ -194,7 +195,11 @@ export function PaperCrumple3D({ scrollProgressRef }: PaperCrumple3DProps) {
     let backTex: THREE.CanvasTexture | null = null
 
     const ordinaryRoot = document.querySelector<HTMLElement>('[data-conventional-website]')
-    Promise.all([buildOrdinaryPaperTexture(ordinaryRoot), buildInterludePaperTexture()]).then(
+    const interludeRoot = document.querySelector<HTMLElement>('[data-interlude-screen]')
+    Promise.all([
+      buildOrdinaryPaperTexture(ordinaryRoot),
+      buildInterludePaperTexture(interludeRoot),
+    ]).then(
       ([fTex, bTex]) => {
         if (disposed) {
           fTex.dispose()

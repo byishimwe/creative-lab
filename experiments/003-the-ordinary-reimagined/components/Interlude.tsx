@@ -21,9 +21,11 @@ import {
 interface InterludeProps {
   /** Scroll-driven progress ref (0..1) across the Interlude runway (p = 0.67 -> 0.74) */
   progressRef: MutableRefObject<number>
+  /** When true, keep root invisible while still laid out for 1:1 WebGL texture capture */
+  hiddenForMeasure?: boolean
 }
 
-export function Interlude({ progressRef }: InterludeProps) {
+export function Interlude({ progressRef, hiddenForMeasure = false }: InterludeProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
 
@@ -78,7 +80,7 @@ export function Interlude({ progressRef }: InterludeProps) {
             { pointerEvents: 'auto', duration: 0.01 },
             0.22
           )
-          .to('.interlude-btn-wrap', { pointerEvents: 'none', duration: 0.01 }, 0.74)
+          .to('.interlude-btn-wrap', { pointerEvents: 'none', duration: 0.01 }, 0.96)
           .to(
             '.interlude-piece',
             {
@@ -102,8 +104,8 @@ export function Interlude({ progressRef }: InterludeProps) {
       tl.progress(current)
 
       const loop = () => {
-        const target = progressRef.current
-        if (reducedMotion) {
+        const target = hiddenForMeasure ? 0.5 : progressRef.current
+        if (reducedMotion || hiddenForMeasure) {
           current = target
         } else {
           current += (target - current) * 0.14
@@ -121,14 +123,16 @@ export function Interlude({ progressRef }: InterludeProps) {
       window.cancelAnimationFrame(rafId)
       ctx.revert()
     }
-  }, [progressRef, reducedMotion])
+  }, [progressRef, reducedMotion, hiddenForMeasure])
 
   return (
     <section
       ref={rootRef}
       data-interlude-screen
       aria-label="Interlude — The familiar pieces return"
-      className="fixed inset-0 z-20 pointer-events-none flex flex-col items-center justify-center px-4 sm:px-10 py-5 bg-[#14100D] text-[#F2E5D2] overflow-hidden"
+      className={`fixed inset-0 z-20 pointer-events-none flex flex-col items-center justify-center px-4 sm:px-10 py-5 bg-[#14100D] text-[#F2E5D2] overflow-hidden ${
+        hiddenForMeasure ? 'opacity-0' : 'opacity-100'
+      }`}
     >
       {/* Subtle warm ambient field behind the curated fragments */}
       <div
@@ -186,7 +190,7 @@ export function Interlude({ progressRef }: InterludeProps) {
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-3">
             A button.
           </p>
-          <OrdinaryButtonFragment interactive className="justify-center" />
+          <OrdinaryButtonFragment interactive onDark className="justify-center" />
         </div>
       </div>
     </section>
