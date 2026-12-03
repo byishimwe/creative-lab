@@ -111,7 +111,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           ['.m1-s1-card-1', '.m1-s1-card-2', '.m1-s1-card-3'],
           {
             opacity: 0,
-            clipPath: 'inset(0% 0% 14% 0% round 6px)',
+            y: -10,
             duration: 0.022,
             stagger: 0.004,
             ease: 'power2.in',
@@ -157,7 +157,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           '.m1-s2-card',
           {
             opacity: 0,
-            clipPath: 'inset(0% 0% 14% 0% round 6px)',
+            y: -10,
             duration: 0.022,
             stagger: 0.004,
             ease: 'power2.in',
@@ -203,7 +203,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
           '.m1-s3-card',
           {
             opacity: 0,
-            clipPath: 'inset(0% 0% 14% 0% round 6px)',
+            y: -10,
             duration: 0.022,
             stagger: 0.004,
             ease: 'power2.in',
