@@ -74,14 +74,14 @@ function ExperienceStage() {
       monologue1ProgressRef.current = clamp01(p / 0.35)
       ordinaryRevealProgressRef.current = clamp01((p - 0.33) / 0.08)
       monologue2ProgressRef.current = clamp01((p - 0.67) / 0.22)
-      extraRevealProgressRef.current = clamp01((p - 0.87) / 0.08)
+      extraRevealProgressRef.current = clamp01((p - 0.89) / 0.07)
 
       const nextShowM1 = p < 0.355
       const nextShowOrd = p >= 0.33 && p < 0.60
       const nextDisableOrdPtr = p > 0.51
       const nextShowLiquid = p >= 0.495 && p < 0.67
-      const nextShowM2 = p >= 0.668 && p < 0.905
-      const nextShowExtra = p >= 0.87
+      const nextShowM2 = p >= 0.668 && p < 0.895
+      const nextShowExtra = p >= 0.888
 
       setShowMonologue1((prev) => (prev === nextShowM1 ? prev : nextShowM1))
       setShowOrdinary((prev) => (prev === nextShowOrd ? prev : nextShowOrd))
