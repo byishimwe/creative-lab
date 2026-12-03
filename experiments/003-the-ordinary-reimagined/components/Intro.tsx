@@ -10,8 +10,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
-import { RELEASE_IN, SOFT_IO } from '../motionTokens'
-import { ExhibitionAtmosphere } from './ExhibitionAtmosphere'
+import { SOFT_IO } from '../motionTokens'
 
 export function Intro() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -73,8 +72,18 @@ export function Intro() {
     if (exiting) return
     setExiting(true)
 
-    if (reducedMotion || !rootRef.current) {
+    if (!rootRef.current) {
       startExperience()
+      return
+    }
+
+    if (reducedMotion) {
+      gsap.to('.intro-reveal', {
+        opacity: 0,
+        duration: 0.25,
+        ease: 'power2.out',
+        onComplete: () => startExperience(),
+      })
       return
     }
 
@@ -85,19 +94,21 @@ export function Intro() {
         },
       })
 
-      tl.to('.intro-title-line', {
-        yPercent: -108,
-        opacity: 0,
-        duration: 0.52,
-        stagger: 0.05,
-        ease: RELEASE_IN,
-      })
-        .to(
-          ['.intro-desc', '.intro-cta'],
-          { opacity: 0, y: -12, duration: 0.42, ease: RELEASE_IN },
-          0.04
-        )
-        .to('.intro-glow', { opacity: 0.25, duration: 0.55, ease: SOFT_IO }, 0.08)
+      tl.to(
+        ['.intro-cta', '.intro-desc'],
+        { opacity: 0, y: -8, duration: 0.35, ease: 'power2.in' },
+        0
+      ).to(
+        '.intro-title-line',
+        {
+          yPercent: -105,
+          opacity: 0.001,
+          duration: 0.55,
+          stagger: 0.06,
+          ease: 'power3.in',
+        },
+        0.08
+      )
     }, rootRef)
 
     return () => ctx.revert()
@@ -133,9 +144,8 @@ export function Intro() {
       ref={rootRef}
       data-intro-screen
       aria-label="The Ordinary, Reimagined — Introduction"
-      className="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-[#F7F4EE] text-[#1F1B17] overflow-hidden"
+      className="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-transparent text-[#1F1B17] overflow-hidden"
     >
-      <ExhibitionAtmosphere mode="intro" />
 
       <h1 className="relative z-10 font-serif text-[clamp(3.15rem,7.8vw,6.8rem)] leading-[0.98] tracking-[-0.02em] text-[#1F1B17] mb-6 sm:mb-7 max-w-[15ch]">
         <span className="block overflow-hidden pb-[0.14em]">
