@@ -47,8 +47,21 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: SOFT_IO } })
 
-      // Subtle scroll cue visible at the very start
-      tl.fromTo('.m1-scroll-cue', { opacity: 0.75 }, { opacity: 0, duration: 0.025 }, 0.008)
+      // Subtle scroll cue & ACT I marker visible at p = 0, fading out smoothly once scrolling begins (p > 0.015)
+      tl.fromTo(['.m1-scroll-cue', '.m1-act-label'], { opacity: 1 }, { opacity: 0, duration: 0.03 }, 0.015)
+
+      if (!reducedMotion) {
+        gsap.fromTo(
+          '.m1-scroll-droplet',
+          { yPercent: -100 },
+          {
+            yPercent: 250,
+            duration: 2.2,
+            ease: 'power1.inOut',
+            repeat: -1,
+          }
+        )
+      }
 
       // ================================================================
       // PART A — PRODUCT INDIVIDUALITY (0.00 -> 0.34)
@@ -374,12 +387,21 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
     <div
       ref={rootRef}
       data-monologue-one
-      className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-[#F4F3EF] text-[#111111]"
+      className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-transparent text-[#111111]"
     >
+      {/* Whispered ACT I framing at p = 0 */}
+      <div className="m1-act-label absolute top-8 sm:top-10 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.28em] text-[#1F1B17]/35">
+        Act I
+      </div>
+
       {/* Subtle scroll invitation at start of Monologue One */}
-      <div className="m1-scroll-cue absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-[#111111]/65">
+      <div className="m1-scroll-cue absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 text-[10px] uppercase tracking-[0.26em] text-[#1F1B17]/55">
         <span>Scroll</span>
-        <span className="h-6 w-[1px] bg-gradient-to-b from-[#111111]/65 to-transparent" />
+        <span className="relative h-7 w-[1px] overflow-hidden bg-[#1F1B17]/18">
+          {!reducedMotion && (
+            <span className="m1-scroll-droplet absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-transparent via-[#1F1B17]/60 to-transparent" />
+          )}
+        </span>
       </div>
 
       {/* === SCENE 01: Character — Watch dominant (~50%), Ceramic midground, Headphones tight vertical === */}
