@@ -30,13 +30,13 @@ test('distortionEngine tracks bidirectional crumple and unfold progress with vis
   assert.equal(distortionEngine.smoothedUnfold, 0)
 })
 
-test('getPaperSheetTransform compresses from 1.0 to 0.16 with polygonal clip-path', () => {
+test('getPaperSheetTransform compresses from 1.0 to 0.14 with polygonal clip-path', () => {
   const flat = getPaperSheetTransform(0)
   assert.equal(flat.scale, 1)
   assert.ok(flat.clipPath.startsWith('polygon('))
 
   const crumpled = getPaperSheetTransform(1)
-  assert.ok(Math.abs(crumpled.scale - 0.16) < 0.001)
+  assert.ok(Math.abs(crumpled.scale - 0.14) < 0.001)
   assert.notEqual(crumpled.clipPath, flat.clipPath)
 })
 

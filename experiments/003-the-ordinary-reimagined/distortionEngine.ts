@@ -158,31 +158,35 @@ function easeInOutCubic(t: number): number {
 }
 
 /**
- * Compute the 2.5D transform and dynamic 8-point polygonal clip-path
- * for the main paper sheet at `foldAmount` (0 = flat, 1 = tightly crumpled).
+ * Compute the 2.5D transform and dynamic 12-point organic crushed-paper clip-path
+ * for the main paper sheet at `foldAmount` (0 = flat, 1 = tightly crushed wad).
  */
 export function getPaperSheetTransform(foldAmount: number, impulse = 0): PaperSheetTransform {
   const f = clamp01(foldAmount)
   const eased = easeInOutCubic(f)
-  const crush = clamp01((f - 0.25) / 0.75)
+  const crush = clamp01((f - 0.15) / 0.85)
 
-  const scale = 1 - eased * 0.84 // 1 -> 0.16
-  const rotateX = eased * 14
-  const rotateY = -eased * 18
-  const rotateZ = -eased * 8 + impulse * 1.5
+  const scale = 1 - eased * 0.86 // 1 -> 0.14
+  const rotateX = eased * 18
+  const rotateY = -eased * 22
+  const rotateZ = -eased * 14 + impulse * 2.0
 
-  // 8-point polygon pulling corners and mid-edges inward into a faceted silhouette
-  const c = crush * 14
-  const m = crush * 7
+  // 12-point irregular crushed-paper silhouette pulling inward organically
+  const c = crush * 16
+  const m = crush * 9
   const poly = [
-    `${c.toFixed(1)}% ${(c * 0.8).toFixed(1)}%`,
-    `${(50 - m * 0.4).toFixed(1)}% ${(m * 1.1).toFixed(1)}%`,
-    `${(100 - c * 0.9).toFixed(1)}% ${(c * 1.1).toFixed(1)}%`,
-    `${(100 - m * 1.2).toFixed(1)}% ${(50 + m * 0.3).toFixed(1)}%`,
-    `${(100 - c * 1.1).toFixed(1)}% ${(100 - c * 0.85).toFixed(1)}%`,
-    `${(50 + m * 0.5).toFixed(1)}% ${(100 - m * 1.1).toFixed(1)}%`,
-    `${(c * 0.85).toFixed(1)}% ${(100 - c).toFixed(1)}%`,
-    `${(m * 1.1).toFixed(1)}% ${(50 - m * 0.4).toFixed(1)}%`,
+    `${(c * 1.1).toFixed(1)}% ${(c * 0.6).toFixed(1)}%`,
+    `${(28 + m * 0.4).toFixed(1)}% ${(m * 1.4).toFixed(1)}%`,
+    `${(56 - m * 0.3).toFixed(1)}% ${(m * 0.5).toFixed(1)}%`,
+    `${(100 - c * 0.7).toFixed(1)}% ${(c * 1.2).toFixed(1)}%`,
+    `${(100 - m * 1.5).toFixed(1)}% ${(32 + m * 0.5).toFixed(1)}%`,
+    `${(100 - m * 0.6).toFixed(1)}% ${(66 - m * 0.4).toFixed(1)}%`,
+    `${(100 - c * 1.15).toFixed(1)}% ${(100 - c * 0.75).toFixed(1)}%`,
+    `${(68 - m * 0.5).toFixed(1)}% ${(100 - m * 1.3).toFixed(1)}%`,
+    `${(36 + m * 0.4).toFixed(1)}% ${(100 - m * 0.5).toFixed(1)}%`,
+    `${(c * 0.75).toFixed(1)}% ${(100 - c * 1.1).toFixed(1)}%`,
+    `${(m * 1.4).toFixed(1)}% ${(68 - m * 0.4).toFixed(1)}%`,
+    `${(m * 0.5).toFixed(1)}% ${(34 + m * 0.5).toFixed(1)}%`,
   ].join(', ')
 
   return {

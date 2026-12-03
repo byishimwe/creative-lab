@@ -159,10 +159,12 @@ function ExperienceStage() {
           el.style.opacity = '1'
           el.style.transform = `perspective(1200px) scale(${sheet.scale.toFixed(4)}) rotateX(${sheet.rotateX.toFixed(2)}deg) rotateY(${sheet.rotateY.toFixed(2)}deg) rotateZ(${sheet.rotateZ.toFixed(2)}deg)`
           el.style.clipPath = sheet.clipPath
+          el.style.filter = `drop-shadow(0 ${Math.round(12 + f * 28)}px ${Math.round(24 + f * 48)}px rgba(0,0,0,${(0.18 + f * 0.65).toFixed(2)}))`
         } else {
           el.style.opacity = '1'
           el.style.transform = ''
           el.style.clipPath = ''
+          el.style.filter = ''
         }
       }
       rafId = window.requestAnimationFrame(updateSheet)
@@ -187,9 +189,9 @@ function ExperienceStage() {
           className="fixed inset-0 z-10 pointer-events-none will-change-transform"
         >
           <ConventionalWebsite revealProgressRef={ordinaryRevealProgressRef} />
+          <DistortionLayer />
         </div>
       )}
-      {(showOrdinary || showBreaking) && <DistortionLayer />}
       {showBreaking && <Breaking progressRef={breakingProgressRef} />}
       {showInterlude && <Interlude progressRef={interludeProgressRef} />}
       {showMonologue2 && (
