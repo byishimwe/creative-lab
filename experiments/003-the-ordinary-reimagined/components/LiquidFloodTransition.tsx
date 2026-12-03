@@ -41,22 +41,43 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform float uVel;
   uniform vec2 uResolution;
 
+  // Polynomial smooth-min so staggered liquid tongues fuse organically
+  float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+  }
+
   float waveY(float x) {
-    float baseY = mix(1.22, -0.22, uPour);
+    // Organic sway modulation
     float env = sin(uPour * 3.14159265);
-    // Heavy uneven creamy pour amplitude
-    float amp = (0.165 + 0.055 * uVel) * env;
+    float sway = (sin(x * 4.8 + uPhase * 0.5) * 0.025 + cos(x * 8.2 - uPhase * 0.38) * 0.012) * env * (0.4 + 0.4 * uVel);
 
-    // Uneven, bulbous multi-lobe profile matching thick poured cream/umber
-    float l1 = exp(-pow((x - 0.14) / 0.11, 2.0)) * 0.42;
-    float l2 = exp(-pow((x - 0.36) / 0.13, 2.0)) * 0.68;
-    float l3 = exp(-pow((x - 0.62) / 0.14, 2.0)) * 0.98;
-    float l4 = exp(-pow((x - 0.87) / 0.11, 2.0)) * 0.46;
+    // Stream 1: primary leading tongue (x ≈ 0.62), spills first at uPour = 0.0
+    float p1 = smoothstep(0.0, 0.72, uPour);
+    float y1 = mix(1.16, -0.24, p1) + pow((x - 0.62) / 0.30, 2.0) * (1.0 - p1 * 0.75) * 0.45;
 
-    // Gentle organic sway driven by viscous phase
-    float sway = sin(x * 4.5 + uPhase * 0.55) * 0.18 + cos(x * 7.2 - uPhase * 0.42) * 0.09;
+    // Stream 2: secondary left tongue (x ≈ 0.24), spills around uPour = 0.14
+    float p2 = smoothstep(0.14, 0.85, uPour);
+    float y2 = mix(1.16, -0.24, p2) + pow((x - 0.24) / 0.28, 2.0) * (1.0 - p2 * 0.75) * 0.45;
 
-    return baseY - (l1 + l2 + l3 + l4 + sway) * amp;
+    // Stream 3: far-right edge (x ≈ 0.92), spills around uPour = 0.26
+    float p3 = smoothstep(0.26, 0.96, uPour);
+    float y3 = mix(1.16, -0.24, p3) + pow((x - 0.92) / 0.26, 2.0) * (1.0 - p3 * 0.80) * 0.40;
+
+    // Stream 4: far-left edge (x ≈ 0.04), spills around uPour = 0.32
+    float p4 = smoothstep(0.32, 1.00, uPour);
+    float y4 = mix(1.16, -0.24, p4) + pow((x - 0.04) / 0.26, 2.0) * (1.0 - p4 * 0.80) * 0.40;
+
+    // Base flood floor guarantees 100% corner-to-corner coverage by uPour = 1.0
+    float pFloor = smoothstep(0.42, 1.0, uPour);
+    float yFloor = mix(1.20, -0.22, pFloor);
+
+    float merged = smin(y1, y2, 0.16);
+    merged = smin(merged, y3, 0.16);
+    merged = smin(merged, y4, 0.16);
+    merged = smin(merged, yFloor, 0.14);
+
+    return merged + sway;
   }
 
   // Smooth 3D viscous fold heightfield inside the liquid body
@@ -229,22 +250,23 @@ export function LiquidFloodTransition({
 
       // Fade WebGL canvas invisibly onto matching #14100D AtmosphereStage before MonologueTwo begins
       if (canvasRef.current) {
-        const canvasOpacity = 1 - smoothstep(0.64, 0.665, p)
+        const canvasOpacity = 1 - smoothstep(0.63, 0.655, targetP)
         canvasRef.current.style.opacity = canvasOpacity.toFixed(3)
       }
 
-      // "But what if...?" masked baseline rise (0.60 -> 0.655) and tuck-up exit (0.655 -> 0.685)
+      // "But what if...?" masked baseline rise (0.592 -> 0.618), hold (0.618 -> 0.642),
+      // and complete tuck-up exit by p = 0.662 before MonologueTwo starts at p = 0.668
       if (promptLineRef.current) {
-        if (p < 0.6) {
+        if (targetP < 0.592) {
           promptLineRef.current.style.opacity = '0'
           promptLineRef.current.style.transform = 'translate3d(0, 108%, 0)'
-        } else if (p < 0.655) {
-          const riseT = smoothstep(0.6, 0.625, p)
+        } else if (targetP < 0.642) {
+          const riseT = smoothstep(0.592, 0.618, targetP)
           const yPct = (1 - riseT) * 108
           promptLineRef.current.style.opacity = riseT.toFixed(3)
           promptLineRef.current.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`
         } else {
-          const exitT = smoothstep(0.655, 0.685, p)
+          const exitT = smoothstep(0.642, 0.662, targetP)
           const yPct = -exitT * 105
           promptLineRef.current.style.opacity = (1 - exitT).toFixed(3)
           promptLineRef.current.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`

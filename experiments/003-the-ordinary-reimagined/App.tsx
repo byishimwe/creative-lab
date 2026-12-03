@@ -79,8 +79,8 @@ function ExperienceStage() {
       const nextShowM1 = p < 0.355
       const nextShowOrd = p >= 0.33 && p < 0.60
       const nextDisableOrdPtr = p > 0.51
-      const nextShowLiquid = p >= 0.495 && p < 0.69
-      const nextShowM2 = p >= 0.665 && p < 0.905
+      const nextShowLiquid = p >= 0.495 && p < 0.67
+      const nextShowM2 = p >= 0.668 && p < 0.905
       const nextShowExtra = p >= 0.87
 
       setShowMonologue1((prev) => (prev === nextShowM1 ? prev : nextShowM1))
