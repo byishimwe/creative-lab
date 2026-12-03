@@ -158,10 +158,17 @@ export function Interlude({ progressRef }: InterludeProps) {
         }}
       />
 
-      {/* Balanced, scattered specimen composition of all 5 authentic Ordinary fragments */}
-      <div className="relative w-full max-w-[1120px] flex-1 min-h-0 flex flex-col md:block justify-center gap-3 py-2">
+      {/* Balanced, scattered specimen composition of all 5 fragments + "But what if...?" as a central component */}
+      <div className="relative w-full max-w-[1160px] flex-1 min-h-0 flex flex-col md:block justify-center gap-3 py-2">
+        {/* Central focal component: But what if...? */}
+        <div className="interlude-beat interlude-item opacity-0 md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 z-10 flex flex-col items-center py-2 md:py-0">
+          <p className="font-serif italic text-[clamp(2rem,3.8vw,3.1rem)] tracking-[-0.015em] text-[#E7B775] drop-shadow-[0_8px_28px_rgba(0,0,0,0.65)]">
+            But what if...?
+          </p>
+        </div>
+
         {/* A name. — upper-left */}
-        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[4%] md:left-[8%] flex flex-col items-start -rotate-2">
+        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[7%] md:left-[7%] flex flex-col items-start -rotate-3">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
             A name.
           </p>
@@ -169,15 +176,15 @@ export function Interlude({ progressRef }: InterludeProps) {
         </div>
 
         {/* An image. — upper-right, full aspect-[4/3.6] */}
-        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[5%] md:right-[8%] flex flex-col items-start rotate-[2deg]">
+        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[5%] md:right-[9%] flex flex-col items-start rotate-[2.5deg]">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
             An image.
           </p>
-          <OrdinaryImageFragment className="w-[210px] sm:w-[260px] md:w-[285px] aspect-[4/3.6]" />
+          <OrdinaryImageFragment className="w-[205px] sm:w-[250px] md:w-[275px] aspect-[4/3.6]" />
         </div>
 
         {/* A headline. — mid-left */}
-        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[30%] md:left-[6%] flex flex-col items-start rotate-[-1.6deg]">
+        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[30%] md:left-[4%] flex flex-col items-start rotate-[-2deg]">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
             A headline.
           </p>
@@ -185,27 +192,20 @@ export function Interlude({ progressRef }: InterludeProps) {
         </div>
 
         {/* A few reasons to choose. — lower-right */}
-        <div className="interlude-piece interlude-item opacity-0 md:absolute md:bottom-[12%] md:right-[7%] flex flex-col items-start rotate-[1.4deg]">
+        <div className="interlude-piece interlude-item opacity-0 md:absolute md:bottom-[7%] md:right-[5%] flex flex-col items-start rotate-[-1.5deg]">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
             A few reasons to choose.
           </p>
           <OrdinaryReasonsFragment className="w-fit max-w-full !px-6 !py-4 sm:!px-7 sm:!py-5" />
         </div>
 
-        {/* A button. — lower-left balanced against Reasons */}
-        <div className="interlude-piece interlude-item interlude-btn-wrap opacity-0 md:absolute md:bottom-[10%] md:left-[11%] flex flex-col items-center">
+        {/* A button. — lower-left */}
+        <div className="interlude-piece interlude-item interlude-btn-wrap opacity-0 md:absolute md:bottom-[8%] md:left-[10%] flex flex-col items-center">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-3">
             A button.
           </p>
           <OrdinaryButtonFragment interactive className="justify-center" />
         </div>
-      </div>
-
-      {/* Scroll-choreographed typographic beat leading into Monologue Two */}
-      <div className="interlude-beat interlude-item opacity-0 relative z-10 flex flex-col items-center pb-2">
-        <p className="font-serif italic text-[clamp(1.6rem,3.2vw,2.45rem)] tracking-[-0.01em] text-[#E7B775]">
-          But what if...?
-        </p>
       </div>
     </section>
   )
