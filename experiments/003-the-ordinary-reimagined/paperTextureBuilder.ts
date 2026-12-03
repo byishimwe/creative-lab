@@ -70,8 +70,37 @@ function drawImageCover(
   ctx.restore()
 }
 
+function getCanvasFont(style: CSSStyleDeclaration): string {
+  return `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+}
+
+function drawWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number
+) {
+  const words = text.trim().split(/\s+/)
+  let line = ''
+  let curY = y
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, curY)
+      line = word
+      curY += lineHeight
+    } else {
+      line = test
+    }
+  }
+  if (line) ctx.fillText(line, x, curY)
+}
+
 /**
- * Build the front-face texture matching the live ConventionalWebsite DOM.
+ * Build the front-face texture directly from the live ConventionalWebsite DOM
+ * (using getBoundingClientRect + getComputedStyle as the single source of truth).
  */
 export async function buildOrdinaryPaperTexture(
   ordinaryRoot: HTMLElement | null
@@ -89,121 +118,193 @@ export async function buildOrdinaryPaperTexture(
   const ctx = canvas.getContext('2d')!
   ctx.scale(dpr, dpr)
 
-  // Base #F5F1EA background
-  ctx.fillStyle = '#F5F1EA'
+  const rootStyle = ordinaryRoot ? getComputedStyle(ordinaryRoot) : null
+  ctx.fillStyle = rootStyle?.backgroundColor || '#F5F1EA'
   ctx.fillRect(0, 0, vw, vh)
 
-  // Navbar
-  const navH = 68
-  ctx.fillStyle = 'rgba(246, 243, 236, 0.92)'
-  ctx.fillRect(0, 0, vw, navH)
-  ctx.strokeStyle = 'rgba(34, 30, 26, 0.1)'
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.moveTo(0, navH)
-  ctx.lineTo(vw, navH)
-  ctx.stroke()
+  if (ordinaryRoot) {
+    // 1. Navbar
+    const header = ordinaryRoot.querySelector('header')
+    if (header) {
+      const hr = header.getBoundingClientRect()
+      const hs = getComputedStyle(header)
+      ctx.fillStyle = hs.backgroundColor
+      ctx.fillRect(hr.left, hr.top, hr.width, hr.height)
+      ctx.strokeStyle = hs.borderBottomColor
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(hr.left, hr.bottom)
+      ctx.lineTo(hr.right, hr.bottom)
+      ctx.stroke()
 
-  const padX = Math.max(24, Math.min(64, vw * 0.045))
-  ctx.fillStyle = '#1F1B17'
-  ctx.font = '500 21px "Instrument Sans", sans-serif'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('Auren', padX, navH / 2)
+      const brand = header.querySelector('.auren-wordmark')
+      if (brand) {
+        const br = brand.getBoundingClientRect()
+        const bs = getComputedStyle(brand)
+        ctx.fillStyle = bs.color
+        ctx.font = getCanvasFont(bs)
+        ctx.textBaseline = 'middle'
+        ctx.fillText(brand.textContent?.trim() || 'Auren', br.left, br.top + br.height / 2)
+      }
 
-  if (vw >= 768) {
-    const navItems = ['Products', 'About', 'Journal', 'Support']
-    ctx.font = '500 13px "Instrument Sans", sans-serif'
-    ctx.fillStyle = 'rgba(76, 69, 61, 0.8)'
-    const totalW = navItems.length * 76
-    let nx = vw / 2 - totalW / 2 + 20
-    for (const item of navItems) {
-      ctx.fillText(item, nx, navH / 2)
-      nx += 76
+      header.querySelectorAll('nav a').forEach((link) => {
+        const lr = link.getBoundingClientRect()
+        if (lr.width === 0 || lr.height === 0) return
+        const ls = getComputedStyle(link)
+        ctx.fillStyle = ls.color
+        ctx.font = getCanvasFont(ls)
+        ctx.textBaseline = 'middle'
+        ctx.fillText(link.textContent?.trim() || '', lr.left, lr.top + lr.height / 2)
+      })
+
+      const cartBtn = header.querySelector('[aria-label="Shopping bag"]')
+      if (cartBtn) {
+        const cr = cartBtn.getBoundingClientRect()
+        const cs = getComputedStyle(cartBtn)
+        const cx = cr.left + cr.width / 2 - 9
+        const cy = cr.top + cr.height / 2 - 8
+        ctx.save()
+        ctx.strokeStyle = cs.color
+        ctx.fillStyle = cs.color
+        ctx.lineWidth = 1.6
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        ctx.beginPath()
+        ctx.moveTo(cx, cy)
+        ctx.lineTo(cx + 3, cy)
+        ctx.lineTo(cx + 5.5, cy + 10)
+        ctx.lineTo(cx + 15.5, cy + 10)
+        ctx.lineTo(cx + 17.5, cy + 3.5)
+        ctx.lineTo(cx + 4.5, cy + 3.5)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.arc(cx + 7, cy + 14.5, 1.3, 0, Math.PI * 2)
+        ctx.arc(cx + 14.5, cy + 14.5, 1.3, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+      }
+    }
+
+    // 2. Pills (.conv-label)
+    const labelWrap = ordinaryRoot.querySelector('.conv-label')
+    if (labelWrap) {
+      Array.from(labelWrap.children).forEach((pill) => {
+        const pr = pill.getBoundingClientRect()
+        const ps = getComputedStyle(pill)
+        const radius = parseFloat(ps.borderRadius) || pr.height / 2
+        drawRoundedRect(ctx, pr.left, pr.top, pr.width, pr.height, radius)
+        if (ps.backgroundColor && ps.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+          ctx.fillStyle = ps.backgroundColor
+          ctx.fill()
+        }
+        if (parseFloat(ps.borderWidth) > 0) {
+          ctx.strokeStyle = ps.borderColor
+          ctx.lineWidth = parseFloat(ps.borderWidth)
+          ctx.stroke()
+        }
+        const dot = pill.querySelector('span[aria-hidden="true"]')
+        if (dot) {
+          const dr = dot.getBoundingClientRect()
+          const ds = getComputedStyle(dot)
+          ctx.fillStyle = ds.backgroundColor
+          ctx.beginPath()
+          ctx.arc(dr.left + dr.width / 2, dr.top + dr.height / 2, dr.width / 2, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.fillStyle = ps.color
+        ctx.font = getCanvasFont(ps)
+        ctx.textBaseline = 'middle'
+        ctx.textAlign = 'center'
+        const textOffset = dot ? 5 : 0
+        ctx.fillText(
+          pill.textContent?.trim() || '',
+          pr.left + pr.width / 2 + textOffset,
+          pr.top + pr.height / 2
+        )
+        ctx.textAlign = 'left'
+      })
+    }
+
+    // 3. Headline lines (.conv-headline-line)
+    ordinaryRoot.querySelectorAll('.conv-headline-line').forEach((lineEl) => {
+      const lr = lineEl.getBoundingClientRect()
+      const ls = getComputedStyle(lineEl)
+      ctx.fillStyle = ls.color
+      ctx.font = getCanvasFont(ls)
+      ctx.textBaseline = 'top'
+      ctx.fillText(lineEl.textContent?.trim() || '', lr.left, lr.top)
+    })
+
+    // 4. Description (.conv-description)
+    const descEl = ordinaryRoot.querySelector('.conv-description')
+    if (descEl) {
+      const dr = descEl.getBoundingClientRect()
+      const ds = getComputedStyle(descEl)
+      ctx.fillStyle = ds.color
+      ctx.font = getCanvasFont(ds)
+      ctx.textBaseline = 'top'
+      const lh = parseFloat(ds.lineHeight) || parseFloat(ds.fontSize) * 1.6
+      drawWrappedText(ctx, descEl.textContent || '', dr.left, dr.top, dr.width, lh)
+    }
+
+    // 5. CTAs (.conv-cta button)
+    ordinaryRoot.querySelectorAll('.conv-cta button').forEach((btn) => {
+      const br = btn.getBoundingClientRect()
+      const bs = getComputedStyle(btn)
+      const radius = parseFloat(bs.borderRadius) || br.height / 2
+      drawRoundedRect(ctx, br.left, br.top, br.width, br.height, radius)
+      if (bs.backgroundColor && bs.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+        ctx.fillStyle = bs.backgroundColor
+        ctx.fill()
+      }
+      if (parseFloat(bs.borderWidth) > 0) {
+        ctx.strokeStyle = bs.borderColor
+        ctx.lineWidth = parseFloat(bs.borderWidth)
+        ctx.stroke()
+      }
+      ctx.fillStyle = bs.color
+      ctx.font = getCanvasFont(bs)
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'center'
+      ctx.fillText(btn.textContent?.trim() || '', br.left + br.width / 2, br.top + br.height / 2)
+      ctx.textAlign = 'left'
+    })
+
+    // 6. Rating (.conv-meta)
+    const metaEl = ordinaryRoot.querySelector('.conv-meta')
+    if (metaEl) {
+      const mr = metaEl.getBoundingClientRect()
+      const ms = getComputedStyle(metaEl)
+      if (parseFloat(ms.borderTopWidth) > 0) {
+        ctx.strokeStyle = ms.borderTopColor
+        ctx.lineWidth = parseFloat(ms.borderTopWidth)
+        ctx.beginPath()
+        ctx.moveTo(mr.left, mr.top)
+        ctx.lineTo(mr.right, mr.top)
+        ctx.stroke()
+      }
+      ctx.fillStyle = '#8C6239'
+      ctx.font = getCanvasFont(ms)
+      ctx.textBaseline = 'middle'
+      const cy = mr.top + mr.height / 2 + 4
+      ctx.fillText('★★★★★', mr.left, cy)
+      ctx.fillStyle = '#221E1A'
+      ctx.fillText('4.7', mr.left + 64, cy)
+      ctx.fillStyle = ms.color
+      ctx.fillText('Customer Rating', mr.left + 88, cy)
+    }
+
+    // 7. Lamp hero image (.conv-lamp-wrap img)
+    const lampImgEl =
+      ordinaryRoot.querySelector('.conv-lamp-wrap img') ??
+      ordinaryRoot.querySelector('.conv-lamp-wrap')
+    if (lampImgEl) {
+      const lr = lampImgEl.getBoundingClientRect()
+      const ls = getComputedStyle(lampImgEl)
+      const radius = parseFloat(ls.borderRadius) || 0
+      drawImageCover(ctx, lampImg, lr.left, lr.top, lr.width, lr.height, radius)
     }
   }
-
-  // Hero layout — use live DOM rects when available
-  const headlineEl = ordinaryRoot?.querySelector<HTMLElement>('.conv-headline-wrap')
-  const lampEl = ordinaryRoot?.querySelector<HTMLElement>('.conv-lamp-wrap')
-
-  const isDesktop = vw >= 768
-  const lampBox = lampEl?.getBoundingClientRect() ?? {
-    left: isDesktop ? vw * 0.54 : padX,
-    top: isDesktop ? vh * 0.2 : vh * 0.56,
-    width: isDesktop ? vw * 0.4 : vw - padX * 2,
-    height: isDesktop ? vh * 0.62 : vh * 0.36,
-  }
-
-  // Lamp hero image with object-cover
-  drawImageCover(ctx, lampImg, lampBox.left, lampBox.top, lampBox.width, lampBox.height, 8)
-
-  const leftX = headlineEl?.getBoundingClientRect().left ?? padX
-  const baseTop = headlineEl?.getBoundingClientRect().top ?? (isDesktop ? vh * 0.28 : navH + 36)
-
-  // Pills: Auren Table Lamp + 50% Off
-  ctx.fillStyle = '#FAF8F3'
-  ctx.strokeStyle = 'rgba(34, 30, 26, 0.14)'
-  drawRoundedRect(ctx, leftX, baseTop - 38, 134, 24, 12)
-  ctx.fill()
-  ctx.stroke()
-
-  ctx.fillStyle = '#8C6239'
-  ctx.beginPath()
-  ctx.arc(leftX + 14, baseTop - 26, 3, 0, Math.PI * 2)
-  ctx.fill()
-
-  ctx.fillStyle = '#5C5145'
-  ctx.font = '500 11px "Instrument Sans", sans-serif'
-  ctx.fillText('Auren Table Lamp', leftX + 24, baseTop - 26)
-
-  ctx.fillStyle = '#8C6239'
-  drawRoundedRect(ctx, leftX + 142, baseTop - 38, 62, 24, 12)
-  ctx.fill()
-  ctx.fillStyle = '#FAF8F3'
-  ctx.font = '600 11px "Instrument Sans", sans-serif'
-  ctx.fillText('50% Off', leftX + 153, baseTop - 26)
-
-  // Headline
-  const hSize = Math.max(36, Math.min(64, vw * 0.044))
-  ctx.fillStyle = '#1F1B17'
-  ctx.font = `400 ${hSize}px "Instrument Serif", Georgia, serif`
-  ctx.textBaseline = 'top'
-  ctx.fillText('A little more light', leftX, baseTop)
-  ctx.fillText('for everyday living.', leftX, baseTop + hSize * 1.02)
-
-  // Description
-  const descTop = baseTop + hSize * 2.25
-  ctx.fillStyle = '#574E44'
-  ctx.font = '400 15px "Instrument Sans", sans-serif'
-  ctx.fillText('Auren brings warm, comfortable illumination to bedside', leftX, descTop)
-  ctx.fillText('tables, living spaces, and the corners where everyday', leftX, descTop + 23)
-  ctx.fillText('moments happen.', leftX, descTop + 46)
-
-  // CTAs
-  const ctaTop = descTop + 88
-  ctx.fillStyle = '#221E1A'
-  drawRoundedRect(ctx, leftX, ctaTop, 148, 42, 21)
-  ctx.fill()
-  ctx.fillStyle = '#F7F4EE'
-  ctx.font = '500 13px "Instrument Sans", sans-serif'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('Shop the Lamp', leftX + 26, ctaTop + 21)
-
-  ctx.strokeStyle = 'rgba(34, 30, 26, 0.22)'
-  drawRoundedRect(ctx, leftX + 160, ctaTop, 114, 42, 21)
-  ctx.stroke()
-  ctx.fillStyle = '#221E1A'
-  ctx.fillText('Learn More', leftX + 182, ctaTop + 21)
-
-  // Rating
-  const rateTop = ctaTop + 72
-  ctx.fillStyle = '#8C6239'
-  ctx.font = '500 12px "Instrument Sans", sans-serif'
-  ctx.fillText('★★★★★', leftX, rateTop)
-  ctx.fillStyle = '#221E1A'
-  ctx.fillText('4.7', leftX + 66, rateTop)
-  ctx.fillStyle = '#6A5F53'
-  ctx.fillText('Customer Rating', leftX + 90, rateTop)
 
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
