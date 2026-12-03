@@ -535,7 +535,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
 
       {/* === PART B: Unexpected Spatial Placements & Orientations === */}
 
-      <div className="m1-s5 opacity-0 absolute inset-0 flex flex-col justify-start items-end pt-20 sm:pt-28 px-8 sm:px-24">
+      <div className="m1-s5 opacity-0 absolute inset-0 flex flex-col justify-start items-end pt-24 sm:pt-[22vh] px-8 sm:pr-[16%]">
         <div className="-rotate-3 flex flex-col items-end">
           <p className="font-serif text-[clamp(1.35rem,2.4vw,2rem)] text-[#111111]/65 mb-4">A name.</p>
           <OrdinaryNameFragment className="grayscale" />
