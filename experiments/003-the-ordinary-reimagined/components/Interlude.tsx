@@ -158,42 +158,42 @@ export function Interlude({ progressRef }: InterludeProps) {
         }}
       />
 
-      {/* Scattered, independent specimen composition of all 5 authentic Ordinary fragments */}
+      {/* Balanced, scattered specimen composition of all 5 authentic Ordinary fragments */}
       <div className="relative w-full max-w-[1120px] flex-1 min-h-0 flex flex-col md:block justify-center gap-3 py-2">
-        {/* A name. — upper-right diagonal */}
-        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[4%] md:right-[14%] flex flex-col items-start md:items-end -rotate-2">
+        {/* A name. — upper-left */}
+        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[4%] md:left-[8%] flex flex-col items-start -rotate-2">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
             A name.
           </p>
           <OrdinaryNameFragment className="!px-7 !py-3" />
         </div>
 
-        {/* A headline. — mid-left diagonal */}
-        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[14%] md:left-[3%] flex flex-col items-start rotate-[-2.2deg]">
+        {/* An image. — upper-right, full aspect-[4/3.6] */}
+        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[5%] md:right-[8%] flex flex-col items-start rotate-[2deg]">
+          <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
+            An image.
+          </p>
+          <OrdinaryImageFragment className="w-[210px] sm:w-[260px] md:w-[285px] aspect-[4/3.6]" />
+        </div>
+
+        {/* A headline. — mid-left */}
+        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[30%] md:left-[6%] flex flex-col items-start rotate-[-1.6deg]">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
             A headline.
           </p>
           <OrdinaryHeadlineFragment className="w-fit max-w-full !px-6 !py-4 sm:!px-7 sm:!py-5" />
         </div>
 
-        {/* An image. — center-right, full aspect-[4/3.6] like Prologue One */}
-        <div className="interlude-piece interlude-item opacity-0 md:absolute md:top-[28%] md:right-[4%] flex flex-col items-start rotate-[2.4deg]">
-          <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
-            An image.
-          </p>
-          <OrdinaryImageFragment className="w-[210px] sm:w-[260px] md:w-[290px] aspect-[4/3.6]" />
-        </div>
-
-        {/* A few reasons to choose. — lower-left */}
-        <div className="interlude-piece interlude-item opacity-0 md:absolute md:bottom-[10%] md:left-[6%] flex flex-col items-start rotate-[1.4deg]">
+        {/* A few reasons to choose. — lower-right */}
+        <div className="interlude-piece interlude-item opacity-0 md:absolute md:bottom-[12%] md:right-[7%] flex flex-col items-start rotate-[1.4deg]">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-2">
             A few reasons to choose.
           </p>
           <OrdinaryReasonsFragment className="w-fit max-w-full !px-6 !py-4 sm:!px-7 sm:!py-5" />
         </div>
 
-        {/* A button. — balanced center-lower with both independent buttons under it */}
-        <div className="interlude-piece interlude-item interlude-btn-wrap opacity-0 md:absolute md:bottom-[6%] md:right-[28%] flex flex-col items-center">
+        {/* A button. — lower-left balanced against Reasons */}
+        <div className="interlude-piece interlude-item interlude-btn-wrap opacity-0 md:absolute md:bottom-[10%] md:left-[11%] flex flex-col items-center">
           <p className="font-serif text-[15px] sm:text-[18px] text-[#F2E5D2]/70 mb-3">
             A button.
           </p>
