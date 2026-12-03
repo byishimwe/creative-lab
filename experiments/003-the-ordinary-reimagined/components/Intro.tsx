@@ -10,11 +10,12 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
-import { CINEMATIC_OUT, EDITORIAL_OUT, RELEASE_IN, SOFT_IO } from '../motionTokens'
+import { RELEASE_IN, SOFT_IO } from '../motionTokens'
 import { ExhibitionAtmosphere } from './ExhibitionAtmosphere'
 
 export function Intro() {
   const rootRef = useRef<HTMLDivElement>(null)
+  const exploreBtnRef = useRef<HTMLButtonElement>(null)
   const [exiting, setExiting] = useState(false)
   const startExperience = useExperienceStore((s) => s.startExperience)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
@@ -40,21 +41,28 @@ export function Intro() {
       )
         .fromTo(
           '.intro-title-line',
-          { yPercent: 108, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 1.1, ease: CINEMATIC_OUT, stagger: 0.1 },
+          { yPercent: 108, letterSpacing: '0.015em', opacity: 0.001 },
+          {
+            yPercent: 0,
+            letterSpacing: '-0.02em',
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power4.out',
+            stagger: 0.12,
+          },
           '-=0.8'
         )
         .fromTo(
           '.intro-desc',
           { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.8, ease: EDITORIAL_OUT },
-          '-=0.55'
+          { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
+          '-=0.45'
         )
         .fromTo(
           '.intro-cta',
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.75, ease: EDITORIAL_OUT },
-          '-=0.5'
+          { opacity: 0, scale: 0.96, y: 8 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: 'power3.out' },
+          '<+0.35'
         )
     }, rootRef)
 
@@ -95,6 +103,31 @@ export function Intro() {
     return () => ctx.revert()
   }
 
+  const handleExploreMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (reducedMotion || exiting || !exploreBtnRef.current) return
+    const rect = exploreBtnRef.current.getBoundingClientRect()
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1
+    gsap.to(exploreBtnRef.current, {
+      x: nx * 4,
+      y: ny * 4,
+      duration: 0.35,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    })
+  }
+
+  const handleExploreMouseLeave = () => {
+    if (!exploreBtnRef.current) return
+    gsap.to(exploreBtnRef.current, {
+      x: 0,
+      y: 0,
+      duration: 0.45,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    })
+  }
+
   return (
     <section
       ref={rootRef}
@@ -104,12 +137,12 @@ export function Intro() {
     >
       <ExhibitionAtmosphere mode="intro" />
 
-      <h1 className="relative z-10 font-serif text-[clamp(3.15rem,7.8vw,6.8rem)] leading-[0.98] tracking-[-0.02em] text-[#1F1B17] mb-5 sm:mb-6 max-w-[15ch]">
-        <span className="block overflow-hidden pb-3">
+      <h1 className="relative z-10 font-serif text-[clamp(3.15rem,7.8vw,6.8rem)] leading-[0.98] tracking-[-0.02em] text-[#1F1B17] mb-6 sm:mb-7 max-w-[15ch]">
+        <span className="block overflow-hidden pb-[0.14em]">
           <span className="intro-title-line intro-reveal opacity-0 block">The Ordinary,</span>
         </span>
-        <span className="block overflow-hidden pb-4 -mt-2">
-          <span className="intro-title-line intro-reveal opacity-0 block italic text-[#8C6239]">
+        <span className="block overflow-hidden pb-[0.14em] -mt-2">
+          <span className="intro-title-line intro-reveal opacity-0 block italic text-[#1F1B17]">
             Reimagined
           </span>
         </span>
@@ -121,10 +154,13 @@ export function Intro() {
 
       <div className="intro-cta intro-reveal opacity-0 relative z-10">
         <button
+          ref={exploreBtnRef}
           type="button"
           onClick={handleExplore}
+          onMouseMove={handleExploreMouseMove}
+          onMouseLeave={handleExploreMouseLeave}
           disabled={exiting}
-          className="group relative overflow-hidden inline-flex items-center justify-center px-9 py-3.5 rounded-full border border-[#1F1B17]/45 bg-transparent text-[#1F1B17] text-[13px] font-medium tracking-[0.14em] uppercase hover:border-[#1F1B17] hover:bg-[#1F1B17] hover:text-[#F7F4EE] active:scale-[0.975] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+          className="group relative overflow-hidden inline-flex items-center justify-center px-9 py-3.5 rounded-full border border-[#1F1B17]/45 bg-transparent text-[#1F1B17] text-[13px] font-medium tracking-[0.14em] uppercase hover:border-[#221E1A] hover:bg-[#221E1A] hover:text-[#F7F4EE] active:scale-[0.975] transition-colors duration-300 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F1B17]"
         >
           <span
             aria-hidden="true"
