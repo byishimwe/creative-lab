@@ -9,7 +9,6 @@
 
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import gsap from 'gsap'
-import { distortionEngine, getPaperSheetTransform } from '../distortionEngine'
 import { useExperienceStore } from '../experienceStore'
 import {
   OrdinaryButtonFragment,
@@ -111,23 +110,6 @@ export function Interlude({ progressRef }: InterludeProps) {
         }
         const clamped = Math.max(0, Math.min(1, current))
         tl.progress(clamped)
-
-        if (!reducedMotion && rootRef.current) {
-          // Reverse unfold across 0.00 -> 0.45 of Interlude (p = 0.65 -> 0.69)
-          const unfoldT = Math.max(0, Math.min(1, clamped / 0.45))
-          const foldAmount = 1 - unfoldT
-          const sheet = getPaperSheetTransform(foldAmount, distortionEngine.scrollImpulse * 0.4)
-
-          if (foldAmount > 0.005) {
-            rootRef.current.style.opacity = Math.min(1, unfoldT * 1.8).toFixed(3)
-            rootRef.current.style.transform = `perspective(1200px) scale(${sheet.scale.toFixed(4)}) rotateX(${sheet.rotateX.toFixed(2)}deg) rotateY(${sheet.rotateY.toFixed(2)}deg) rotateZ(${sheet.rotateZ.toFixed(2)}deg)`
-            rootRef.current.style.clipPath = sheet.clipPath
-          } else {
-            rootRef.current.style.opacity = '1'
-            rootRef.current.style.transform = ''
-            rootRef.current.style.clipPath = ''
-          }
-        }
 
         rafId = window.requestAnimationFrame(loop)
       }

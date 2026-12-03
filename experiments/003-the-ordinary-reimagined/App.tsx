@@ -27,6 +27,7 @@ import { Interlude } from './components/Interlude'
 import { MonologueTwo } from './components/MonologueTwo'
 import { ExtraordinaryWebsite } from './components/ExtraordinaryWebsite'
 import { Outro } from './components/Outro'
+import { PaperCrumple3D } from './components/PaperCrumple3D'
 import { distortionEngine, getPaperSheetTransform } from './distortionEngine'
 import { useExperienceStore } from './experienceStore'
 import type { ExperienceState } from './types'
@@ -62,11 +63,13 @@ function ExperienceStage() {
   const extraRevealProgressRef = useRef(currentState === 'final' ? 1 : 0)
   const progressBarRef = useRef<HTMLDivElement>(null)
   const paperSheetRef = useRef<HTMLDivElement>(null)
+  const scrollProgressRef = useRef(0)
 
   const outroTriggeredRef = useRef(false)
 
   const [showMonologue1, setShowMonologue1] = useState(currentState !== 'final')
   const [showOrdinary, setShowOrdinary] = useState(false)
+  const [showPaper3D, setShowPaper3D] = useState(false)
   const [showBreaking, setShowBreaking] = useState(false)
   const [showInterlude, setShowInterlude] = useState(false)
   const [showMonologue2, setShowMonologue2] = useState(false)
@@ -76,6 +79,7 @@ function ExperienceStage() {
     const syncFromScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
       const p = clamp01(window.scrollY / maxScroll)
+      scrollProgressRef.current = p
 
       monologue1ProgressRef.current = clamp01(p / 0.35)
       ordinaryRevealProgressRef.current = clamp01((p - 0.33) / 0.08)
@@ -88,14 +92,18 @@ function ExperienceStage() {
       distortionEngine.setUnfoldProgress(clamp01((p - 0.65) / 0.09))
 
       const nextShowM1 = p < 0.355
-      const nextShowOrd = p >= 0.33 && p < 0.652
+      const nextShowOrd = p >= 0.33 && (reducedMotion ? p < 0.652 : p < 0.502)
+      const nextShowPaper3D = !reducedMotion && p >= 0.495 && p < 0.745
       const nextShowBreak = p >= 0.62 && p < 0.655
-      const nextShowInterlude = p >= 0.648 && p < 0.75
+      const nextShowInterlude = reducedMotion
+        ? p >= 0.648 && p < 0.75
+        : p >= 0.735 && p < 0.755
       const nextShowM2 = p >= 0.735 && p < 0.915
       const nextShowExtra = p >= 0.89
 
       setShowMonologue1((prev) => (prev === nextShowM1 ? prev : nextShowM1))
       setShowOrdinary((prev) => (prev === nextShowOrd ? prev : nextShowOrd))
+      setShowPaper3D((prev) => (prev === nextShowPaper3D ? prev : nextShowPaper3D))
       setShowBreaking((prev) => (prev === nextShowBreak ? prev : nextShowBreak))
       setShowInterlude((prev) => (prev === nextShowInterlude ? prev : nextShowInterlude))
       setShowMonologue2((prev) => (prev === nextShowM2 ? prev : nextShowM2))
@@ -192,6 +200,7 @@ function ExperienceStage() {
           <DistortionLayer />
         </div>
       )}
+      {showPaper3D && <PaperCrumple3D scrollProgressRef={scrollProgressRef} />}
       {showBreaking && <Breaking progressRef={breakingProgressRef} />}
       {showInterlude && <Interlude progressRef={interludeProgressRef} />}
       {showMonologue2 && (
