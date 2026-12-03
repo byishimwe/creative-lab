@@ -42,17 +42,31 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform vec2 uResolution;
 
   float waveY(float x) {
-    float baseY = mix(1.14, -0.14, uPour);
+    float baseY = mix(1.22, -0.22, uPour);
     float env = sin(uPour * 3.14159265);
-    float amp = (0.085 + 0.032 * uVel) * env;
+    // Heavy uneven creamy pour amplitude
+    float amp = (0.165 + 0.055 * uVel) * env;
 
-    // 2-3 broad asymmetric lobes: heavy central-right droop + gentle left shoulder
-    float w1 = sin(x * 3.4 - 0.35 + uPhase * 0.42) * 0.34;
-    float w2 = cos(x * 5.8 + 0.85 - uPhase * 0.58) * 0.16;
-    float lobe = exp(-pow((x - 0.58) / 0.21, 2.0)) * 0.78;
-    float shoulder = exp(-pow((x - 0.22) / 0.19, 2.0)) * 0.28;
+    // Uneven, bulbous multi-lobe profile matching thick poured cream/umber
+    float l1 = exp(-pow((x - 0.14) / 0.11, 2.0)) * 0.42;
+    float l2 = exp(-pow((x - 0.36) / 0.13, 2.0)) * 0.68;
+    float l3 = exp(-pow((x - 0.62) / 0.14, 2.0)) * 0.98;
+    float l4 = exp(-pow((x - 0.87) / 0.11, 2.0)) * 0.46;
 
-    return baseY - (w1 + w2 + lobe + shoulder) * amp;
+    // Gentle organic sway driven by viscous phase
+    float sway = sin(x * 4.5 + uPhase * 0.55) * 0.18 + cos(x * 7.2 - uPhase * 0.42) * 0.09;
+
+    return baseY - (l1 + l2 + l3 + l4 + sway) * amp;
+  }
+
+  // Smooth 3D viscous fold heightfield inside the liquid body
+  float foldHeight(vec2 uv, float d) {
+    float edgeRoll = smoothstep(0.0, 0.095, d);
+    float ridge1 = sin(uv.x * 7.8 + uv.y * 2.4 + uPhase * 0.35) * 0.5 + 0.5;
+    float ridge2 = cos(uv.x * 11.5 - uv.y * 3.1 - uPhase * 0.25) * 0.5 + 0.5;
+    float foldZone = smoothstep(0.015, 0.08, d) * (1.0 - smoothstep(0.12, 0.38, d));
+    float internalFolds = (ridge1 * 0.6 + ridge2 * 0.4) * foldZone * 0.35 * sin(uPour * 3.14159265);
+    return edgeRoll + internalFolds;
   }
 
   void main() {
@@ -61,35 +75,42 @@ const FRAGMENT_SHADER = /* glsl */ `
     float d = uv.y - wY;
 
     // Below the lip: soft dark drop shadow cast onto ConventionalWebsite
-    float shadowAlpha = smoothstep(-0.085, 0.0, d) * 0.42;
+    float shadowAlpha = smoothstep(-0.11, 0.0, d) * 0.45;
     vec3 shadowCol = vec3(14.0 / 255.0, 10.0 / 255.0, 7.0 / 255.0);
 
-    // Inside the lip: curved meniscus normal & lighting
-    float eps = 0.003;
+    // Inside the lip: analytical normal from wave slope + creamy 3D fold heightfield
+    float eps = 0.004;
     float dw = (waveY(uv.x + eps) - waveY(uv.x - eps)) / (2.0 * eps);
     float dPos = max(0.0, d);
-    float dh = (smoothstep(0.0, 0.075, dPos + 0.004) - smoothstep(0.0, 0.075, max(0.0, dPos - 0.004))) * 125.0;
-    vec3 N = normalize(vec3(-dw * 0.45, -dh * 0.12, 1.0));
-    vec3 L = normalize(vec3(0.18, 0.82, 0.54));
-    float ndl = clamp(dot(N, L), 0.0, 1.0);
+    float hC = foldHeight(uv, dPos);
+    float hx = foldHeight(uv + vec2(eps, 0.0), max(0.0, uv.y - waveY(uv.x + eps)));
+    float hy = foldHeight(uv + vec2(0.0, eps), max(0.0, dPos + eps));
 
-    vec3 umber = vec3(20.0 / 255.0, 16.0 / 255.0, 13.0 / 255.0); // #14100D
-    vec3 glossCol = vec3(1.0, 240.0 / 255.0, 214.0 / 255.0);     // rgba(255, 240, 214)
-    vec3 rimCol = vec3(231.0 / 255.0, 183.0 / 255.0, 117.0 / 255.0); // #E7B775
+    vec3 N = normalize(vec3((hC - hx) * 14.0 - dw * 0.35, (hC - hy) * 16.0, 1.0));
+    vec3 L = normalize(vec3(0.22, 0.84, 0.50));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    vec3 H = normalize(L + V);
+
+    float ndl = clamp(dot(N, L), 0.0, 1.0);
+    float spec = pow(clamp(dot(N, H), 0.0, 1.0), 22.0);
+
+    vec3 umber = vec3(20.0 / 255.0, 16.0 / 255.0, 13.0 / 255.0);      // #14100D
+    vec3 creamSheen = vec3(1.0, 240.0 / 255.0, 214.0 / 255.0);        // warm ivory sheen
+    vec3 rimCol = vec3(231.0 / 255.0, 183.0 / 255.0, 117.0 / 255.0);  // #E7B775
 
     float edgeVis = smoothstep(0.005, 0.04, uPour) * (1.0 - smoothstep(0.94, 0.995, uPour));
 
-    // Wet glossy bevel highlight just inside the lip (d ~ 0.012 - 0.032)
-    float bevelBand = smoothstep(0.008, 0.018, d) * (1.0 - smoothstep(0.022, 0.036, d));
-    float bevelMask = bevelBand * (0.45 + 0.55 * ndl) * 0.14 * edgeVis;
+    // Creamy volumetric fold & curved meniscus sheen
+    vec3 liquidCol = umber;
+    liquidCol = mix(liquidCol, creamSheen, spec * 0.14 * edgeVis);
 
-    // Specular warm amber-gold rim hugging the curved lip (d ~ 0.002 - 0.010)
+    // Wet glossy bevel catching the rolled lip ridge (d ~ 0.012 - 0.036)
+    float bevelBand = smoothstep(0.008, 0.020, d) * (1.0 - smoothstep(0.024, 0.042, d));
+    liquidCol = mix(liquidCol, creamSheen, bevelBand * (0.4 + 0.6 * ndl) * 0.16 * edgeVis);
+
+    // Delicate warm amber-gold specular rim hugging the curved lip
     float rimBand = smoothstep(0.0005, 0.0035, d) * (1.0 - smoothstep(0.0055, 0.0115, d));
-    float slopeGlint = 0.5 + 0.5 * ndl;
-    float rimMask = rimBand * slopeGlint * 0.82 * edgeVis;
-
-    vec3 liquidCol = mix(umber, glossCol, bevelMask);
-    liquidCol = mix(liquidCol, rimCol, rimMask);
+    liquidCol = mix(liquidCol, rimCol, rimBand * (0.45 + 0.55 * ndl) * 0.80 * edgeVis);
 
     float aa = 1.5 / max(1.0, uResolution.y);
     float liquidMask = smoothstep(-aa, aa, d);
@@ -190,10 +211,11 @@ export function LiquidFloodTransition({
 
       const targetP = scrollProgressRef.current
       const prevP = smoothedP
-      smoothedP += (targetP - smoothedP) * 0.18
+      // Heavy viscous creamy damping
+      smoothedP += (targetP - smoothedP) * 0.085
       const instVel = Math.abs(smoothedP - prevP) / dt
-      smoothedVel += (Math.min(1.8, instVel * 3.2) - smoothedVel) * 0.12
-      phase += dt * (0.45 + smoothedVel * 1.4)
+      smoothedVel += (Math.min(1.8, instVel * 3.2) - smoothedVel) * 0.075
+      phase += dt * (0.38 + smoothedVel * 1.15)
 
       const p = smoothedP
       // Phase 1: Pour (0.50 -> 0.60), then hold at 1.0 across Phase 2 & 3
@@ -204,6 +226,12 @@ export function LiquidFloodTransition({
       uniforms.uPhase.value = phase
       uniforms.uVel.value = smoothedVel
       renderer.render(scene, camera)
+
+      // Fade WebGL canvas invisibly onto matching #14100D AtmosphereStage before MonologueTwo begins
+      if (canvasRef.current) {
+        const canvasOpacity = 1 - smoothstep(0.64, 0.665, p)
+        canvasRef.current.style.opacity = canvasOpacity.toFixed(3)
+      }
 
       // "But what if...?" masked baseline rise (0.60 -> 0.655) and tuck-up exit (0.655 -> 0.685)
       if (promptLineRef.current) {
