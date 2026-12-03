@@ -56,7 +56,7 @@ function buildWaveEdge(
     const leftShoulder = Math.exp(-Math.pow((u - 0.24) / 0.2, 2)) * 0.26
 
     const offset = (h1 + h2 + h3 + h4 + lobe + leftShoulder) * amplitude
-    const y = baseY + (invertProfile ? -offset * 0.65 : offset)
+    const y = baseY + (invertProfile ? -offset : offset)
     pts.push([x, y])
   }
 
@@ -90,13 +90,11 @@ export function LiquidFloodTransition({
   const clipId = `liquid-flood-clip-${uid}`
   const gradId = `liquid-umber-grad-${uid}`
   const shadowId = `liquid-drop-shadow-${uid}`
-  const rimGlowId = `liquid-rim-glow-${uid}`
 
   const svgRef = useRef<SVGSVGElement>(null)
   const bodyPathRef = useRef<SVGPathElement>(null)
   const clipPathRef = useRef<SVGPathElement>(null)
   const rimPathRef = useRef<SVGPathElement>(null)
-  const rimGlowPathRef = useRef<SVGPathElement>(null)
   const glossPathRef = useRef<SVGPathElement>(null)
   const promptRef = useRef<HTMLDivElement>(null)
   const reducedVeilRef = useRef<HTMLDivElement>(null)
@@ -176,7 +174,7 @@ export function LiquidFloodTransition({
         rimOpacity = smoothstep(0.01, 0.08, pourT) * (1 - smoothstep(0.88, 1.0, pourT))
         shadowOpacity = rimOpacity
         // Prompt sits inside the dark pool and is naturally uncovered by the clipPath
-        promptOpacity = smoothstep(0.18, 0.32, pourT)
+        promptOpacity = smoothstep(0.32, 0.5, pourT)
       } else if (p < 0.645) {
         // Phase 2 — Still beat (0.61 -> 0.645): full #14100D coverage
         bodyD = `M 0,-20 L ${vw.toFixed(1)},-20 L ${vw.toFixed(1)},${(vh + 20).toFixed(1)} L 0,${(vh + 20).toFixed(1)} Z`
@@ -191,7 +189,7 @@ export function LiquidFloodTransition({
         const baseY = -margin * 0.85 + easedDrain * (vh + margin * 2.0)
 
         const envelope = Math.sin(drainT * Math.PI)
-        const amp = (vh * 0.065 + vh * 0.035 * smoothedVel) * envelope
+        const amp = (vh * 0.095 + vh * 0.035 * smoothedVel) * envelope
 
         const { edgePath } = buildWaveEdge(vw, baseY, amp, wavePhase, true)
         bodyD = `${edgePath} L ${vw.toFixed(1)},${(vh + 60).toFixed(1)} L 0,${(vh + 60).toFixed(1)} Z`
@@ -211,15 +209,11 @@ export function LiquidFloodTransition({
       }
       if (rimPathRef.current) {
         rimPathRef.current.setAttribute('d', rimD)
-        rimPathRef.current.style.opacity = rimOpacity.toFixed(3)
-      }
-      if (rimGlowPathRef.current) {
-        rimGlowPathRef.current.setAttribute('d', rimD)
-        rimGlowPathRef.current.style.opacity = (rimOpacity * 0.55).toFixed(3)
+        rimPathRef.current.style.opacity = (rimOpacity * 0.78).toFixed(3)
       }
       if (glossPathRef.current) {
         glossPathRef.current.setAttribute('d', rimD)
-        glossPathRef.current.style.opacity = (rimOpacity * 0.28).toFixed(3)
+        glossPathRef.current.style.opacity = rimOpacity.toFixed(3)
       }
       if (promptRef.current) {
         promptRef.current.style.opacity = promptOpacity.toFixed(3)
@@ -249,10 +243,7 @@ export function LiquidFloodTransition({
           ref={promptRef}
           className="relative z-10 px-6 text-center opacity-0"
         >
-          <p
-            className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775]"
-            style={{ textShadow: '0 0 28px rgba(231, 183, 117, 0.35)' }}
-          >
+          <p className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775]">
             But what if...?
           </p>
         </div>
@@ -274,9 +265,9 @@ export function LiquidFloodTransition({
         <defs>
           {/* Viscous dark umber vertical depth gradient */}
           <linearGradient id={gradId} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#18130F" />
-            <stop offset="52%" stopColor="#14100D" />
-            <stop offset="100%" stopColor="#0F0C0A" />
+            <stop offset="0%" stopColor="#14100D" />
+            <stop offset="70%" stopColor="#14100D" />
+            <stop offset="100%" stopColor="#100C0A" />
           </linearGradient>
 
           {/* Soft dark drop shadow cast downward onto the light Ordinary website */}
@@ -288,11 +279,6 @@ export function LiquidFloodTransition({
               floodColor="#0E0A07"
               floodOpacity="0.42"
             />
-          </filter>
-
-          {/* Soft warm amber glow for the meniscus rim */}
-          <filter id={rimGlowId} x="-10%" y="-25%" width="120%" height="150%">
-            <feGaussianBlur stdDeviation="4.5" />
           </filter>
 
           {/* Clip path matching the exact liquid body shape */}
@@ -309,32 +295,20 @@ export function LiquidFloodTransition({
           ref={glossPathRef}
           d=""
           fill="none"
-          stroke="rgba(255, 240, 214, 0.26)"
+          stroke="rgba(255, 240, 214, 0.18)"
           strokeWidth="6"
           strokeLinecap="round"
           transform="translate(0, -3)"
           style={{ opacity: 0 }}
         />
 
-        {/* Soft luminous amber-gold halo along the leading meniscus */}
-        <path
-          ref={rimGlowPathRef}
-          d=""
-          fill="none"
-          stroke="#E7B775"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-          filter={`url(#${rimGlowId})`}
-          style={{ opacity: 0 }}
-        />
-
-        {/* Crisp 2.4px warm amber-gold rim */}
+        {/* Crisp 2px warm amber-gold rim */}
         <path
           ref={rimPathRef}
           d=""
           fill="none"
           stroke="#E7B775"
-          strokeWidth="2.4"
+          strokeWidth="2"
           strokeLinecap="round"
           style={{ opacity: 0 }}
         />
@@ -345,11 +319,8 @@ export function LiquidFloodTransition({
         className="absolute inset-0 flex items-center justify-center px-6 text-center"
         style={{ clipPath: `url(#${clipId})` }}
       >
-        <div ref={promptRef} className="opacity-0 -translate-y-[6vh]">
-          <p
-            className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775]"
-            style={{ textShadow: '0 0 28px rgba(231, 183, 117, 0.35)' }}
-          >
+        <div ref={promptRef} className="opacity-0">
+          <p className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775]">
             But what if...?
           </p>
         </div>
