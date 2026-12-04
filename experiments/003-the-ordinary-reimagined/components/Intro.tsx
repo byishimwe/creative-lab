@@ -10,7 +10,6 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
-import { SOFT_IO } from '../motionTokens'
 
 export function Intro() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -34,23 +33,17 @@ export function Intro() {
 
       const tl = gsap.timeline()
       tl.fromTo(
-        '.intro-glow',
-        { opacity: 0 },
-        { opacity: 1, duration: 1.4, ease: SOFT_IO }
+        '.intro-title-line',
+        { yPercent: 108, opacity: 0.001 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.92,
+          ease: 'power4.out',
+          stagger: 0.13,
+        },
+        0.15
       )
-        .fromTo(
-          '.intro-title-line',
-          { yPercent: 108, letterSpacing: '0.015em', opacity: 0.001 },
-          {
-            yPercent: 0,
-            letterSpacing: '-0.02em',
-            opacity: 1,
-            duration: 0.95,
-            ease: 'power4.out',
-            stagger: 0.12,
-          },
-          '-=0.8'
-        )
         .fromTo(
           '.intro-desc',
           { opacity: 0, y: 12 },
@@ -61,7 +54,7 @@ export function Intro() {
           '.intro-cta',
           { opacity: 0, scale: 0.96, y: 8 },
           { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: 'power3.out' },
-          '<+0.35'
+          '<+0.24'
         )
     }, rootRef)
 
