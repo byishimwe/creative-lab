@@ -1,52 +1,48 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  distortionEngine,
-  getPaperFacetTransforms,
-  getPaperSheetTransform,
-} from '../experiments/003-the-ordinary-reimagined/distortionEngine.ts'
+import { useExperienceStore } from '../experiments/003-the-ordinary-reimagined/experienceStore.ts'
 
-test('distortionEngine tracks bidirectional crumple and unfold progress with viscous damping', () => {
-  distortionEngine.reset()
-  assert.equal(distortionEngine.crumpleProgress, 0)
-  assert.equal(distortionEngine.unfoldProgress, 0)
+test('useExperienceStore lifecycle transitions: intro -> experience -> outro -> resetExperience', () => {
+  useExperienceStore.setState({
+    chapter: 'intro',
+    currentState: 'intro',
+    runId: 0,
+  })
 
-  distortionEngine.setCrumpleProgress(0.6)
-  assert.equal(distortionEngine.crumpleProgress, 0.6)
-  distortionEngine.tick(0.016)
-  assert.ok(distortionEngine.smoothedCrumple > 0 && distortionEngine.smoothedCrumple <= 0.6)
+  const initial = useExperienceStore.getState()
+  assert.equal(initial.chapter, 'intro')
+  assert.equal(initial.currentState, 'intro')
 
-  // Reverse scrolling cleanly reduces crumpleProgress
-  distortionEngine.setCrumpleProgress(0.2)
-  assert.equal(distortionEngine.crumpleProgress, 0.2)
+  // Start experience
+  initial.startExperience()
+  const started = useExperienceStore.getState()
+  assert.equal(started.chapter, 'experience')
+  assert.equal(started.currentState, 'monologue1')
 
-  distortionEngine.setUnfoldProgress(0.75)
-  assert.equal(distortionEngine.unfoldProgress, 0.75)
-  distortionEngine.tick(0.016)
-  assert.ok(distortionEngine.smoothedUnfold > 0)
+  // Scroll-driven state transitions
+  for (const state of [
+    'ordinary-reveal',
+    'ordinary-stillness',
+    'distortion',
+    'monologue2',
+    'extraordinary-reveal',
+    'final',
+  ]) {
+    started.setExperienceState(state)
+    assert.equal(useExperienceStore.getState().currentState, state)
+  }
 
-  distortionEngine.reset()
-  assert.equal(distortionEngine.smoothedCrumple, 0)
-  assert.equal(distortionEngine.smoothedUnfold, 0)
-})
+  // Enter outro
+  useExperienceStore.getState().enterOutro()
+  const outro = useExperienceStore.getState()
+  assert.equal(outro.chapter, 'outro')
+  assert.equal(outro.currentState, 'outro')
 
-test('getPaperSheetTransform compresses from 1.0 to 0.14 with polygonal clip-path', () => {
-  const flat = getPaperSheetTransform(0)
-  assert.equal(flat.scale, 1)
-  assert.ok(flat.clipPath.startsWith('polygon('))
-
-  const crumpled = getPaperSheetTransform(1)
-  assert.ok(Math.abs(crumpled.scale - 0.14) < 0.001)
-  assert.notEqual(crumpled.clipPath, flat.clipPath)
-})
-
-test('getPaperFacetTransforms returns 7 deterministic folded paper shards', () => {
-  const hidden = getPaperFacetTransforms(0)
-  assert.equal(hidden.length, 7)
-  assert.equal(hidden[0].opacity, 0)
-
-  const active = getPaperFacetTransforms(1)
-  assert.equal(active.length, 7)
-  assert.ok(active[0].opacity > 0.8)
-  assert.ok(active[0].clipPath.startsWith('polygon('))
+  // Reset experience increments runId and returns to intro
+  const prevRunId = outro.runId
+  outro.resetExperience()
+  const reset = useExperienceStore.getState()
+  assert.equal(reset.chapter, 'intro')
+  assert.equal(reset.currentState, 'intro')
+  assert.equal(reset.runId, prevRunId + 1)
 })

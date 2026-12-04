@@ -8,7 +8,6 @@
  */
 
 import { create } from 'zustand'
-import { distortionEngine } from './distortionEngine'
 import type { ExperienceConfig, ExperienceState } from './types'
 
 const DEFAULT_CONFIG: ExperienceConfig = {
@@ -55,7 +54,6 @@ export const useExperienceStore = create<ExperienceStore>((set, get) => ({
   reducedMotion: detectReducedMotion(),
 
   startExperience: () => {
-    distortionEngine.reset()
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
@@ -81,7 +79,6 @@ export const useExperienceStore = create<ExperienceStore>((set, get) => ({
   },
 
   resetExperience: () => {
-    distortionEngine.reset()
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
@@ -95,7 +92,6 @@ export const useExperienceStore = create<ExperienceStore>((set, get) => ({
   revealAlternative: () => {
     const { chapter, currentState } = get()
     if (chapter === 'experience' && currentState === 'final') return
-    distortionEngine.forceMax()
     set({ chapter: 'experience', currentState: 'final' })
     if (typeof window !== 'undefined') {
       window.requestAnimationFrame(() => {

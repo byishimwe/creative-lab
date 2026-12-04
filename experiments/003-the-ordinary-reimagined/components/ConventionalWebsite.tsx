@@ -19,18 +19,8 @@ import {
   type MutableRefObject,
 } from 'react'
 import gsap from 'gsap'
-import { distortionEngine } from '../distortionEngine'
 import { useExperienceStore } from '../experienceStore'
-import ordinaryLampHero from '../assets/ordinary-lamp-hero.jpg'
-
-interface DistortNode {
-  el: HTMLElement
-  ghost?: HTMLElement | null
-  ax: number
-  ay: number
-  weight: number
-  planeSign: number
-}
+import ordinaryLampHero from '../assets/ordinary-lamp-hero.webp'
 
 interface ConventionalWebsiteProps {
   /** Scroll-driven reveal progress (0..1) during Act 02 assembly */
@@ -52,9 +42,9 @@ export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsitePr
     setMobileMenuOpen(false)
   }
 
-  // Close mobile menu if distortion or breaking begins
+  // Close mobile menu if distortion begins
   useEffect(() => {
-    if (currentState === 'distortion' || currentState === 'breaking') {
+    if (currentState === 'distortion') {
       setMobileMenuOpen(false)
     }
   }, [currentState])
@@ -141,107 +131,10 @@ export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsitePr
     }
   }, [revealProgressRef, reducedMotion])
 
-  // 2. 2.5D structural DOM & lamp layer distortion loop (persists monotonically)
-  useEffect(() => {
-    const active =
-      currentState === 'ordinary-stillness' ||
-      currentState === 'distortion' ||
-      currentState === 'breaking'
-    if (!active || !rootRef.current) return
-
-    const root = rootRef.current
-    const nodes: DistortNode[] = Array.from(root.querySelectorAll<HTMLElement>('[data-distort-anchor]')).map(
-      (el, idx) => {
-        const [axStr, ayStr] = (el.dataset.distortAnchor || '0.3,0.5').split(',')
-        const weight = Number(el.dataset.distortWeight || '1')
-        const ghost = el.querySelector<HTMLElement>('[data-temporal-ghost]')
-        return {
-          el,
-          ghost,
-          ax: Number(axStr) || 0.3,
-          ay: Number(ayStr) || 0.5,
-          weight,
-          planeSign: idx % 2 === 0 ? 1 : -1,
-        }
-      }
-    )
-
-    const lampEcho = root.querySelector<HTMLElement>('[data-lamp-echo]')
-    const lampShade = root.querySelector<HTMLElement>('[data-lamp-layer="shade"]')
-    const lampStem = root.querySelector<HTMLElement>('[data-lamp-layer="stem"]')
-    const lampBase = root.querySelector<HTMLElement>('[data-lamp-layer="base"]')
-    const lampShadow = root.querySelector<HTMLElement>('[data-lamp-layer="shadow"]')
-
-    let rafId = 0
-
-    const update = () => {
-      const global = distortionEngine.smoothedInstability
-
-      for (const node of nodes) {
-        const sample = distortionEngine.sample(node.ax, node.ay)
-        const localStress = Math.min(1, sample.local * 0.78 + global * 0.52)
-
-        if (reducedMotion) {
-          node.el.style.opacity = `${1 - global * 0.28}`
-          continue
-        }
-
-        if (localStress < 0.015) continue
-
-        const w = node.weight
-        const tx = sample.shearX * localStress * 28 * w + node.planeSign * global * 8 * w
-        const ty = sample.shearY * localStress * 16 * w
-        const tz = node.planeSign * localStress * 34 * w
-        const rx = -sample.shearY * localStress * 5.4 * w
-        const ry = sample.shearX * localStress * 7.2 * w
-        const skewX = sample.shearX * localStress * 2.5 * w
-
-        node.el.style.transform = `perspective(1100px) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) skewX(${skewX.toFixed(2)}deg)`
-
-        if (node.ghost) {
-          const ghostAlpha = Math.max(0, (localStress - 0.18) * 0.44)
-          const gx = -sample.shearX * (10 + localStress * 24)
-          const gy = -sample.shearY * (6 + localStress * 14)
-          node.ghost.style.opacity = ghostAlpha.toFixed(3)
-          node.ghost.style.transform = `translate3d(${gx.toFixed(2)}px, ${gy.toFixed(2)}px, 0)`
-        }
-      }
-
-      if (!reducedMotion) {
-        const ls = distortionEngine.sample(0.72, 0.55)
-        const stress = Math.min(1, ls.local * 0.8 + global * 0.5)
-        if (stress > 0.02) {
-          if (lampShade) {
-            lampShade.style.transform = `translate3d(${(ls.shearX * stress * 18).toFixed(2)}px, ${(ls.shearY * stress * 8).toFixed(2)}px, ${(stress * 32).toFixed(2)}px) rotateZ(${(ls.shearX * stress * 2.5).toFixed(2)}deg)`
-          }
-          if (lampStem) {
-            lampStem.style.transform = `translate3d(${(-ls.shearX * stress * 9).toFixed(2)}px, 0, ${(stress * 12).toFixed(2)}px)`
-          }
-          if (lampBase) {
-            lampBase.style.transform = `translate3d(${(ls.shearX * stress * 6).toFixed(2)}px, 0, 0)`
-          }
-          if (lampShadow) {
-            lampShadow.style.transform = `translate3d(${(-ls.shearX * stress * 26).toFixed(2)}px, ${(ls.shearY * stress * 10).toFixed(2)}px, 0)`
-          }
-          if (lampEcho) {
-            lampEcho.style.opacity = Math.max(0, (stress - 0.16) * 0.55).toFixed(3)
-            lampEcho.style.transform = `translate3d(${(-ls.shearX * (14 + stress * 28)).toFixed(2)}px, ${(-ls.shearY * 12).toFixed(2)}px, -24px)`
-          }
-        }
-      }
-
-      rafId = window.requestAnimationFrame(update)
-    }
-
-    rafId = window.requestAnimationFrame(update)
-    return () => {
-      window.cancelAnimationFrame(rafId)
-    }
-  }, [currentState, reducedMotion])
-
   // 3. Choreographed structural collapse at Breaking Point (Moment 08)
   useEffect(() => {
-    if (currentState !== 'breaking' || !rootRef.current) return
+    if (!rootRef.current) return
+    return
 
     const ctx = gsap.context(() => {
       if (reducedMotion) {

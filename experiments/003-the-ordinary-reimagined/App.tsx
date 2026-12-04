@@ -23,8 +23,8 @@ import { LiquidFloodTransition } from './components/LiquidFloodTransition'
 import { MonologueTwo } from './components/MonologueTwo'
 import { ExtraordinaryWebsite } from './components/ExtraordinaryWebsite'
 import { Outro } from './components/Outro'
-import { distortionEngine } from './distortionEngine'
 import { useExperienceStore } from './experienceStore'
+import { preloadExperimentAssets } from './preloadAssets'
 import type { ExperienceState } from './types'
 
 const LIVE_ANNOUNCEMENTS: Partial<Record<ExperienceState, string>> = {
@@ -198,8 +198,14 @@ export default function App() {
   const setReducedMotion = useExperienceStore((s) => s.setReducedMotion)
 
   useEffect(() => {
-    distortionEngine.reset()
-  }, [runId])
+    if (typeof window === 'undefined') return
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(() => preloadExperimentAssets(), { timeout: 600 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = globalThis.setTimeout(() => preloadExperimentAssets(), 150)
+    return () => globalThis.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return

@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import gsap from 'gsap'
-import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.jpg'
+import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.webp'
 
 interface MonologueTwoProps {
   /** Monologue 2 normalized progress ref (0..1), updated at 60fps by Act 2 orchestrator */

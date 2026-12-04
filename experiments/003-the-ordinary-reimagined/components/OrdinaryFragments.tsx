@@ -6,7 +6,7 @@
  * of the completed Ordinary Auren Website.
  */
 
-import ordinaryLampHero from '../assets/ordinary-lamp-hero.jpg'
+import ordinaryLampHero from '../assets/ordinary-lamp-hero.webp'
 
 /** Scene 05: A name — authentic Auren wordmark pill only */
 export function OrdinaryNameFragment({ className = '' }: { className?: string }) {
