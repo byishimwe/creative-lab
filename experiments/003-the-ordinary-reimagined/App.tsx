@@ -15,6 +15,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
 import { AtmosphereStage } from './components/AtmosphereStage'
 import { Intro } from './components/Intro'
 import { MonologueOne } from './components/MonologueOne'
@@ -58,6 +59,7 @@ function ExperienceStage() {
   const scrollProgressRef = useRef(0)
   const outroTriggeredRef = useRef(false)
   const outroTimerRef = useRef<number | null>(null)
+  const stageLayersRef = useRef<HTMLDivElement>(null)
 
   const [showMonologue1, setShowMonologue1] = useState(currentState !== 'final')
   const [showOrdinary, setShowOrdinary] = useState(false)
@@ -115,7 +117,16 @@ function ExperienceStage() {
         outroTimerRef.current = window.setTimeout(() => {
           outroTimerRef.current = null
           outroTriggeredRef.current = true
-          enterOutro()
+          if (stageLayersRef.current) {
+            gsap.to(stageLayersRef.current, {
+              opacity: 0,
+              duration: reducedMotion ? 0.18 : 0.38,
+              ease: 'power2.inOut',
+              onComplete: () => enterOutro(),
+            })
+          } else {
+            enterOutro()
+          }
         }, 450)
       } else if (p < 0.995 && outroTimerRef.current !== null) {
         window.clearTimeout(outroTimerRef.current)
@@ -148,7 +159,8 @@ function ExperienceStage() {
     <>
       <div aria-hidden="true" className="w-full h-[2500vh] pointer-events-none" />
 
-      {showMonologue1 && (
+      <div ref={stageLayersRef}>
+        {showMonologue1 && (
         <div aria-hidden={currentState !== 'monologue1'} className="contents">
           <MonologueOne progressRef={monologue1ProgressRef} reducedMotion={reducedMotion} />
         </div>
@@ -176,6 +188,7 @@ function ExperienceStage() {
         />
       )}
       {showExtraordinary && <ExtraordinaryWebsite revealProgressRef={extraRevealProgressRef} />}
+      </div>
 
       {/* Subtle scroll progress hairline (hidden during ordinary-stillness and final) */}
       <div

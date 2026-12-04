@@ -34,19 +34,23 @@ export function Outro() {
 
       const tl = gsap.timeline()
       tl.fromTo(rootRef.current, { opacity: 0 }, { opacity: 1, duration: 0.65, ease: SOFT_IO })
-        .fromTo('.outro-glow', { opacity: 0 }, { opacity: 1, duration: 1.4, ease: SOFT_IO }, 0.1)
+        .fromTo(
+          '.outro-glow',
+          { opacity: 0, scale: 0.95 },
+          { opacity: 1, scale: 1, duration: 1.35, ease: 'power2.out' },
+          0.05
+        )
         .fromTo(
           '.outro-heading-line',
-          { yPercent: 108, letterSpacing: '0.015em', opacity: 0.001 },
+          { yPercent: 108, opacity: 0.001 },
           {
             yPercent: 0,
-            letterSpacing: '-0.02em',
             opacity: 1,
-            duration: 0.95,
+            duration: 0.92,
             ease: 'power4.out',
-            stagger: 0.12,
+            stagger: 0.13,
           },
-          0.25
+          0.22
         )
         .fromTo(
           '.outro-desc',
@@ -58,7 +62,7 @@ export function Outro() {
           '.outro-cta',
           { opacity: 0, scale: 0.96, y: 8 },
           { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: 'power3.out' },
-          '<+0.35'
+          '<+0.24'
         )
     }, rootRef)
 

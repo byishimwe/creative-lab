@@ -94,10 +94,11 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       }
     >
       {/* Living directional light layer */}
-      <div
-        ref={lightLayerRef}
-        className={`${mode}-glow opacity-0 absolute -inset-12 will-change-transform`}
-      >
+      <div className={`${mode}-glow opacity-0 absolute inset-0 pointer-events-none`}>
+        <div
+          ref={lightLayerRef}
+          className="absolute -inset-12 will-change-transform"
+        >
         {mode === 'intro' ? (
           <>
             {/* Primary diagonal window light shaft (-28deg) from upper-left across center-right */}
@@ -168,6 +169,7 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
             />
           </>
         )}
+        </div>
       </div>
 
       {/* Subtle architectural room-corner depth shading on far left and right edges */}
