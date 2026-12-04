@@ -129,24 +129,20 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
           </>
         ) : (
           <>
-            {/* Diagonal warm golden lamplight beam sweeping from upper-right */}
+            {/* Endless diagonal warm golden lamplight from top-right corner (zero rings) */}
             <div
-              className="absolute -top-[24%] -right-[10%] w-[58vw] h-[115vh] pointer-events-none"
+              className="absolute inset-0 pointer-events-none"
               style={{
-                transform: 'rotate(-32deg)',
-                filter: 'blur(56px)',
                 background:
-                  'radial-gradient(ellipse 68% 72% at 62% 24%, rgba(242, 206, 154, 0.82) 0%, rgba(214, 158, 92, 0.46) 36%, rgba(138, 92, 46, 0.16) 66%, rgba(20, 16, 13, 0) 92%)',
+                  'radial-gradient(125% 125% at 95% 4%, rgba(242, 206, 154, 0.78) 0%, rgba(226, 178, 114, 0.56) 14%, rgba(196, 140, 76, 0.36) 28%, rgba(148, 98, 48, 0.20) 44%, rgba(92, 60, 30, 0.10) 62%, rgba(44, 30, 18, 0.04) 80%, rgba(20, 16, 13, 0) 100%)',
               }}
             />
-            {/* Wide warm atmospheric spill sweeping down-right */}
+            {/* Soft directional 225deg spill reinforcing top-right -> bottom-left falloff */}
             <div
-              className="absolute -top-[10%] right-[2%] w-[72vw] h-[120vh] pointer-events-none"
+              className="absolute inset-0 pointer-events-none"
               style={{
-                transform: 'rotate(-28deg)',
-                filter: 'blur(78px)',
                 background:
-                  'radial-gradient(ellipse 70% 75% at 58% 42%, rgba(216, 162, 96, 0.34) 0%, rgba(142, 96, 50, 0.14) 48%, rgba(20, 16, 13, 0) 82%)',
+                  'linear-gradient(225deg, rgba(235, 192, 130, 0.24) 0%, rgba(186, 132, 70, 0.12) 28%, rgba(96, 62, 32, 0.04) 56%, rgba(20, 16, 13, 0) 85%)',
               }}
             />
           </>
