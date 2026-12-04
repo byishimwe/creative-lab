@@ -18,7 +18,7 @@ This direction grows out of the published collection:
 - **002 — Aftertype:** Words become material. A visitor types, pushes, drags, gathers, swirls and flicks particles; the typography then reforms. The experience is tactile, expressive and playful.
 - **003 — The Ordinary, Reimagined:** Contrast & perception. The same everyday object is reframed from a generic commercial formula into *Light as Space*, moving from daylight gallery paper through a viscous umber pour into nocturnal architectural warmth.
 
-The works look different, but both turn passive viewing into participation. The exhibition should make that relationship legible without making the works look alike.
+The works look different, but all three turn passive viewing into participation. The exhibition should make that relationship legible without making the works look alike.
 
 ## Visitor narrative
 
