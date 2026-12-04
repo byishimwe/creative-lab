@@ -129,18 +129,20 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
           </>
         ) : (
           <>
-            {/* Endless diagonal warm golden lamplight from top-right corner (zero rings) */}
+            {/* Endless diagonal warm golden lamplight from top-right corner (blurred to dither 8-bit steps) */}
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="absolute -inset-16 pointer-events-none"
               style={{
+                filter: 'blur(48px)',
                 background:
                   'radial-gradient(125% 125% at 95% 4%, rgba(242, 206, 154, 0.78) 0%, rgba(226, 178, 114, 0.56) 14%, rgba(196, 140, 76, 0.36) 28%, rgba(148, 98, 48, 0.20) 44%, rgba(92, 60, 30, 0.10) 62%, rgba(44, 30, 18, 0.04) 80%, rgba(20, 16, 13, 0) 100%)',
               }}
             />
             {/* Soft directional 225deg spill reinforcing top-right -> bottom-left falloff */}
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="absolute -inset-16 pointer-events-none"
               style={{
+                filter: 'blur(48px)',
                 background:
                   'linear-gradient(225deg, rgba(235, 192, 130, 0.24) 0%, rgba(186, 132, 70, 0.12) 28%, rgba(96, 62, 32, 0.04) 56%, rgba(20, 16, 13, 0) 85%)',
               }}
@@ -165,7 +167,7 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
         className={`absolute inset-0 w-full h-full ${
           mode === 'intro'
             ? 'opacity-[0.02] mix-blend-multiply'
-            : 'opacity-[0.035] mix-blend-soft-light'
+            : 'opacity-[0.05] mix-blend-soft-light'
         }`}
       >
         <filter id={`${mode}-film-grain`}>
