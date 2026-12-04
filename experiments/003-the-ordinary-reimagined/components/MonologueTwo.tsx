@@ -146,7 +146,7 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
     >
       {/* Full-bleed living room photo 1:1 aligned with ExtraordinaryWebsite.tsx */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute left-0 right-0 bottom-0 h-[54vh] md:inset-0 md:h-auto">
+        <div className="absolute left-0 right-0 bottom-0 h-[48vh] md:inset-0 md:h-auto">
           <img
             ref={heroImgRef}
             src={extraordinaryLampHero}

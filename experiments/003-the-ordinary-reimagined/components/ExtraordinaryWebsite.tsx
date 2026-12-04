@@ -203,11 +203,11 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
     <div
       ref={rootRef}
       data-extraordinary-website
-      className="fixed inset-0 z-10 flex flex-col justify-between overflow-hidden bg-[#14100D] text-[#F2E5D2] pointer-events-none"
+      className="fixed inset-0 z-20 flex flex-col justify-between overflow-hidden bg-[#14100D] text-[#F2E5D2] pointer-events-none"
     >
       {/* === PHOTOREALISTIC LIGHT AS SPACE STAGE === */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="extra-hero-photo absolute left-0 right-0 bottom-0 h-[46vh] md:inset-0 md:h-auto">
+        <div className="extra-hero-photo absolute left-0 right-0 bottom-0 h-[48vh] md:inset-0 md:h-auto">
           <img
             src={extraordinaryLampHero}
             alt=""
@@ -246,7 +246,7 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
           }}
         />
         <div
-          className="extra-vignette opacity-0 md:hidden absolute inset-0"
+          className="md:hidden absolute inset-0"
           style={{
             background:
               'linear-gradient(180deg, #14100D 0%, #14100D 52%, rgba(20, 16, 13, 0.55) 60%, rgba(20, 16, 13, 0) 74%)',
