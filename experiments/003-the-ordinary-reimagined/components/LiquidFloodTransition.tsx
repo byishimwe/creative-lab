@@ -174,12 +174,6 @@ export function LiquidFloodTransition({
     const canvas = canvasRef.current
     if (!canvas) return
 
-    const hasWebGL = Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-    if (!hasWebGL) {
-      setWebglFailed(true)
-      return
-    }
-
     const handleContextLost = (e: Event) => {
       e.preventDefault()
       setWebglFailed(true)
