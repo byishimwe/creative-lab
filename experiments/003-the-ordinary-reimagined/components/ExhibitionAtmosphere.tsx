@@ -128,13 +128,24 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
             />
           </>
         ) : (
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(ellipse 68% 62% at 86% 12%, rgba(231, 183, 117, 0.14) 0%, rgba(231, 183, 117, 0.045) 45%, rgba(20, 16, 13, 0) 78%)',
-            }}
-          />
+          <>
+            {/* Bright golden core (top-right corner) */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 52% 48% at 88% 6%, rgba(235, 192, 130, 0.72) 0%, rgba(212, 156, 88, 0.42) 38%, rgba(128, 86, 44, 0.14) 68%, rgba(20, 16, 13, 0) 92%)',
+              }}
+            />
+            {/* Wide warm atmospheric spill (sweeping down-right & slightly toward center-right) */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 75% 70% at 78% 28%, rgba(220, 166, 98, 0.28) 0%, rgba(145, 98, 52, 0.12) 48%, rgba(20, 16, 13, 0) 80%)',
+              }}
+            />
+          </>
         )}
       </div>
 
@@ -154,7 +165,7 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
         className={`absolute inset-0 w-full h-full ${
           mode === 'intro'
             ? 'opacity-[0.02] mix-blend-multiply'
-            : 'opacity-[0.02] mix-blend-soft-light'
+            : 'opacity-[0.035] mix-blend-soft-light'
         }`}
       >
         <filter id={`${mode}-film-grain`}>
