@@ -253,25 +253,30 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
       </div>
 
       {/* Left Dark Shadow Pocket — Three Crisp Narrative Beats */}
-      <div className="absolute left-[6%] sm:left-[8%] top-[22%] sm:top-1/2 sm:-translate-y-1/2 w-[88vw] max-w-[16ch] sm:max-w-[18ch] text-left">
+      <div className="absolute left-[6%] sm:left-[8%] top-[22%] sm:top-1/2 sm:-translate-y-1/2 w-[88vw] sm:w-[min(36vw,480px)] sm:max-w-[36vw] text-left">
         {/* Beat 1 */}
         <div className="m2-b1-wrap opacity-0">
-          <h2 className="font-serif text-[clamp(2rem,4.2vw,3.6rem)] leading-[1.08] tracking-[-0.02em] text-[#F2E5D2]">
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+          <h2 className="font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
               <span className="m2-b1-line opacity-0 block">
-                What if the <span className="italic text-[#E7B775]">formula</span> stepped aside—
+                What if the <span className="italic text-[#E7B775]">formula</span>
               </span>
+            </span>
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
+              <span className="m2-b1-line opacity-0 block">stepped aside—</span>
             </span>
           </h2>
         </div>
 
         {/* Beat 2 */}
         <div className="m2-b2-wrap opacity-0 absolute inset-x-0 top-0">
-          <h2 className="font-serif text-[clamp(2rem,4.2vw,3.6rem)] leading-[1.08] tracking-[-0.02em] text-[#F2E5D2]">
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+          <h2 className="font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
+              <span className="m2-b2-line opacity-0 block">—and the product itself</span>
+            </span>
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
               <span className="m2-b2-line opacity-0 block">
-                —and the product itself shaped the{' '}
-                <span className="italic text-[#E7B775]">presentation</span>?
+                shaped the <span className="italic text-[#E7B775]">presentation</span>?
               </span>
             </span>
           </h2>
@@ -279,11 +284,11 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
 
         {/* Beat 3 */}
         <div className="m2-b3-wrap opacity-0 absolute inset-x-0 top-0">
-          <h2 className="font-serif text-[clamp(2rem,4.2vw,3.6rem)] leading-[1.08] tracking-[-0.02em] text-[#F2E5D2]">
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+          <h2 className="font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
               <span className="m2-b3-line opacity-0 block">Same product.</span>
             </span>
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
               <span className="m2-b3-line opacity-0 block">
                 Presented in its <span className="italic text-[#E7B775]">own light.</span>
               </span>
