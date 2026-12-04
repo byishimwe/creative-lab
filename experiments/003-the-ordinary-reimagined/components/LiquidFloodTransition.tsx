@@ -148,7 +148,6 @@ export function LiquidFloodTransition({
   reducedMotion,
 }: LiquidFloodTransitionProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const promptLineRef = useRef<HTMLParagraphElement>(null)
   const reducedVeilRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -157,16 +156,11 @@ export function LiquidFloodTransition({
       const tickReduced = () => {
         const p = scrollProgressRef.current
         const fadeIn = smoothstep(0.5, 0.58, p)
-        const fadeOut = 1 - smoothstep(0.655, 0.685, p)
+        const fadeOut = 1 - smoothstep(0.61, 0.63, p)
         const veilOpacity = fadeIn * fadeOut
-        const promptIn = smoothstep(0.58, 0.615, p)
-        const promptOut = 1 - smoothstep(0.655, 0.68, p)
 
         if (reducedVeilRef.current) {
           reducedVeilRef.current.style.opacity = veilOpacity.toFixed(3)
-        }
-        if (promptLineRef.current) {
-          promptLineRef.current.style.opacity = (promptIn * promptOut).toFixed(3)
         }
         rafId = window.requestAnimationFrame(tickReduced)
       }
@@ -239,8 +233,8 @@ export function LiquidFloodTransition({
       phase += dt * (0.38 + smoothedVel * 1.15)
 
       const p = smoothedP
-      // Phase 1: Pour (0.50 -> 0.60), then hold at 1.0 across Phase 2 & 3
-      const pourRaw = clamp01((p - 0.5) / 0.1)
+      // Phase 1: Pour (0.50 -> 0.61), then hold at 1.0
+      const pourRaw = clamp01((p - 0.5) / 0.11)
       const pourEased = pourRaw * pourRaw * (3 - 2 * pourRaw)
 
       uniforms.uPour.value = pourEased
@@ -248,29 +242,10 @@ export function LiquidFloodTransition({
       uniforms.uVel.value = smoothedVel
       renderer.render(scene, camera)
 
-      // Fade WebGL canvas invisibly onto matching #14100D AtmosphereStage before MonologueTwo begins
+      // Fade WebGL canvas invisibly onto matching #14100D AtmosphereStage (0.61 -> 0.63)
       if (canvasRef.current) {
-        const canvasOpacity = 1 - smoothstep(0.63, 0.655, targetP)
+        const canvasOpacity = 1 - smoothstep(0.61, 0.63, targetP)
         canvasRef.current.style.opacity = canvasOpacity.toFixed(3)
-      }
-
-      // "But what if...?" masked baseline rise (0.592 -> 0.618), hold (0.618 -> 0.642),
-      // and complete tuck-up exit by p = 0.662 before MonologueTwo starts at p = 0.668
-      if (promptLineRef.current) {
-        if (targetP < 0.592) {
-          promptLineRef.current.style.opacity = '0'
-          promptLineRef.current.style.transform = 'translate3d(0, 108%, 0)'
-        } else if (targetP < 0.642) {
-          const riseT = smoothstep(0.592, 0.618, targetP)
-          const yPct = (1 - riseT) * 108
-          promptLineRef.current.style.opacity = riseT.toFixed(3)
-          promptLineRef.current.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`
-        } else {
-          const exitT = smoothstep(0.642, 0.662, targetP)
-          const yPct = -exitT * 105
-          promptLineRef.current.style.opacity = (1 - exitT).toFixed(3)
-          promptLineRef.current.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`
-        }
       }
 
       rafId = window.requestAnimationFrame(tick)
@@ -291,17 +266,9 @@ export function LiquidFloodTransition({
     return (
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-30 pointer-events-none flex items-center justify-center"
+        className="fixed inset-0 z-30 pointer-events-none"
       >
         <div ref={reducedVeilRef} className="absolute inset-0 bg-[#14100D] opacity-0" />
-        <div className="relative z-10 px-6 text-center overflow-hidden pb-[0.14em]">
-          <p
-            ref={promptLineRef}
-            className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775] opacity-0"
-          >
-            But what if...?
-          </p>
-        </div>
       </div>
     )
   }
@@ -310,17 +277,9 @@ export function LiquidFloodTransition({
     <div
       data-liquid-flood
       aria-hidden="true"
-      className="fixed inset-0 z-30 pointer-events-none overflow-hidden flex items-center justify-center"
+      className="fixed inset-0 z-30 pointer-events-none overflow-hidden"
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
-      <div className="relative z-10 px-6 text-center overflow-hidden pb-[0.14em]">
-        <p
-          ref={promptLineRef}
-          className="font-serif italic text-[clamp(2.4rem,5.2vw,4.35rem)] tracking-[-0.015em] text-[#E7B775] opacity-0 will-change-transform"
-        >
-          But what if...?
-        </p>
-      </div>
     </div>
   )
 }

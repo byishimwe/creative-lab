@@ -73,14 +73,14 @@ function ExperienceStage() {
 
       monologue1ProgressRef.current = clamp01(p / 0.35)
       ordinaryRevealProgressRef.current = clamp01((p - 0.33) / 0.08)
-      monologue2ProgressRef.current = clamp01((p - 0.67) / 0.22)
+      monologue2ProgressRef.current = clamp01((p - 0.62) / 0.27)
       extraRevealProgressRef.current = clamp01((p - 0.89) / 0.07)
 
       const nextShowM1 = p < 0.355
-      const nextShowOrd = p >= 0.33 && p < 0.60
+      const nextShowOrd = p >= 0.33 && p < 0.61
       const nextDisableOrdPtr = p > 0.51
-      const nextShowLiquid = p >= 0.495 && p < 0.67
-      const nextShowM2 = p >= 0.668 && p < 0.898
+      const nextShowLiquid = p >= 0.495 && p < 0.635
+      const nextShowM2 = p >= 0.615 && p < 0.898
       const nextShowExtra = p >= 0.888
 
       setShowMonologue1((prev) => (prev === nextShowM1 ? prev : nextShowM1))
@@ -100,10 +100,8 @@ function ExperienceStage() {
         setExperienceState('ordinary-reveal')
       } else if (p < 0.50) {
         setExperienceState('ordinary-stillness')
-      } else if (p < 0.60) {
+      } else if (p < 0.61) {
         setExperienceState('distortion')
-      } else if (p < 0.67) {
-        setExperienceState('interlude')
       } else if (p < 0.89) {
         setExperienceState('monologue2')
       } else if (p < 0.95) {
