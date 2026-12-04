@@ -190,11 +190,11 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
     <div
       ref={rootRef}
       data-extraordinary-website
-      className="fixed inset-0 z-10 flex flex-col justify-between overflow-hidden bg-[#120E0B] text-[#F2E5D2] pointer-events-none"
+      className="fixed inset-0 z-10 flex flex-col justify-between overflow-hidden bg-[#14100D] text-[#F2E5D2] pointer-events-none"
     >
       {/* === PHOTOREALISTIC LIGHT AS SPACE STAGE === */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="extra-hero-photo absolute left-0 right-0 bottom-0 h-[50vh] md:inset-0 md:h-auto">
+        <div className="extra-hero-photo absolute left-0 right-0 bottom-0 h-[46vh] md:inset-0 md:h-auto">
           <img
             src={extraordinaryLampHero}
             alt=""
@@ -236,7 +236,7 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
           className="md:hidden absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(18, 14, 11, 1) 0%, rgba(18, 14, 11, 1) 44%, rgba(18, 14, 11, 0.45) 56%, rgba(18, 14, 11, 0) 70%)',
+              'linear-gradient(180deg, #14100D 0%, #14100D 52%, rgba(20, 16, 13, 0.55) 60%, rgba(20, 16, 13, 0) 74%)',
           }}
         />
       </div>
@@ -300,10 +300,10 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
       {/* === B. CONTENT LAYER (Flagship Auren Table Lamp Hero — Restored) === */}
       <section
         aria-label="Auren Table Lamp — Light as Space"
-        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 flex items-start md:items-center pt-4 sm:pt-8 md:pt-0 pb-10"
+        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 flex items-start md:items-center pt-2 sm:pt-8 md:pt-0 pb-6 sm:pb-10"
       >
         <div className="w-full md:w-[50%] lg:w-[46%] max-w-[540px] relative z-20">
-          <div className="extra-label extra-reveal opacity-0 inline-flex flex-wrap items-center gap-2 mb-3.5 sm:mb-5">
+          <div className="extra-label extra-reveal opacity-0 inline-flex flex-wrap items-center gap-2 mb-3 sm:mb-5">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E7B775]/28 text-[11px] sm:text-xs font-medium tracking-[0.04em] text-[#E7B775]">
               <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#E7B775]" />
               <span>Auren Table Lamp</span>
@@ -313,7 +313,7 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
             </span>
           </div>
 
-          <h1 className="font-serif text-[clamp(2.45rem,5.7vw,5.25rem)] leading-[0.95] tracking-[-0.02em] text-[#F2E5D2] mb-4 sm:mb-6">
+          <h1 className="font-serif text-[clamp(2.35rem,5.7vw,5.25rem)] leading-[0.95] tracking-[-0.02em] text-[#F2E5D2] mb-3 sm:mb-6">
             <span className="block overflow-hidden pb-0.5">
               <span className="extra-headline-line extra-reveal opacity-0 block">
                 Give the moment
@@ -326,16 +326,16 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
             </span>
           </h1>
 
-          <p className="extra-description extra-reveal opacity-0 text-[13.5px] sm:text-[15.5px] md:text-[17px] leading-[1.65] text-[#F2E5D2]/82 max-w-[44ch] mb-5 sm:mb-8">
+          <p className="extra-description extra-reveal opacity-0 text-[13px] sm:text-[15.5px] md:text-[17px] leading-[1.6] sm:leading-[1.65] text-[#F2E5D2]/82 max-w-[44ch] mb-4 sm:mb-8">
             Auren Table Lamp brings warm, comfortable illumination to the spaces you call home,
             helping everyday surroundings feel more welcoming.
           </p>
 
-          <div className="extra-cta extra-reveal opacity-0 flex flex-wrap items-center gap-3 pointer-events-auto">
+          <div className="extra-cta extra-reveal opacity-0 flex flex-wrap items-center gap-2.5 sm:gap-3 pointer-events-auto">
             <button
               type="button"
               onClick={handleCtaClick}
-              className="group relative overflow-hidden inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#E7B775] text-[#1C140F] text-[13px] font-semibold tracking-[0.03em] transition-transform duration-300 ease-out hover:scale-[1.02] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+              className="group relative overflow-hidden inline-flex items-center gap-2.5 px-5 py-2.5 sm:px-7 sm:py-3.5 rounded-full bg-[#E7B775] text-[#1C140F] text-[12.5px] sm:text-[13px] font-semibold tracking-[0.03em] transition-transform duration-300 ease-out hover:scale-[1.02] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
               <span
                 aria-hidden="true"
@@ -347,7 +347,7 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
             <button
               type="button"
               onClick={handleCtaClick}
-              className="group relative overflow-hidden inline-flex items-center px-6 py-3.5 rounded-full border border-[#E7B775] text-[#E7B775] text-[13px] font-medium tracking-[0.02em] transition-transform duration-300 ease-out hover:scale-[1.02] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
+              className="group relative overflow-hidden inline-flex items-center px-5 py-2.5 sm:px-6 sm:py-3.5 rounded-full border border-[#E7B775] text-[#E7B775] text-[12.5px] sm:text-[13px] font-medium tracking-[0.02em] transition-transform duration-300 ease-out hover:scale-[1.02] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E7B775]"
             >
               <span
                 aria-hidden="true"

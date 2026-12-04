@@ -143,7 +143,7 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
     >
       {/* Full-bleed living room photo 1:1 aligned with ExtraordinaryWebsite.tsx */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute left-0 right-0 bottom-0 h-[50vh] md:inset-0 md:h-auto">
+        <div className="absolute left-0 right-0 bottom-0 h-[54vh] md:inset-0 md:h-auto">
           <img
             ref={heroImgRef}
             src={extraordinaryLampHero}
@@ -153,10 +153,19 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
           />
         </div>
 
+        {/* Mobile top-edge feather so the photo melts seamlessly into #14100D */}
+        <div
+          className="md:hidden absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, #14100D 0%, #14100D 42%, rgba(20, 16, 13, 0.72) 52%, rgba(20, 16, 13, 0) 68%)',
+          }}
+        />
+
         {/* Directional downward warm cone under the lamp dome onto stem & plinth */}
         <div
           ref={coneRef}
-          className="opacity-0 absolute right-[10%] md:right-[16%] bottom-[6%] md:top-[36%] w-[46vw] md:w-[26vw] h-[42vh] md:h-[52vh] mix-blend-screen pointer-events-none"
+          className="opacity-0 absolute right-[6%] md:right-[16%] bottom-[8%] md:top-[36%] w-[52vw] md:w-[26vw] h-[34vh] md:h-[52vh] mix-blend-screen pointer-events-none"
           style={{
             background:
               'radial-gradient(ellipse 65% 85% at 50% 15%, rgba(231, 183, 117, 0.55) 0%, rgba(231, 183, 117, 0.18) 45%, rgba(231, 183, 117, 0) 78%)',
@@ -166,20 +175,20 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
       </div>
 
       {/* Left Dark Shadow Pocket — Three Chiaroscuro Narrative Beats */}
-      <div className="absolute left-[6%] sm:left-[8%] top-[22%] sm:top-1/2 sm:-translate-y-1/2 w-[88vw] sm:w-[min(38vw,500px)] text-left">
-        <h2 className="m2-b1 opacity-0 font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+      <div className="absolute left-[6%] sm:left-[8%] top-[15%] sm:top-1/2 sm:-translate-y-1/2 w-[88vw] sm:w-[min(38vw,500px)] text-left">
+        <h2 className="m2-b1 opacity-0 font-serif text-[clamp(1.9rem,7.2vw,3.15rem)] sm:text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
           What if the <span className="italic text-[#E7B775]">formula</span>
           <br />
           stepped aside—
         </h2>
 
-        <h2 className="m2-b2 opacity-0 absolute inset-x-0 top-0 font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+        <h2 className="m2-b2 opacity-0 absolute inset-x-0 top-0 font-serif text-[clamp(1.9rem,7.2vw,3.15rem)] sm:text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
           —and the product shaped
           <br />
           the <span className="italic text-[#E7B775]">experience</span>?
         </h2>
 
-        <h2 className="m2-b3 opacity-0 absolute inset-x-0 top-0 font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+        <h2 className="m2-b3 opacity-0 absolute inset-x-0 top-0 font-serif text-[clamp(1.9rem,7.2vw,3.15rem)] sm:text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
           Same product.
           <br />
           Presented on its <span className="italic text-[#E7B775]">own terms.</span>
