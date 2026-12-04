@@ -94,12 +94,14 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
       const applyVisuals = (t: number) => {
         tl.progress(t)
 
-        // Stage 1: Global exposure ramp (t = 0.00 -> 0.94)
+        // Stage 1: Global exposure ramp (t = 0.00 -> 0.94) + smooth opacity entry (t = 0.00 -> 0.08)
         const expT = smoothstep(0.0, 0.94, t)
+        const imgOpacity = smoothstep(0.0, 0.08, t)
         if (heroImgRef.current) {
-          const brightness = 0.08 + 0.92 * expT
+          const brightness = 0.14 + 0.86 * expT
           const contrast = 1.25 - 0.25 * expT
           const saturate = 0.75 + 0.25 * expT
+          heroImgRef.current.style.opacity = imgOpacity.toFixed(3)
           heroImgRef.current.style.filter = `brightness(${brightness.toFixed(3)}) contrast(${contrast.toFixed(3)}) saturate(${saturate.toFixed(3)})`
         }
 
@@ -137,7 +139,7 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
     <div
       ref={rootRef}
       data-monologue-two
-      className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-transparent text-[#F2E5D2]"
+      className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-[#14100D] text-[#F2E5D2]"
     >
       {/* Full-bleed living room photo 1:1 aligned with ExtraordinaryWebsite.tsx */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -147,7 +149,7 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
             src={extraordinaryLampHero}
             alt=""
             className="w-full h-full object-cover object-[76%_82%] md:object-[72%_66%]"
-            style={{ filter: 'brightness(0.08) contrast(1.25) saturate(0.75)' }}
+            style={{ opacity: 0, filter: 'brightness(0.14) contrast(1.25) saturate(0.75)' }}
           />
         </div>
 

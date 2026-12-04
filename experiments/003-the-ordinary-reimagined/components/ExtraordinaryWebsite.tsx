@@ -76,15 +76,9 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
           { opacity: 1, duration: 1.2, ease: 'power2.out' }
         )
           .fromTo(
-            '.extra-hero-photo',
-            { opacity: 0 },
-            { opacity: 1, duration: 0.9, ease: 'power2.out' },
-            0
-          )
-          .fromTo(
             '.extra-headline-line',
-            { yPercent: 108, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.9, ease: 'power4.out', stagger: 0.1 },
+            { opacity: 0, y: 12, filter: 'blur(4px)' },
+            { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'power3.out', stagger: 0.1 },
             0.1
           )
           .fromTo(
@@ -194,7 +188,7 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
     >
       {/* === PHOTOREALISTIC LIGHT AS SPACE STAGE === */}
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="extra-hero-photo extra-reveal opacity-0 absolute left-0 right-0 bottom-0 h-[50vh] md:inset-0 md:h-auto">
+        <div className="extra-hero-photo absolute left-0 right-0 bottom-0 h-[50vh] md:inset-0 md:h-auto">
           <img
             src={extraordinaryLampHero}
             alt=""
