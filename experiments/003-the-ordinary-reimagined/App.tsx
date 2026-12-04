@@ -149,10 +149,14 @@ function ExperienceStage() {
       <div aria-hidden="true" className="w-full h-[2500vh] pointer-events-none" />
 
       {showMonologue1 && (
-        <MonologueOne progressRef={monologue1ProgressRef} reducedMotion={reducedMotion} />
+        <div aria-hidden={currentState !== 'monologue1'} className="contents">
+          <MonologueOne progressRef={monologue1ProgressRef} reducedMotion={reducedMotion} />
+        </div>
       )}
       {showOrdinary && (
         <div
+          inert={disableOrdinaryPointer ? true : undefined}
+          aria-hidden={disableOrdinaryPointer}
           className={`fixed inset-0 z-10 pointer-events-none ${
             disableOrdinaryPointer ? '[&_*]:!pointer-events-none' : ''
           }`}
@@ -161,7 +165,9 @@ function ExperienceStage() {
         </div>
       )}
       {showMonologue2 && (
-        <MonologueTwo progressRef={monologue2ProgressRef} reducedMotion={reducedMotion} />
+        <div aria-hidden={currentState !== 'monologue2'} className="contents">
+          <MonologueTwo progressRef={monologue2ProgressRef} reducedMotion={reducedMotion} />
+        </div>
       )}
       {showLiquidFlood && (
         <LiquidFloodTransition
@@ -214,6 +220,15 @@ export default function App() {
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
   }, [setReducedMotion])
+
+  useEffect(() => {
+    if (chapter === 'intro' || chapter === 'outro') {
+      const active = document.activeElement
+      if (active instanceof HTMLElement && active !== document.body) {
+        active.blur()
+      }
+    }
+  }, [chapter])
 
   const showExtraordinary = currentState === 'extraordinary-reveal' || currentState === 'final'
   const liveMessage = LIVE_ANNOUNCEMENTS[currentState] ?? ''

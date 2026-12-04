@@ -10,7 +10,7 @@
  *   solid #14100D overlay hands off seamlessly to AtmosphereStage and MonologueTwo (p = 0.67 -> 0.89).
  */
 
-import { useEffect, useRef, type MutableRefObject } from 'react'
+import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import * as THREE from 'three'
 
 interface LiquidFloodTransitionProps {
@@ -151,9 +151,10 @@ export function LiquidFloodTransition({
 }: LiquidFloodTransitionProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const reducedVeilRef = useRef<HTMLDivElement>(null)
+  const [webglFailed, setWebglFailed] = useState(false)
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || webglFailed) {
       let rafId = 0
       const tickReduced = () => {
         const p = scrollProgressRef.current
@@ -173,17 +174,23 @@ export function LiquidFloodTransition({
     const canvas = canvasRef.current
     if (!canvas) return
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    })
-    renderer.setClearColor(0x000000, 0)
+    const hasWebGL = Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+    if (!hasWebGL) {
+      setWebglFailed(true)
+      return
+    }
 
-    const scene = new THREE.Scene()
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+    const handleContextLost = (e: Event) => {
+      e.preventDefault()
+      setWebglFailed(true)
+    }
+    canvas.addEventListener('webglcontextlost', handleContextLost)
 
+    let renderer: THREE.WebGLRenderer
+    let scene: THREE.Scene
+    let camera: THREE.OrthographicCamera
+    let geometry: THREE.PlaneGeometry
+    let material: THREE.ShaderMaterial
     const uniforms = {
       uPour: { value: 0 },
       uPhase: { value: 0 },
@@ -191,18 +198,35 @@ export function LiquidFloodTransition({
       uResolution: { value: new THREE.Vector2(1, 1) },
     }
 
-    const geometry = new THREE.PlaneGeometry(2, 2)
-    const material = new THREE.ShaderMaterial({
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
-      uniforms,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-    })
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      })
+      renderer.setClearColor(0x000000, 0)
 
-    const quad = new THREE.Mesh(geometry, material)
-    scene.add(quad)
+      scene = new THREE.Scene()
+      camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+
+      geometry = new THREE.PlaneGeometry(2, 2)
+      material = new THREE.ShaderMaterial({
+        vertexShader: VERTEX_SHADER,
+        fragmentShader: FRAGMENT_SHADER,
+        uniforms,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      })
+
+      const quad = new THREE.Mesh(geometry, material)
+      scene.add(quad)
+    } catch {
+      canvas.removeEventListener('webglcontextlost', handleContextLost)
+      setWebglFailed(true)
+      return
+    }
 
     const syncSize = () => {
       const vw = Math.max(1, window.innerWidth)
@@ -261,13 +285,14 @@ export function LiquidFloodTransition({
     return () => {
       window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', syncSize)
+      canvas.removeEventListener('webglcontextlost', handleContextLost)
       geometry.dispose()
       material.dispose()
       renderer.dispose()
     }
-  }, [scrollProgressRef, reducedMotion])
+  }, [scrollProgressRef, reducedMotion, webglFailed])
 
-  if (reducedMotion) {
+  if (reducedMotion || webglFailed) {
     return (
       <div
         aria-hidden="true"

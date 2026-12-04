@@ -410,15 +410,22 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
       }
 
       // Scene 14 — Commanding hold on "The product changes. The formula stays." (0.935 -> 0.992)
-      tl.fromTo(
-        '.m1-s14',
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.024, ease: EDITORIAL_OUT },
-        0.935
-      )
-        .to('.m1-s14', { opacity: 0, y: -12, duration: 0.022 }, 0.97)
-        // Smooth tonal fade into ConventionalWebsite (#F7F4EE) across p = 0.325 -> 0.35
-        .to(rootRef.current, { opacity: 0, duration: 0.072, ease: 'power2.inOut' }, 0.928)
+      if (reducedMotion) {
+        tl.fromTo('.m1-s14', { opacity: 0 }, { opacity: 1, duration: 0.024 }, 0.935)
+          .to('.m1-s14', { opacity: 0, duration: 0.022 }, 0.97)
+          // Smooth tonal fade into ConventionalWebsite (#F7F4EE) across p = 0.325 -> 0.35
+          .to(rootRef.current, { opacity: 0, duration: 0.072, ease: 'power2.inOut' }, 0.928)
+      } else {
+        tl.fromTo(
+          '.m1-s14',
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.024, ease: EDITORIAL_OUT },
+          0.935
+        )
+          .to('.m1-s14', { opacity: 0, y: -12, duration: 0.022 }, 0.97)
+          // Smooth tonal fade into ConventionalWebsite (#F7F4EE) across p = 0.325 -> 0.35
+          .to(rootRef.current, { opacity: 0, duration: 0.072, ease: 'power2.inOut' }, 0.928)
+      }
 
       let current = progressRef.current
       tl.progress(current)
@@ -450,7 +457,7 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
       className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-transparent text-[#111111]"
     >
       {/* Subtle scroll invitation at start of Monologue One */}
-      <div className="m1-scroll-cue absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 text-[10px] uppercase tracking-[0.26em] text-[#1F1B17]/55">
+      <div className="m1-scroll-cue absolute bottom-[max(1.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 text-[10px] uppercase tracking-[0.26em] text-[#1F1B17]/55">
         <span>Scroll</span>
         <span className="relative h-7 w-[1px] overflow-hidden bg-[#1F1B17]/18">
           {!reducedMotion && (

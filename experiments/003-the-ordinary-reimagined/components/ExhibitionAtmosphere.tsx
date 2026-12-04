@@ -36,6 +36,10 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
     const start = performance.now()
 
     const tick = (now: number) => {
+      if (document.hidden) {
+        rafId = 0
+        return
+      }
       const t = (now - start) / 1000
 
       currentX += (targetX - currentX) * 0.05
@@ -52,11 +56,26 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       rafId = window.requestAnimationFrame(tick)
     }
 
-    rafId = window.requestAnimationFrame(tick)
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+      } else if (!rafId) {
+        rafId = window.requestAnimationFrame(tick)
+      }
+    }
+
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    if (!document.hidden) {
+      rafId = window.requestAnimationFrame(tick)
+    }
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('pointermove', onPointerMove)
-      window.cancelAnimationFrame(rafId)
+      if (rafId) window.cancelAnimationFrame(rafId)
     }
   }, [mode, reducedMotion])
 

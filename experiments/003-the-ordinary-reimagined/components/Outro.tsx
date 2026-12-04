@@ -141,7 +141,7 @@ export function Outro() {
       ref={rootRef}
       data-outro-screen
       aria-label="The Ordinary, Reimagined — Outro"
-      className="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-[#14100D] text-[#F2E5D2] overflow-hidden opacity-0"
+      className="fixed inset-0 min-h-[100dvh] z-30 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-[#14100D] text-[#F2E5D2] overflow-hidden opacity-0"
     >
       <ExhibitionAtmosphere mode="outro" />
 

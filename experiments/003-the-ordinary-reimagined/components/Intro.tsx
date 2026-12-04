@@ -144,7 +144,7 @@ export function Intro() {
       ref={rootRef}
       data-intro-screen
       aria-label="The Ordinary, Reimagined — Introduction"
-      className="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-transparent text-[#1F1B17] overflow-hidden"
+      className="fixed inset-0 min-h-[100dvh] z-20 flex flex-col items-center justify-center px-6 sm:px-10 text-center bg-transparent text-[#1F1B17] overflow-hidden"
     >
 
       <h1 className="relative z-10 font-serif text-[clamp(3.15rem,7.8vw,6.8rem)] leading-[0.98] tracking-[-0.02em] text-[#1F1B17] mb-6 sm:mb-7 max-w-[15ch]">
