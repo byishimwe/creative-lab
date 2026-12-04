@@ -218,12 +218,12 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
           />
         </div>
 
-        {/* Readability vignette: deep espresso on left (desktop) & top (mobile) */}
+        {/* Readability vignette: soft espresso on left (desktop) & top (mobile) */}
         <div
           className="hidden md:block absolute inset-0"
           style={{
             background:
-              'linear-gradient(94deg, rgba(16, 12, 9, 0.88) 0%, rgba(16, 12, 9, 0.62) 34%, rgba(16, 12, 9, 0.14) 60%, rgba(16, 12, 9, 0.05) 100%)',
+              'linear-gradient(94deg, rgba(16, 12, 9, 0.42) 0%, rgba(16, 12, 9, 0.24) 34%, rgba(16, 12, 9, 0.06) 60%, rgba(16, 12, 9, 0) 100%)',
           }}
         />
         <div
