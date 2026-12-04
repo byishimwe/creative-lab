@@ -141,42 +141,6 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
     }
   }, [revealProgressRef, reducedMotion])
 
-  // 2. Light-as-Space environmental illumination & restrained pointer-driven light field
-  // (The flagship lamp photo remains completely static; only layered light responds.)
-  useEffect(() => {
-    if (reducedMotion) return
-
-    let rafId = 0
-    let targetX = 0
-    let targetY = 0
-    let currentX = 0
-    let currentY = 0
-
-    const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1
-      const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1
-      targetX = nx
-      targetY = ny
-    }
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-
-    const tick = () => {
-      currentX += (targetX - currentX) * 0.045
-      currentY += (targetY - currentY) * 0.045
-
-      rafId = window.requestAnimationFrame(tick)
-    }
-
-    rafId = window.requestAnimationFrame(tick)
-
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove)
-      window.cancelAnimationFrame(rafId)
-    }
-  }, [reducedMotion])
-
   return (
     <div
       ref={rootRef}

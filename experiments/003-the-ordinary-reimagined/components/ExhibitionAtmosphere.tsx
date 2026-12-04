@@ -94,7 +94,9 @@ export function ExhibitionAtmosphere({ mode }: { mode: 'intro' | 'outro' }) {
       }
     >
       {/* Living directional light layer */}
-      <div className={`${mode}-glow opacity-0 absolute inset-0 pointer-events-none`}>
+      <div
+        className={`${mode}-glow ${mode === 'outro' ? 'opacity-0' : 'opacity-100'} absolute inset-0 pointer-events-none`}
+      >
         <div
           ref={lightLayerRef}
           className="absolute -inset-12 will-change-transform"

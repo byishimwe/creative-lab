@@ -25,14 +25,17 @@ import ordinaryLampHero from '../assets/ordinary-lamp-hero.webp'
 interface ConventionalWebsiteProps {
   /** Scroll-driven reveal progress (0..1) during Act 02 assembly */
   revealProgressRef?: MutableRefObject<number>
+  /** Smoothly scrolls through LiquidFloodTransition into MonologueTwo Beat 1 */
+  onTriggerPour?: () => void
 }
 
 const NAV_ITEMS = ['Products', 'About', 'Journal', 'Support'] as const
 
-export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsiteProps = {}) {
+export function ConventionalWebsite({
+  revealProgressRef,
+  onTriggerPour,
+}: ConventionalWebsiteProps = {}) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const pourTweenRef = useRef<gsap.core.Tween | null>(null)
-  const cancelListenersRef = useRef<(() => void) | null>(null)
   const mobileMenuId = useId()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -42,60 +45,6 @@ export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsitePr
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     e.preventDefault()
     setMobileMenuOpen(false)
-  }
-
-  useEffect(() => {
-    return () => {
-      pourTweenRef.current?.kill()
-      cancelListenersRef.current?.()
-    }
-  }, [])
-
-  const handleCtaClick = () => {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-    if (window.scrollY / maxScroll >= 0.51) return
-    const targetY = Math.round(maxScroll * 0.635)
-
-    if (reducedMotion) {
-      window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior })
-      return
-    }
-
-    pourTweenRef.current?.kill()
-    cancelListenersRef.current?.()
-
-    const proxy = { y: window.scrollY }
-    const cancel = () => {
-      pourTweenRef.current?.kill()
-      pourTweenRef.current = null
-      cancelListenersRef.current?.()
-    }
-
-    const onWheel = () => cancel()
-    const onTouchStart = () => cancel()
-    const onKeyDown = () => cancel()
-
-    window.addEventListener('wheel', onWheel, { passive: true })
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('keydown', onKeyDown, { passive: true })
-
-    cancelListenersRef.current = () => {
-      window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('keydown', onKeyDown)
-      cancelListenersRef.current = null
-    }
-
-    pourTweenRef.current = gsap.to(proxy, {
-      y: targetY,
-      duration: 1.85,
-      ease: 'power2.inOut',
-      onUpdate: () => window.scrollTo(0, proxy.y),
-      onComplete: () => {
-        pourTweenRef.current = null
-        cancelListenersRef.current?.()
-      },
-    })
   }
 
   // Close mobile menu if distortion begins
@@ -368,7 +317,7 @@ export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsitePr
           >
             <button
               type="button"
-              onClick={handleCtaClick}
+              onClick={onTriggerPour}
               className="group inline-flex items-center px-6 py-3 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] hover:bg-[#111111] active:bg-[#0A0A0A] active:scale-[0.985] transition-[background-color,transform] duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
             >
               <span>Shop the Lamp</span>
@@ -376,7 +325,7 @@ export function ConventionalWebsite({ revealProgressRef }: ConventionalWebsitePr
 
             <button
               type="button"
-              onClick={handleCtaClick}
+              onClick={onTriggerPour}
               className="inline-flex items-center px-5 py-3 rounded-full border border-[#221E1A]/22 text-[#221E1A] text-[13px] font-medium tracking-[0.02em] hover:border-[#221E1A]/55 hover:bg-[#221E1A]/[0.04] active:scale-[0.985] transition-[background-color,border-color,transform] duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
             >
               Learn More

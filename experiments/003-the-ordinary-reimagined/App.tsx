@@ -59,6 +59,8 @@ function ExperienceStage() {
   const outroTriggeredRef = useRef(false)
   const outroTimerRef = useRef<number | null>(null)
   const stageLayersRef = useRef<HTMLDivElement>(null)
+  const pourTweenRef = useRef<gsap.core.Tween | null>(null)
+  const cancelPourListenersRef = useRef<(() => void) | null>(null)
 
   const [showMonologue1, setShowMonologue1] = useState(currentState !== 'final')
   const [showOrdinary, setShowOrdinary] = useState(false)
@@ -134,6 +136,8 @@ function ExperienceStage() {
     window.addEventListener('resize', syncFromScroll, { passive: true })
 
     return () => {
+      pourTweenRef.current?.kill()
+      cancelPourListenersRef.current?.()
       if (outroTimerRef.current !== null) {
         window.clearTimeout(outroTimerRef.current)
         outroTimerRef.current = null
@@ -142,6 +146,53 @@ function ExperienceStage() {
       window.removeEventListener('resize', syncFromScroll)
     }
   }, [setExperienceState, enterOutro])
+
+  const triggerPour = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    if (window.scrollY / maxScroll >= 0.51) return
+    const targetY = Math.round(maxScroll * 0.635)
+
+    if (reducedMotion) {
+      window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior })
+      return
+    }
+
+    pourTweenRef.current?.kill()
+    cancelPourListenersRef.current?.()
+
+    const proxy = { y: window.scrollY }
+    const cancel = () => {
+      pourTweenRef.current?.kill()
+      pourTweenRef.current = null
+      cancelPourListenersRef.current?.()
+    }
+
+    const onWheel = () => cancel()
+    const onTouchStart = () => cancel()
+    const onKeyDown = () => cancel()
+
+    window.addEventListener('wheel', onWheel, { passive: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('keydown', onKeyDown, { passive: true })
+
+    cancelPourListenersRef.current = () => {
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('keydown', onKeyDown)
+      cancelPourListenersRef.current = null
+    }
+
+    pourTweenRef.current = gsap.to(proxy, {
+      y: targetY,
+      duration: 1.85,
+      ease: 'power2.inOut',
+      onUpdate: () => window.scrollTo(0, proxy.y),
+      onComplete: () => {
+        pourTweenRef.current = null
+        cancelPourListenersRef.current?.()
+      },
+    })
+  }
 
   return (
     <>
@@ -161,7 +212,10 @@ function ExperienceStage() {
             disableOrdinaryPointer ? '[&_*]:!pointer-events-none' : ''
           }`}
         >
-          <ConventionalWebsite revealProgressRef={ordinaryRevealProgressRef} />
+          <ConventionalWebsite
+            revealProgressRef={ordinaryRevealProgressRef}
+            onTriggerPour={triggerPour}
+          />
         </div>
       )}
       {showMonologue2 && (
