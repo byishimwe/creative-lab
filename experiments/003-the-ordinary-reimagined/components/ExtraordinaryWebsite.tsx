@@ -26,8 +26,6 @@ interface ExtraordinaryWebsiteProps {
 
 export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsiteProps = {}) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const ambientHaloRef = useRef<HTMLDivElement>(null)
-  const lightSweepRef = useRef<HTMLDivElement>(null)
 
   const enterOutro = useExperienceStore((s) => s.enterOutro)
   const reducedMotion = useExperienceStore((s) => s.reducedMotion)
@@ -82,12 +80,6 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
           { opacity: 1, duration: 0.28, ease: 'power2.out' },
           0
         )
-          .fromTo(
-            '.extra-light-field',
-            { opacity: 0 },
-            { opacity: 1, duration: 1.2, ease: 'power2.out' },
-            0
-          )
           .fromTo(
             '.extra-hero-photo img',
             { filter: 'brightness(1)' },
@@ -155,7 +147,6 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
     if (reducedMotion) return
 
     let rafId = 0
-    const start = performance.now()
     let targetX = 0
     let targetY = 0
     let currentX = 0
@@ -171,22 +162,9 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true })
 
-    const tick = (now: number) => {
-      const elapsed = (now - start) / 1000
-      const breath = Math.sin(elapsed * 0.7) * 0.045
-
+    const tick = () => {
       currentX += (targetX - currentX) * 0.045
       currentY += (targetY - currentY) * 0.045
-
-      if (ambientHaloRef.current) {
-        ambientHaloRef.current.style.opacity = `${(0.76 + breath * 1.5).toFixed(3)}`
-        ambientHaloRef.current.style.transform = `translate3d(${(currentX * 14).toFixed(2)}px, ${(currentY * 10).toFixed(2)}px, 0)`
-      }
-
-      if (lightSweepRef.current) {
-        lightSweepRef.current.style.opacity = `${(0.58 - breath * 0.9).toFixed(3)}`
-        lightSweepRef.current.style.transform = `translate3d(${(currentX * 22).toFixed(2)}px, ${(currentY * 14).toFixed(2)}px, 0)`
-      }
 
       rafId = window.requestAnimationFrame(tick)
     }
@@ -212,28 +190,6 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
             src={extraordinaryLampHero}
             alt=""
             className="w-full h-full object-cover object-[76%_82%] md:object-[72%_66%]"
-          />
-        </div>
-
-        {/* Layered Light-as-Space illumination aligned with the lamp & arch */}
-        <div className="extra-light-field extra-reveal opacity-0 absolute inset-0 pointer-events-none">
-          <div
-            ref={lightSweepRef}
-            className="absolute right-[-6%] md:right-[2%] bottom-[-4%] md:top-[8%] w-[96vw] md:w-[62vw] aspect-square rounded-full mix-blend-screen pointer-events-none will-change-transform"
-            style={{
-              background:
-                'radial-gradient(ellipse at 54% 48%, rgba(231, 183, 117, 0.14) 0%, rgba(164, 102, 46, 0.06) 46%, rgba(18, 14, 11, 0) 74%)',
-              filter: 'blur(42px)',
-            }}
-          />
-          <div
-            ref={ambientHaloRef}
-            className="absolute right-[4%] md:right-[10%] bottom-[8%] md:top-[20%] w-[78vw] md:w-[44vw] aspect-square rounded-full mix-blend-screen pointer-events-none will-change-transform"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(235, 182, 112, 0.22) 0%, rgba(178, 116, 58, 0.08) 44%, rgba(18, 14, 11, 0) 72%)',
-              filter: 'blur(26px)',
-            }}
           />
         </div>
 
