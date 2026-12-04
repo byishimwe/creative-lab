@@ -2,7 +2,7 @@
  * Unified Motion Tokens & Chapter Metadata — Experiment 003
  *
  * Locomotive-style discipline: consistent easing curves and chapter labels
- * shared across Intro, MonologueOne, Breaking, Interlude, MonologueTwo, and Outro.
+ * shared across Intro, MonologueOne, MonologueTwo, and Outro.
  */
 
 export const CINEMATIC_OUT = 'power4.out'

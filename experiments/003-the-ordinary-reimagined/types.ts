@@ -10,7 +10,6 @@ export type ExperienceState =
   | 'ordinary-stillness'
   | 'distortion'
   | 'breaking'
-  | 'interlude'
   | 'monologue2'
   | 'extraordinary-reveal'
   | 'final'

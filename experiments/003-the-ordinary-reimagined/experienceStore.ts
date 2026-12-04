@@ -3,7 +3,7 @@
  *
  * Coordinates the unified continuous scroll runway:
  * intro -> [Scroll Runway (2200vh): monologue1 -> ordinary-reveal -> ordinary-stillness
- *           -> distortion -> breaking -> interlude -> monologue2 -> extraordinary-reveal -> final]
+ *           -> distortion -> breaking -> monologue2 -> extraordinary-reveal -> final]
  *       -> outro -> (Explore Again -> full reset to intro)
  */
 

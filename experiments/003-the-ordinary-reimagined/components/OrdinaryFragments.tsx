@@ -1,7 +1,7 @@
 /**
  * OrdinaryFragments — Authentic Isolated Visual Extracts of ConventionalWebsite.tsx
  *
- * Reused in both Monologue One (Part B — Scenes 05–09) and Act 04 (The Interlude — Scene 20).
+ * Reused in Monologue One (Part B — Scenes 05–09).
  * Every fragment preserves the exact typography, colors, proportions, copy, and photography
  * of the completed Ordinary Auren Website.
  */

@@ -31,7 +31,6 @@ const LIVE_ANNOUNCEMENTS: Partial<Record<ExperienceState, string>> = {
   intro: 'The Ordinary, Reimagined. Activate Explore to begin.',
   monologue1: 'Act One: Every product has its own character. Scroll to continue.',
   'ordinary-reveal': 'Auren — Auren Table Lamp. A little more light for everyday living.',
-  interlude: 'But what if... Scroll to continue.',
   monologue2: 'Act Two: Another possibility. Scroll to continue.',
   'extraordinary-reveal': 'Auren — Auren Table Lamp. Give the moment its own light.',
   outro: 'The product was always the same. What changed was the way we chose to present it.',
