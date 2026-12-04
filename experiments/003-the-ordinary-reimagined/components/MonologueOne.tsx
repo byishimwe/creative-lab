@@ -47,8 +47,8 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: SOFT_IO } })
 
-      // Subtle scroll cue & ACT I marker visible at p = 0, fading out smoothly once scrolling begins (p > 0.015)
-      tl.fromTo(['.m1-scroll-cue', '.m1-act-label'], { opacity: 1 }, { opacity: 0, duration: 0.03 }, 0.015)
+      // Subtle scroll cue visible at p = 0, fading out smoothly once scrolling begins (p > 0.015)
+      tl.fromTo('.m1-scroll-cue', { opacity: 1 }, { opacity: 0, duration: 0.03 }, 0.015)
 
       if (!reducedMotion) {
         gsap.fromTo(
@@ -449,11 +449,6 @@ export function MonologueOne({ progressRef, reducedMotion }: MonologueOneProps) 
       data-monologue-one
       className="fixed inset-0 z-20 pointer-events-none overflow-hidden bg-transparent text-[#111111]"
     >
-      {/* Whispered ACT I framing at p = 0 */}
-      <div className="m1-act-label absolute top-8 sm:top-10 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.28em] text-[#1F1B17]/35">
-        Act I
-      </div>
-
       {/* Subtle scroll invitation at start of Monologue One */}
       <div className="m1-scroll-cue absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 text-[10px] uppercase tracking-[0.26em] text-[#1F1B17]/55">
         <span>Scroll</span>
