@@ -12,6 +12,10 @@ The gallery's identity, visitor narrative, horizontal exhibition format, visual 
 
 [Aftertype](`experiments/``002-aftertype`/`README.md`) is Creative Lab's second published artwork: an interactive typography playground where words turn into thousands of living particles that respond to push, drag, gather, swirl, flick, and reassembly. [Experience it live](https://creative-lab-byishimwe.vercel.app/`experiments/``002-aftertype`/). Published on [LinkedIn](https://lnkd.in/p/dYeePcJi) and [X](https://x.com/byishimwe/status/2120243681923846362) on November 10, 2026.
 
+## Experiment 003 · The Ordinary, Reimagined
+
+[The Ordinary, Reimagined](`experiments/``003-the-ordinary-reimagined`/`README.md`) is Creative Lab's third published artwork: an interactive study of how a product's own character can shape the way it is presented. [Experience it live](https://creative-lab-byishimwe.vercel.app/`experiments/``003-the-ordinary-reimagined`/). Published on [LinkedIn](https://lnkd.in/p/diTUCNBm) and [X](https://x.com/byishimwe/status/2128888868111818852) on December 4, 2026.
+
 ## Run locally
 
 Use Node.js 22.12 or later and npm. By Firelight requires a WebGL-capable browser.

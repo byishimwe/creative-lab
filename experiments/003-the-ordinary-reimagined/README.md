@@ -26,3 +26,11 @@
   - Automatic `#14100D` opacity-veil fallback if WebGL initialization fails or `webglcontextlost` fires.
   - Full `prefers-reduced-motion` support (pure opacity fades, instant scroll jumps).
   - `inert` and `aria-hidden` isolation for covered layers, `visibilitychange` pausing on background tabs, and `100dvh` + `safe-area-inset-bottom` mobile support.
+
+---
+
+## Release
+
+- **Live Demo**: https://creative-lab-byishimwe.vercel.app/experiments/003-the-ordinary-reimagined/
+- **X Post**: https://x.com/byishimwe/status/2128888868111818852
+- **LinkedIn Post**: https://lnkd.in/p/diTUCNBm
