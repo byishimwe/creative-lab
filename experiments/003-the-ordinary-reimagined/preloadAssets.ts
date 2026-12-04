@@ -13,7 +13,7 @@ import headphonesCharacter from './assets/editorial-headphones-character.webp'
 import headphonesPurpose from './assets/editorial-headphones-purpose.webp'
 import headphonesPlace from './assets/editorial-headphones-place.webp'
 import ordinaryLampHero from './assets/ordinary-lamp-hero.webp'
-import extraordinaryLampHero from './assets/extraordinary-lamp-hero.webp'
+import extraordinaryLampHero from './assets/extraordinary-lamp-hero.jpg'
 
 let preloaded = false
 

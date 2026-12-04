@@ -15,7 +15,7 @@
 import { useEffect, useRef, type MouseEvent, type MutableRefObject } from 'react'
 import gsap from 'gsap'
 import { useExperienceStore } from '../experienceStore'
-import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.webp'
+import extraordinaryLampHero from '../assets/extraordinary-lamp-hero.jpg'
 
 const NAV_ITEMS = ['Products', 'About', 'Journal', 'Support'] as const
 
