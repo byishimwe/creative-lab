@@ -49,22 +49,16 @@ export function Outro() {
           0.25
         )
         .fromTo(
-          '.outro-sub',
+          '.outro-desc',
           { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
           '-=0.45'
         )
         .fromTo(
-          '.outro-desc',
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-          '<+0.15'
-        )
-        .fromTo(
           '.outro-cta',
           { opacity: 0, scale: 0.96, y: 8 },
           { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: 'power3.out' },
-          '<+0.2'
+          '<+0.35'
         )
     }, rootRef)
 
@@ -98,7 +92,7 @@ export function Outro() {
       })
 
       tl.to(
-        ['.outro-cta', '.outro-desc', '.outro-sub'],
+        ['.outro-cta', '.outro-desc'],
         { opacity: 0, y: -8, duration: 0.35, ease: 'power2.in' },
         0
       ).to(
@@ -151,7 +145,7 @@ export function Outro() {
     >
       <ExhibitionAtmosphere mode="outro" />
 
-      <h1 className="relative z-10 font-serif text-[clamp(2.85rem,6.4vw,5.6rem)] leading-[1.0] tracking-[-0.02em] text-[#F2E5D2] mb-5 sm:mb-6 max-w-[18ch]">
+      <h1 className="relative z-10 font-serif text-[clamp(3.15rem,7.8vw,6.8rem)] leading-[0.98] tracking-[-0.02em] text-[#F2E5D2] mb-6 sm:mb-7 max-w-[15ch]">
         <span className="block overflow-hidden pb-[0.14em]">
           <span className="outro-heading-line outro-reveal opacity-0 block">
             The product was
@@ -164,14 +158,9 @@ export function Outro() {
         </span>
       </h1>
 
-      <p className="outro-sub outro-reveal opacity-0 relative z-10 font-serif text-[clamp(1.15rem,2.1vw,1.6rem)] leading-[1.35] text-[#F2E5D2]/88 mb-4 max-w-[38ch] text-balance">
-        What changed was the way we chose to present it.
-      </p>
-
-      <p className="outro-desc outro-reveal opacity-0 relative z-10 text-[13px] sm:text-[14.5px] leading-[1.68] text-[#F2E5D2]/58 max-w-[54ch] text-balance mb-9">
-        The Ordinary, Reimagined explores what happens when a product&apos;s own character becomes
-        the starting point for its digital experience, rather than following a formula applied to
-        everything.
+      <p className="outro-desc outro-reveal opacity-0 relative z-10 text-[14.5px] sm:text-[16px] leading-[1.68] text-[#F2E5D2]/72 max-w-[44ch] text-balance mb-10 sm:mb-12">
+        What changed was letting its own character shape
+        <br className="hidden sm:inline" /> the way it was presented.
       </p>
 
       <div className="outro-cta outro-reveal opacity-0 relative z-10">
