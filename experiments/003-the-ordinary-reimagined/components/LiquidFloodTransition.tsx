@@ -121,8 +121,10 @@ const FRAGMENT_SHADER = /* glsl */ `
 
     float edgeVis = smoothstep(0.005, 0.04, uPour) * (1.0 - smoothstep(0.94, 0.995, uPour));
 
-    // Creamy volumetric fold & curved meniscus sheen
-    vec3 liquidCol = umber;
+    // Creamy volumetric fold & slow-moving internal warm-umber depth sheen (+3%-5% variation)
+    float depthWave = (sin(uv.x * 3.1 + uv.y * 2.2 + uPhase * 0.28) * 0.5 + 0.5) * 0.045 * (0.4 + 0.6 * uVel);
+    vec3 umberSheen = umber + vec3(0.032, 0.022, 0.014) * (depthWave / 0.045) * edgeVis;
+    vec3 liquidCol = mix(umber, umberSheen, smoothstep(0.04, 0.22, d) * edgeVis);
     liquidCol = mix(liquidCol, creamSheen, spec * 0.14 * edgeVis);
 
     // Wet glossy bevel catching the rolled lip ridge (d ~ 0.012 - 0.036)
@@ -226,10 +228,10 @@ export function LiquidFloodTransition({
 
       const targetP = scrollProgressRef.current
       const prevP = smoothedP
-      // Heavy viscous creamy damping
-      smoothedP += (targetP - smoothedP) * 0.085
+      // Heavy viscous creamy damping with loose spring-damped scroll inertia
+      smoothedP += (targetP - smoothedP) * 0.065
       const instVel = Math.abs(smoothedP - prevP) / dt
-      smoothedVel += (Math.min(1.8, instVel * 3.2) - smoothedVel) * 0.075
+      smoothedVel += (Math.min(2.0, instVel * 3.4) - smoothedVel) * 0.055
       phase += dt * (0.38 + smoothedVel * 1.15)
 
       const p = smoothedP

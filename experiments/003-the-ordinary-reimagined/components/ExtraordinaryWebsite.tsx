@@ -68,46 +68,48 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
           { opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power2.out' }
         )
       } else {
+        // Light-outward order: illuminated room + headline & warm amber accents first,
+        // followed by description, Learn More / rating, and top Auren navbar.
         tl.fromTo(
           '.extra-light-field',
           { opacity: 0 },
-          { opacity: 1, duration: 1.5, ease: 'power2.out' }
+          { opacity: 1, duration: 1.2, ease: 'power2.out' }
         )
           .fromTo(
             '.extra-hero-photo',
-            { opacity: 0, scale: 1.035 },
-            { opacity: 1, scale: 1, duration: 1.45, ease: 'power3.out' },
-            '-=1.25'
-          )
-          .fromTo(
-            '.extra-navbar',
-            { opacity: 0, y: -12 },
-            { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
-            '-=1.05'
-          )
-          .fromTo(
-            '.extra-label',
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' },
-            '-=0.68'
+            { opacity: 0 },
+            { opacity: 1, duration: 0.9, ease: 'power2.out' },
+            0
           )
           .fromTo(
             '.extra-headline-line',
             { yPercent: 108, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 1.0, ease: 'power4.out', stagger: 0.11 },
-            '-=0.5'
+            { yPercent: 0, opacity: 1, duration: 0.9, ease: 'power4.out', stagger: 0.1 },
+            0.1
           )
           .fromTo(
-            '.extra-description',
-            { opacity: 0, y: 12 },
-            { opacity: 1, y: 0, duration: 0.78, ease: 'power3.out' },
-            '-=0.5'
+            '.extra-label',
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
+            0.12
           )
           .fromTo(
             '.extra-cta',
             { opacity: 0, y: 10, scale: 0.975 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out' },
-            '-=0.45'
+            { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: 'power3.out' },
+            0.22
+          )
+          .fromTo(
+            '.extra-description',
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
+            0.3
+          )
+          .fromTo(
+            '.extra-navbar',
+            { opacity: 0, y: -10 },
+            { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' },
+            0.38
           )
       }
 

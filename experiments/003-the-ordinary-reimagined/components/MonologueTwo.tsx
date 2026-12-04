@@ -1,12 +1,10 @@
 /**
- * MonologueTwo — Act 05: The Physical Dimmer (0% -> 100%)
+ * MonologueTwo — Act 05: Two-Stage Physical Light Awakening
  *
- * Pure tactile light awakening directly into ExtraordinaryWebsite:
- * - Full-bleed living room illumination 1:1 aligned with ExtraordinaryWebsite.tsx
- *   (dark radial shadow mask expanding from the lamp dome/stem + brightness/contrast exposure)
- * - Minimal architectural dimmer scale (1px vertical track on desktop, compact horizontal on mobile)
- *   with warm #E7B775 fill, 5px indicator dot, and tabular-nums mono readout (0% · 1800K -> 100% · 2700K)
- * - Three crisp narrative beats anchored in the left dark shadow pocket using masked baseline rises
+ * - Full-bleed living room illumination 1:1 aligned with ExtraordinaryWebsite.tsx:
+ *   1. Global exposure ramp (t = 0.00 -> 0.94): brightness(0.08 -> 1.0), contrast(1.25 -> 1.0), saturate(0.75 -> 1.0)
+ *   2. Directional downward cone under the shade (t = 0.00 -> 0.35, fading to 0 by t = 0.90)
+ * - Three crisp, thesis-aligned beats in the left dark shadow pocket using chiaroscuro focus animations
  */
 
 import { useEffect, useRef, type MutableRefObject } from 'react'
@@ -31,15 +29,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const heroImgRef = useRef<HTMLImageElement>(null)
-  const shadowMaskRef = useRef<HTMLDivElement>(null)
-  const dimmerDesktopRef = useRef<HTMLDivElement>(null)
-  const dimmerFillDesktopRef = useRef<HTMLDivElement>(null)
-  const dimmerDotDesktopRef = useRef<HTMLDivElement>(null)
-  const dimmerReadoutDesktopRef = useRef<HTMLSpanElement>(null)
-  const dimmerMobileRef = useRef<HTMLDivElement>(null)
-  const dimmerFillMobileRef = useRef<HTMLDivElement>(null)
-  const dimmerDotMobileRef = useRef<HTMLDivElement>(null)
-  const dimmerReadoutMobileRef = useRef<HTMLSpanElement>(null)
+  const coneRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!rootRef.current) return
@@ -48,110 +38,76 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true })
 
-      // Beat 1 (t = 0.00 -> 0.32)
+      // Beat 1 (t = 0.02 -> 0.32)
       if (reducedMotion) {
-        tl.fromTo('.m2-b1-wrap', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.0)
-          .to('.m2-b1-wrap', { opacity: 0, duration: 0.04 }, 0.28)
+        tl.fromTo('.m2-b1', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.02)
+          .to('.m2-b1', { opacity: 0, duration: 0.045 }, 0.275)
       } else {
-        tl.set('.m2-b1-wrap', { opacity: 1 }, 0.0)
-          .fromTo(
-            '.m2-b1-line',
-            { yPercent: 108, opacity: 0.001 },
-            { yPercent: 0, opacity: 1, duration: 0.05, ease: 'power3.out' },
-            0.0
-          )
-          .to(
-            '.m2-b1-line',
-            { yPercent: -105, opacity: 0, duration: 0.045, ease: 'power2.in' },
-            0.275
-          )
+        tl.fromTo(
+          '.m2-b1',
+          { opacity: 0, y: 12, filter: 'blur(5px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.06, ease: 'power3.out' },
+          0.02
+        ).to(
+          '.m2-b1',
+          { opacity: 0, y: -10, filter: 'blur(4px)', duration: 0.05, ease: 'power2.in' },
+          0.27
+        )
       }
 
-      // Beat 2 (t = 0.33 -> 0.65)
+      // Beat 2 (t = 0.34 -> 0.64)
       if (reducedMotion) {
-        tl.fromTo('.m2-b2-wrap', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.33)
-          .to('.m2-b2-wrap', { opacity: 0, duration: 0.04 }, 0.61)
+        tl.fromTo('.m2-b2', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.34)
+          .to('.m2-b2', { opacity: 0, duration: 0.045 }, 0.595)
       } else {
-        tl.set('.m2-b2-wrap', { opacity: 1 }, 0.33)
-          .fromTo(
-            '.m2-b2-line',
-            { yPercent: 108, opacity: 0.001 },
-            { yPercent: 0, opacity: 1, duration: 0.05, ease: 'power3.out' },
-            0.33
-          )
-          .to(
-            '.m2-b2-line',
-            { yPercent: -105, opacity: 0, duration: 0.045, ease: 'power2.in' },
-            0.605
-          )
+        tl.fromTo(
+          '.m2-b2',
+          { opacity: 0, y: 12, filter: 'blur(5px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.06, ease: 'power3.out' },
+          0.34
+        ).to(
+          '.m2-b2',
+          { opacity: 0, y: -10, filter: 'blur(4px)', duration: 0.05, ease: 'power2.in' },
+          0.59
+        )
       }
 
-      // Beat 3 (t = 0.66 -> 0.94 — completely tucked out to opacity 0 by t = 0.94)
+      // Beat 3 (t = 0.66 -> 0.94)
       if (reducedMotion) {
-        tl.fromTo('.m2-b3-wrap', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.66)
-          .to('.m2-b3-wrap', { opacity: 0, duration: 0.04 }, 0.90)
+        tl.fromTo('.m2-b3', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.66)
+          .to('.m2-b3', { opacity: 0, duration: 0.05 }, 0.89)
       } else {
-        tl.set('.m2-b3-wrap', { opacity: 1 }, 0.66)
-          .fromTo(
-            '.m2-b3-line',
-            { yPercent: 108, opacity: 0.001 },
-            { yPercent: 0, opacity: 1, duration: 0.05, stagger: 0.012, ease: 'power3.out' },
-            0.66
-          )
-          .to(
-            '.m2-b3-line',
-            { yPercent: -105, opacity: 0, duration: 0.045, stagger: 0.008, ease: 'power2.in' },
-            0.895
-          )
+        tl.fromTo(
+          '.m2-b3',
+          { opacity: 0, y: 12, filter: 'blur(5px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.06, ease: 'power3.out' },
+          0.66
+        ).to(
+          '.m2-b3',
+          { opacity: 0, y: -10, filter: 'blur(4px)', duration: 0.05, ease: 'power2.in' },
+          0.89
+        )
       }
 
       let current = progressRef.current
-      let lastPct = -1
 
       const applyVisuals = (t: number) => {
         tl.progress(t)
 
-        // 1. Living room light awakening (t = 0.00 -> 0.92)
-        const lightT = smoothstep(0.0, 0.92, t)
+        // Stage 1: Global exposure ramp (t = 0.00 -> 0.94)
+        const expT = smoothstep(0.0, 0.94, t)
         if (heroImgRef.current) {
-          const brightness = 0.18 + 0.82 * lightT
-          const contrast = 1.12 - 0.12 * lightT
-          heroImgRef.current.style.filter = `brightness(${brightness.toFixed(3)}) contrast(${contrast.toFixed(3)})`
+          const brightness = 0.08 + 0.92 * expT
+          const contrast = 1.25 - 0.25 * expT
+          const saturate = 0.75 + 0.25 * expT
+          heroImgRef.current.style.filter = `brightness(${brightness.toFixed(3)}) contrast(${contrast.toFixed(3)}) saturate(${saturate.toFixed(3)})`
         }
 
-        if (shadowMaskRef.current) {
-          const innerClear = lightT * 115
-          const outerDark = 10 + lightT * 155
-          const darkAlpha = 0.985 * (1 - smoothstep(0.55, 0.95, lightT))
-          const midAlpha = 0.88 * (1 - smoothstep(0.4, 0.92, lightT))
-          shadowMaskRef.current.style.background = `radial-gradient(circle at 68% 52%, rgba(14, 11, 9, ${(0.18 * (1 - lightT)).toFixed(3)}) ${innerClear.toFixed(1)}%, rgba(14, 11, 9, ${midAlpha.toFixed(3)}) ${(innerClear + (outerDark - innerClear) * 0.45).toFixed(1)}%, rgba(14, 11, 9, ${darkAlpha.toFixed(3)}) ${outerDark.toFixed(1)}%)`
-        }
-
-        // 2. Dimmer scale fade (0.00 -> 0.04 in, 0.91 -> 0.97 out) & fill/readout
-        const dimmerIn = smoothstep(0.0, 0.04, t)
-        const dimmerOut = 1 - smoothstep(0.91, 0.97, t)
-        const dimmerOpacity = (dimmerIn * dimmerOut).toFixed(3)
-
-        const pct = clamp01(t / 0.94) * 100
-        const pctRounded = Math.round(pct)
-
-        if (dimmerDesktopRef.current) dimmerDesktopRef.current.style.opacity = dimmerOpacity
-        if (dimmerMobileRef.current) dimmerMobileRef.current.style.opacity = dimmerOpacity
-
-        if (dimmerFillDesktopRef.current) dimmerFillDesktopRef.current.style.height = `${pct.toFixed(2)}%`
-        if (dimmerDotDesktopRef.current) dimmerDotDesktopRef.current.style.bottom = `${pct.toFixed(2)}%`
-        if (dimmerReadoutDesktopRef.current) {
-          dimmerReadoutDesktopRef.current.style.bottom = `${pct.toFixed(2)}%`
-        }
-
-        if (dimmerFillMobileRef.current) dimmerFillMobileRef.current.style.width = `${pct.toFixed(2)}%`
-        if (dimmerDotMobileRef.current) dimmerDotMobileRef.current.style.left = `${pct.toFixed(2)}%`
-
-        if (pctRounded !== lastPct) {
-          lastPct = pctRounded
-          const label = `${pctRounded}% · ${Math.round(1800 + pctRounded * 9)}K`
-          if (dimmerReadoutDesktopRef.current) dimmerReadoutDesktopRef.current.textContent = label
-          if (dimmerReadoutMobileRef.current) dimmerReadoutMobileRef.current.textContent = label
+        // Stage 2: Directional downward cone under the shade (t = 0.00 -> 0.35, fading to 0 by t = 0.90)
+        if (coneRef.current) {
+          const coneIn = smoothstep(0.0, 0.35, t)
+          const coneOut = 1 - smoothstep(0.45, 0.9, t)
+          coneRef.current.style.opacity = (coneIn * coneOut * 0.48).toFixed(3)
         }
       }
 
@@ -191,110 +147,41 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
             src={extraordinaryLampHero}
             alt=""
             className="w-full h-full object-cover object-[76%_82%] md:object-[72%_66%]"
-            style={{ filter: 'brightness(0.18) contrast(1.12)' }}
+            style={{ filter: 'brightness(0.08) contrast(1.25) saturate(0.75)' }}
           />
         </div>
 
-        {/* Expanding radial shadow enclosure centered on the lamp dome/stem */}
-        <div ref={shadowMaskRef} className="absolute inset-0 pointer-events-none" />
+        {/* Directional downward warm cone under the lamp dome onto stem & plinth */}
+        <div
+          ref={coneRef}
+          className="opacity-0 absolute right-[10%] md:right-[16%] bottom-[6%] md:top-[36%] w-[46vw] md:w-[26vw] h-[42vh] md:h-[52vh] mix-blend-screen pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 65% 85% at 50% 15%, rgba(231, 183, 117, 0.55) 0%, rgba(231, 183, 117, 0.18) 45%, rgba(231, 183, 117, 0) 78%)',
+            filter: 'blur(24px)',
+          }}
+        />
       </div>
 
-      {/* Desktop Architectural Dimmer Scale */}
-      <div
-        ref={dimmerDesktopRef}
-        aria-hidden="true"
-        className="hidden sm:flex opacity-0 absolute left-[47%] lg:left-[49%] top-1/2 -translate-y-1/2 flex-col items-center"
-      >
-        <div className="relative w-[1px] h-[38vh] sm:h-[44vh] bg-[#F2E5D2]/18">
-          <div
-            ref={dimmerFillDesktopRef}
-            className="absolute bottom-0 inset-x-0 bg-[#E7B775]"
-            style={{ height: '0%' }}
-          />
-          <div
-            ref={dimmerDotDesktopRef}
-            className="absolute left-1/2 -translate-x-1/2 translate-y-1/2 w-[5px] h-[5px] rounded-full bg-[#E7B775]"
-            style={{ bottom: '0%' }}
-          />
-          <span
-            ref={dimmerReadoutDesktopRef}
-            className="absolute left-4 translate-y-1/2 font-mono text-[11px] tracking-[0.12em] text-[#F2E5D2]/55 tabular-nums whitespace-nowrap"
-            style={{ bottom: '0%' }}
-          >
-            0% · 1800K
-          </span>
-        </div>
-      </div>
+      {/* Left Dark Shadow Pocket — Three Chiaroscuro Narrative Beats */}
+      <div className="absolute left-[6%] sm:left-[8%] top-[22%] sm:top-1/2 sm:-translate-y-1/2 w-[88vw] sm:w-[min(38vw,500px)] text-left">
+        <h2 className="m2-b1 opacity-0 font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+          What if the <span className="italic text-[#E7B775]">formula</span>
+          <br />
+          stepped aside—
+        </h2>
 
-      {/* Mobile Compact Horizontal Dimmer Scale */}
-      <div
-        ref={dimmerMobileRef}
-        aria-hidden="true"
-        className="flex sm:hidden opacity-0 absolute bottom-7 left-1/2 -translate-x-1/2 flex-col items-center gap-2.5 w-[58vw] max-w-[240px]"
-      >
-        <div className="relative h-[1px] w-full bg-[#F2E5D2]/18">
-          <div
-            ref={dimmerFillMobileRef}
-            className="absolute left-0 inset-y-0 bg-[#E7B775]"
-            style={{ width: '0%' }}
-          />
-          <div
-            ref={dimmerDotMobileRef}
-            className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[5px] h-[5px] rounded-full bg-[#E7B775]"
-            style={{ left: '0%' }}
-          />
-        </div>
-        <span
-          ref={dimmerReadoutMobileRef}
-          className="font-mono text-[11px] tracking-[0.12em] text-[#F2E5D2]/55 tabular-nums whitespace-nowrap"
-        >
-          0% · 1800K
-        </span>
-      </div>
+        <h2 className="m2-b2 opacity-0 absolute inset-x-0 top-0 font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+          —and the product shaped
+          <br />
+          the <span className="italic text-[#E7B775]">experience</span>?
+        </h2>
 
-      {/* Left Dark Shadow Pocket — Three Crisp Narrative Beats */}
-      <div className="absolute left-[6%] sm:left-[8%] top-[22%] sm:top-1/2 sm:-translate-y-1/2 w-[88vw] sm:w-[min(36vw,480px)] sm:max-w-[36vw] text-left">
-        {/* Beat 1 */}
-        <div className="m2-b1-wrap opacity-0">
-          <h2 className="font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
-              <span className="m2-b1-line opacity-0 block">
-                What if the <span className="italic text-[#E7B775]">formula</span>
-              </span>
-            </span>
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
-              <span className="m2-b1-line opacity-0 block">stepped aside—</span>
-            </span>
-          </h2>
-        </div>
-
-        {/* Beat 2 */}
-        <div className="m2-b2-wrap opacity-0 absolute inset-x-0 top-0">
-          <h2 className="font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
-              <span className="m2-b2-line opacity-0 block">—and the product itself</span>
-            </span>
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
-              <span className="m2-b2-line opacity-0 block">
-                shaped the <span className="italic text-[#E7B775]">presentation</span>?
-              </span>
-            </span>
-          </h2>
-        </div>
-
-        {/* Beat 3 */}
-        <div className="m2-b3-wrap opacity-0 absolute inset-x-0 top-0">
-          <h2 className="font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
-              <span className="m2-b3-line opacity-0 block">Same product.</span>
-            </span>
-            <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pr-3">
-              <span className="m2-b3-line opacity-0 block">
-                Presented in its <span className="italic text-[#E7B775]">own light.</span>
-              </span>
-            </span>
-          </h2>
-        </div>
+        <h2 className="m2-b3 opacity-0 absolute inset-x-0 top-0 font-serif text-[clamp(1.85rem,3.4vw,3.15rem)] leading-[1.12] tracking-[-0.02em] text-[#F2E5D2]">
+          Same product.
+          <br />
+          Presented on its <span className="italic text-[#E7B775]">own terms.</span>
+        </h2>
       </div>
     </div>
   )
