@@ -76,6 +76,12 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
           { opacity: 1, duration: 1.2, ease: 'power2.out' }
         )
           .fromTo(
+            '.extra-hero-photo img',
+            { filter: 'brightness(1)' },
+            { filter: 'brightness(1.07)', duration: 1.2, ease: 'power2.out' },
+            0
+          )
+          .fromTo(
             '.extra-headline-line',
             { opacity: 0, y: 12, filter: 'blur(4px)' },
             { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'power3.out', stagger: 0.1 },
@@ -218,12 +224,12 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
           />
         </div>
 
-        {/* Readability vignette: soft espresso on left (desktop) & top (mobile) */}
+        {/* Readability vignette: ultra-subtle espresso on left (desktop) & top (mobile) */}
         <div
           className="hidden md:block absolute inset-0"
           style={{
             background:
-              'linear-gradient(94deg, rgba(16, 12, 9, 0.42) 0%, rgba(16, 12, 9, 0.24) 34%, rgba(16, 12, 9, 0.06) 60%, rgba(16, 12, 9, 0) 100%)',
+              'linear-gradient(94deg, rgba(16, 12, 9, 0.16) 0%, rgba(16, 12, 9, 0.08) 34%, rgba(16, 12, 9, 0) 60%)',
           }}
         />
         <div
