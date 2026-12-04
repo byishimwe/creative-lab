@@ -48,17 +48,17 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true })
 
-      // Beat 1 (t = 0.02 -> 0.32)
+      // Beat 1 (t = 0.00 -> 0.32)
       if (reducedMotion) {
-        tl.fromTo('.m2-b1-wrap', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.02)
+        tl.fromTo('.m2-b1-wrap', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.0)
           .to('.m2-b1-wrap', { opacity: 0, duration: 0.04 }, 0.28)
       } else {
-        tl.set('.m2-b1-wrap', { opacity: 1 }, 0.02)
+        tl.set('.m2-b1-wrap', { opacity: 1 }, 0.0)
           .fromTo(
             '.m2-b1-line',
             { yPercent: 108, opacity: 0.001 },
             { yPercent: 0, opacity: 1, duration: 0.05, ease: 'power3.out' },
-            0.02
+            0.0
           )
           .to(
             '.m2-b1-line',
@@ -127,8 +127,8 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
           shadowMaskRef.current.style.background = `radial-gradient(circle at 68% 52%, rgba(14, 11, 9, ${(0.18 * (1 - lightT)).toFixed(3)}) ${innerClear.toFixed(1)}%, rgba(14, 11, 9, ${midAlpha.toFixed(3)}) ${(innerClear + (outerDark - innerClear) * 0.45).toFixed(1)}%, rgba(14, 11, 9, ${darkAlpha.toFixed(3)}) ${outerDark.toFixed(1)}%)`
         }
 
-        // 2. Dimmer scale fade (0.02 -> 0.08 in, 0.91 -> 0.97 out) & fill/readout
-        const dimmerIn = smoothstep(0.02, 0.08, t)
+        // 2. Dimmer scale fade (0.00 -> 0.04 in, 0.91 -> 0.97 out) & fill/readout
+        const dimmerIn = smoothstep(0.0, 0.04, t)
         const dimmerOut = 1 - smoothstep(0.91, 0.97, t)
         const dimmerOpacity = (dimmerIn * dimmerOut).toFixed(3)
 
