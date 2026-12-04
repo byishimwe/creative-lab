@@ -158,7 +158,7 @@ export function LiquidFloodTransition({
       const tickReduced = () => {
         const p = scrollProgressRef.current
         const fadeIn = smoothstep(0.5, 0.58, p)
-        const fadeOut = 1 - smoothstep(0.61, 0.63, p)
+        const fadeOut = 1 - smoothstep(0.612, 0.632, p)
         const veilOpacity = fadeIn * fadeOut
 
         if (reducedVeilRef.current) {
@@ -228,8 +228,11 @@ export function LiquidFloodTransition({
 
       const targetP = scrollProgressRef.current
       const prevP = smoothedP
-      // Heavy viscous creamy damping with loose spring-damped scroll inertia
-      smoothedP += (targetP - smoothedP) * 0.065
+      // Viscous creamy damping with clamped max lag to prevent fast-scroll seam tear
+      smoothedP += (targetP - smoothedP) * 0.09
+      if (Math.abs(targetP - smoothedP) > 0.045) {
+        smoothedP = targetP - Math.sign(targetP - smoothedP) * 0.045
+      }
       const instVel = Math.abs(smoothedP - prevP) / dt
       smoothedVel += (Math.min(2.0, instVel * 3.4) - smoothedVel) * 0.055
       phase += dt * (0.38 + smoothedVel * 1.15)
@@ -244,9 +247,9 @@ export function LiquidFloodTransition({
       uniforms.uVel.value = smoothedVel
       renderer.render(scene, camera)
 
-      // Fade WebGL canvas invisibly onto matching #14100D AtmosphereStage (0.61 -> 0.63)
+      // Fade WebGL canvas invisibly onto matching #14100D AtmosphereStage (strictly from smoothedP)
       if (canvasRef.current) {
-        const canvasOpacity = 1 - smoothstep(0.61, 0.63, targetP)
+        const canvasOpacity = 1 - smoothstep(0.612, 0.632, smoothedP)
         canvasRef.current.style.opacity = canvasOpacity.toFixed(3)
       }
 

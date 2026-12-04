@@ -120,7 +120,10 @@ export function MonologueTwo({ progressRef, reducedMotion }: MonologueTwoProps) 
         if (reducedMotion) {
           current = target
         } else {
-          current += (target - current) * 0.14
+          current += (target - current) * 0.16
+          if (Math.abs(target - current) > 0.035) {
+            current = target - Math.sign(target - current) * 0.035
+          }
         }
         applyVisuals(clamp01(current))
         rafId = window.requestAnimationFrame(loop)

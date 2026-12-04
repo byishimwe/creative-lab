@@ -63,18 +63,31 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
 
       if (reducedMotion) {
         tl.fromTo(
+          '.extra-vignette',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.28, ease: 'power2.out' },
+          0
+        ).fromTo(
           '.extra-reveal',
           { opacity: 0 },
-          { opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power2.out' }
+          { opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power2.out' },
+          0
         )
       } else {
         // Light-outward order: illuminated room + headline & warm amber accents first,
         // followed by description, Learn More / rating, and top Auren navbar.
         tl.fromTo(
-          '.extra-light-field',
+          '.extra-vignette',
           { opacity: 0 },
-          { opacity: 1, duration: 1.2, ease: 'power2.out' }
+          { opacity: 1, duration: 0.28, ease: 'power2.out' },
+          0
         )
+          .fromTo(
+            '.extra-light-field',
+            { opacity: 0 },
+            { opacity: 1, duration: 1.2, ease: 'power2.out' },
+            0
+          )
           .fromTo(
             '.extra-hero-photo img',
             { filter: 'brightness(1)' },
@@ -226,14 +239,14 @@ export function ExtraordinaryWebsite({ revealProgressRef }: ExtraordinaryWebsite
 
         {/* Readability vignette: ultra-subtle espresso on left (desktop) & top (mobile) */}
         <div
-          className="hidden md:block absolute inset-0"
+          className="extra-vignette opacity-0 hidden md:block absolute inset-0"
           style={{
             background:
               'linear-gradient(94deg, rgba(16, 12, 9, 0.16) 0%, rgba(16, 12, 9, 0.08) 34%, rgba(16, 12, 9, 0) 60%)',
           }}
         />
         <div
-          className="md:hidden absolute inset-0"
+          className="extra-vignette opacity-0 md:hidden absolute inset-0"
           style={{
             background:
               'linear-gradient(180deg, #14100D 0%, #14100D 52%, rgba(20, 16, 13, 0.55) 60%, rgba(20, 16, 13, 0) 74%)',

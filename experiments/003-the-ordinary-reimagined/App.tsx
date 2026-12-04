@@ -33,7 +33,8 @@ const LIVE_ANNOUNCEMENTS: Partial<Record<ExperienceState, string>> = {
   'ordinary-reveal': 'Auren — Auren Table Lamp. A little more light for everyday living.',
   monologue2: 'Act Two: Another possibility. Scroll to continue.',
   'extraordinary-reveal': 'Auren — Auren Table Lamp. Give the moment its own light.',
-  outro: 'The product was always the same. What changed was the way we chose to present it.',
+  outro:
+    'The product was always the same. What changed was letting its own character shape the way it was presented.',
 }
 
 function clamp01(value: number): number {
@@ -56,6 +57,7 @@ function ExperienceStage() {
   const progressBarRef = useRef<HTMLDivElement>(null)
   const scrollProgressRef = useRef(0)
   const outroTriggeredRef = useRef(false)
+  const outroTimerRef = useRef<number | null>(null)
 
   const [showMonologue1, setShowMonologue1] = useState(currentState !== 'final')
   const [showOrdinary, setShowOrdinary] = useState(false)
@@ -72,15 +74,15 @@ function ExperienceStage() {
 
       monologue1ProgressRef.current = clamp01(p / 0.35)
       ordinaryRevealProgressRef.current = clamp01((p - 0.33) / 0.08)
-      monologue2ProgressRef.current = clamp01((p - 0.605) / 0.275)
-      extraRevealProgressRef.current = clamp01((p - 0.875) / 0.075)
+      monologue2ProgressRef.current = clamp01((p - 0.612) / 0.223)
+      extraRevealProgressRef.current = clamp01((p - 0.83) / 0.075)
 
       const nextShowM1 = p < 0.355
-      const nextShowOrd = p >= 0.33 && p < 0.61
+      const nextShowOrd = p >= 0.33 && p < 0.615
       const nextDisableOrdPtr = p > 0.51
-      const nextShowLiquid = p >= 0.495 && p < 0.635
-      const nextShowM2 = p >= 0.60 && p < 0.885
-      const nextShowExtra = p >= 0.875
+      const nextShowLiquid = p >= 0.495 && p < 0.64
+      const nextShowM2 = p >= 0.612 && p < 0.845
+      const nextShowExtra = p >= 0.83
 
       setShowMonologue1((prev) => (prev === nextShowM1 ? prev : nextShowM1))
       setShowOrdinary((prev) => (prev === nextShowOrd ? prev : nextShowOrd))
@@ -99,19 +101,25 @@ function ExperienceStage() {
         setExperienceState('ordinary-reveal')
       } else if (p < 0.50) {
         setExperienceState('ordinary-stillness')
-      } else if (p < 0.61) {
+      } else if (p < 0.612) {
         setExperienceState('distortion')
-      } else if (p < 0.89) {
+      } else if (p < 0.83) {
         setExperienceState('monologue2')
-      } else if (p < 0.95) {
+      } else if (p < 0.905) {
         setExperienceState('extraordinary-reveal')
       } else {
         setExperienceState('final')
       }
 
-      if (p >= 0.995 && !outroTriggeredRef.current) {
-        outroTriggeredRef.current = true
-        enterOutro()
+      if (p >= 0.997 && !outroTriggeredRef.current && outroTimerRef.current === null) {
+        outroTimerRef.current = window.setTimeout(() => {
+          outroTimerRef.current = null
+          outroTriggeredRef.current = true
+          enterOutro()
+        }, 450)
+      } else if (p < 0.995 && outroTimerRef.current !== null) {
+        window.clearTimeout(outroTimerRef.current)
+        outroTimerRef.current = null
       }
     }
 
@@ -120,12 +128,21 @@ function ExperienceStage() {
     window.addEventListener('resize', syncFromScroll, { passive: true })
 
     return () => {
+      if (outroTimerRef.current !== null) {
+        window.clearTimeout(outroTimerRef.current)
+        outroTimerRef.current = null
+      }
       window.removeEventListener('scroll', syncFromScroll)
       window.removeEventListener('resize', syncFromScroll)
     }
   }, [setExperienceState, enterOutro])
 
   const hideChrome = currentState === 'ordinary-stillness' || currentState === 'final'
+  const isLightWorld =
+    currentState === 'monologue1' ||
+    currentState === 'ordinary-reveal' ||
+    currentState === 'ordinary-stillness' ||
+    currentState === 'distortion'
 
   return (
     <>
@@ -157,13 +174,15 @@ function ExperienceStage() {
       {/* Subtle scroll progress hairline (hidden during ordinary-stillness and final) */}
       <div
         aria-hidden="true"
-        className={`fixed bottom-0 left-0 right-0 z-40 h-[2px] bg-[#E7B775]/10 pointer-events-none transition-opacity duration-500 ${
-          hideChrome ? 'opacity-0' : 'opacity-100'
-        }`}
+        className={`fixed bottom-0 left-0 right-0 z-40 h-[2px] pointer-events-none transition-[opacity,background-color] duration-500 ${
+          isLightWorld ? 'bg-[#1F1B17]/8' : 'bg-[#E7B775]/10'
+        } ${hideChrome ? 'opacity-0' : 'opacity-100'}`}
       >
         <div
           ref={progressBarRef}
-          className="h-full w-full origin-left bg-[#E7B775]/55 will-change-transform"
+          className={`h-full w-full origin-left transition-colors duration-500 will-change-transform ${
+            isLightWorld ? 'bg-[#1F1B17]/28' : 'bg-[#E7B775]/55'
+          }`}
           style={{ transform: 'scaleX(0)' }}
         />
       </div>
