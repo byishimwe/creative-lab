@@ -16,17 +16,19 @@ This direction grows out of the published collection:
 
 - **001 — By Firelight:** Attention becomes discovery. A visitor carries a match across a layered paper theatre, finding flowers, a traveler and a pavilion through light. The experience is atmospheric, patient and rewarding.
 - **002 — Aftertype:** Words become material. A visitor types, pushes, drags, gathers, swirls and flicks particles; the typography then reforms. The experience is tactile, expressive and playful.
+- **003 — The Ordinary, Reimagined:** Contrast & perception. The same everyday object is reframed from a generic commercial formula into *Light as Space*, moving from daylight gallery paper through a viscous umber pour into nocturnal architectural warmth.
 
 The works look different, but both turn passive viewing into participation. The exhibition should make that relationship legible without making the works look alike.
 
 ## Visitor narrative
 
-The current collection has four emotional beats:
+The current collection has five emotional beats:
 
 1. **Curiosity — Arrival.** Introduce the collection and invite exploration without explaining every experiment in advance.
 2. **Discovery — By Firelight.** Begin with an atmospheric, slower encounter that rewards attention.
 3. **Play — Aftertype.** Change the energy, moving from observing and searching to directly shaping what is on screen.
-4. **Continuation — Departure.** Let the experience settle. Communicate that the collection is ongoing and give visitors a natural way to follow new work.
+4. **Perception — The Ordinary, Reimagined.** Shift into contrast and restraint: watch a familiar formula dissolve so the product's own character can shape its presentation.
+5. **Continuation — Departure.** Let the experience settle. Communicate that the collection is ongoing and give visitors a natural way to follow new work.
 
 This sequence creates a beginning, a change of energy and a closing note. Future experiments can extend the journey; they do not have to follow the same emotional pattern or visual treatment.
 
@@ -168,7 +170,9 @@ The redesign is successful when:
 - [Architecture decisions](https://github.com/byishimwe/creative-lab/blob/main/docs/ARCHITECTURE.md)
 - [By Firelight — live](https://creative-lab-byishimwe.vercel.app/experiments/001-by-firelight/)
 - [Aftertype — live](https://creative-lab-byishimwe.vercel.app/experiments/002-aftertype/)
+- [The Ordinary, Reimagined — live](https://creative-lab-byishimwe.vercel.app/experiments/003-the-ordinary-reimagined/)
 - [By Firelight — source](https://github.com/byishimwe/creative-lab/tree/main/experiments/001-by-firelight)
 - [Aftertype — source](https://github.com/byishimwe/creative-lab/tree/main/experiments/002-aftertype)
+- [The Ordinary, Reimagined — source](https://github.com/byishimwe/creative-lab/tree/main/experiments/003-the-ordinary-reimagined)
 
 This document defines the creative direction for the gallery redesign. It does not authorize changing the experiments' concepts, assets, visual systems or interaction behaviour.

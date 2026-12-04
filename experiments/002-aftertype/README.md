@@ -7,7 +7,6 @@ Creative Lab · Experiment 002 · Published November 10, 2026
 - **Public experience:** [Play Aftertype](https://creative-lab-byishimwe.vercel.app/experiments/002-aftertype/)
 - **LinkedIn publication:** [Watch the showcase](https://lnkd.in/p/dYeePcJi)
 - **X publication:** [Watch the showcase](https://x.com/byishimwe/status/2120243681923846362)
-- **Instagram:** No published link recorded yet.
 - **Source:** [Merged PR #2](https://github.com/byishimwe/creative-lab/pull/2) · [Creative Lab](https://github.com/byishimwe/creative-lab)
 - **Direct route:** `/experiments/002-aftertype/`
 - **Local URL:** [http://localhost:5173/experiments/002-aftertype/](http://localhost:5173/experiments/002-aftertype/)

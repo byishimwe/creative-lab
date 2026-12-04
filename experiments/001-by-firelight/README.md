@@ -4,10 +4,12 @@ Creative Lab · Experiment 001 · Published November 9, 2026
 
 ## Live Experience and Posts
 
-- [Explore By Firelight](https://creative-lab-byishimwe.vercel.app/experiments/001-by-firelight/)
-- [X](https://x.com/byishimwe/status/2119888913162547598)
-- [LinkedIn](https://lnkd.in/p/dsknHD8b)
-- [Instagram](https://www.instagram.com/reel/DfiKJv6hUlq/)
+- **Public experience:** [Explore By Firelight](https://creative-lab-byishimwe.vercel.app/experiments/001-by-firelight/)
+- **LinkedIn publication:** [Watch the showcase](https://lnkd.in/p/dsknHD8b)
+- **X publication:** [Watch the showcase](https://x.com/byishimwe/status/2119888913162547598)
+- **Source:** [Creative Lab](https://github.com/byishimwe/creative-lab/tree/main/experiments/001-by-firelight)
+- **Direct route:** `/experiments/001-by-firelight/`
+- **Local URL:** [http://localhost:5173/experiments/001-by-firelight/](http://localhost:5173/experiments/001-by-firelight/)
 
 ## Concept
 
