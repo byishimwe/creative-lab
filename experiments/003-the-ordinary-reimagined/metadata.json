@@ -1,0 +1,23 @@
+{
+  "id": 3,
+  "slug": "003-the-ordinary-reimagined",
+  "title": "The Ordinary, Reimagined",
+  "type": "dom",
+  "date": "2026-12-04",
+  "description": "An interactive study of how a product's own character can shape the way it is presented.",
+  "status": "draft",
+  "cover": "/covers/003-the-ordinary-reimagined.webp",
+  "demoUrl": "https://creative-lab-byishimwe.vercel.app/experiments/003-the-ordinary-reimagined/",
+  "postUrl": null,
+  "publishedAt": "2026-12-04T14:33:00.000Z",
+  "tags": [
+    "narrative",
+    "lighting",
+    "webgl",
+    "glsl",
+    "gsap",
+    "scroll",
+    "auren"
+  ],
+  "notes": "AUREN Table Lamp — one product presented first through generic e-commerce conventions, then dissolved by a viscous GLSL umber pour and rebuilt on its own terms through Light as Space."
+}

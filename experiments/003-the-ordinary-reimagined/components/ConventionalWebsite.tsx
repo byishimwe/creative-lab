@@ -1,0 +1,390 @@
+/**
+ * ConventionalWebsite — Moments 04, 05, 06, 07, and Breaking (08)
+ *
+ * Credible, restrained commercial AUREN product website:
+ * - Top header: `Auren` wordmark, `Products`, `About`, `Journal`, `Support`, `Bag (0)`
+ * - Split hero: editorial copy, CTAs, and restrained product/social-proof metadata on the left;
+ *   dedicated warm studio product frame featuring the dome-shaped Auren Table Lamp on the right
+ * - Warm-neutral surface (#F5F1EA), no full-page background image
+ * - Remains mounted through `breaking` so the 2.5D spatial collapse and
+ *   transition into Light as Space stay continuous.
+ */
+
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type MutableRefObject,
+} from 'react'
+import gsap from 'gsap'
+import { useExperienceStore } from '../experienceStore'
+import ordinaryLampHero from '../assets/ordinary-lamp-hero.webp'
+
+interface ConventionalWebsiteProps {
+  /** Scroll-driven reveal progress (0..1) during Act 02 assembly */
+  revealProgressRef?: MutableRefObject<number>
+  /** Smoothly scrolls through LiquidFloodTransition into MonologueTwo Beat 1 */
+  onTriggerPour?: () => void
+}
+
+const NAV_ITEMS = ['Products', 'About', 'Journal', 'Support'] as const
+
+export function ConventionalWebsite({
+  revealProgressRef,
+  onTriggerPour,
+}: ConventionalWebsiteProps = {}) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const mobileMenuId = useId()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const currentState = useExperienceStore((s) => s.currentState)
+  const reducedMotion = useExperienceStore((s) => s.reducedMotion)
+
+  const handleNavClick = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
+    e.preventDefault()
+    setMobileMenuOpen(false)
+  }
+
+  // Close mobile menu if distortion begins
+  useEffect(() => {
+    if (currentState === 'distortion') {
+      setMobileMenuOpen(false)
+    }
+  }, [currentState])
+
+  // 1. Fragment-mirrored entrance choreography:
+  //    1. Brand & Navbar -> 2. Product Label & Headline -> 3. Product Image -> 4. Supporting Info & Rating -> 5. CTAs
+  useEffect(() => {
+    if (!rootRef.current) return
+    let rafId = 0
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ paused: Boolean(revealProgressRef) })
+
+      if (reducedMotion) {
+        tl.fromTo(
+          '.conv-reveal',
+          { opacity: 0 },
+          { opacity: 1, duration: 0.4, stagger: 0.05 }
+        )
+      } else {
+        tl.fromTo(
+          '.conv-navbar',
+          { opacity: 0, y: -10 },
+          { opacity: 1, y: 0, duration: 0.52, ease: 'power2.out' }
+        )
+          .fromTo(
+            '.conv-label',
+            { opacity: 0, y: 8 },
+            { opacity: 1, y: 0, duration: 0.44, ease: 'power2.out' },
+            '-=0.12'
+          )
+          .fromTo(
+            '.conv-headline-line',
+            { yPercent: 100, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.68, ease: 'power3.out', stagger: 0.07 },
+            '-=0.28'
+          )
+          .fromTo(
+            '.conv-lamp-wrap',
+            { opacity: 0, y: 16, scale: 0.985 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.78, ease: 'power3.out' },
+            '-=0.35'
+          )
+          .fromTo(
+            '.conv-description',
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+            '-=0.35'
+          )
+          .fromTo(
+            '.conv-meta',
+            { opacity: 0, y: 6 },
+            { opacity: 1, y: 0, duration: 0.42, ease: 'power2.out' },
+            '-=0.28'
+          )
+          .fromTo(
+            '.conv-cta',
+            { opacity: 0, y: 8 },
+            { opacity: 1, y: 0, duration: 0.46, ease: 'power2.out' },
+            '-=0.28'
+          )
+      }
+
+      if (revealProgressRef) {
+        let current = revealProgressRef.current
+        tl.progress(current)
+        const sync = () => {
+          const target = revealProgressRef.current
+          if (reducedMotion) {
+            current = target
+          } else {
+            current += (target - current) * 0.16
+          }
+          tl.progress(Math.max(0, Math.min(1, current)))
+          rafId = window.requestAnimationFrame(sync)
+        }
+        rafId = window.requestAnimationFrame(sync)
+      }
+    }, rootRef)
+
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      ctx.revert()
+    }
+  }, [revealProgressRef, reducedMotion])
+
+  return (
+    <div
+      ref={rootRef}
+      data-conventional-website
+      className="fixed inset-0 z-10 flex flex-col justify-between overflow-hidden bg-[#F5F1EA] text-[#221E1A] pointer-events-none"
+      style={{
+        backgroundImage: 'linear-gradient(180deg, #F7F4EE 0%, #F2EDE4 100%)',
+      }}
+    >
+      {/* Conventional Commercial Header */}
+      <header
+        data-distort-anchor="0.5,0.06"
+        data-distort-weight="0.72"
+        className="conv-navbar conv-reveal opacity-0 relative z-20 w-full border-b border-[#221E1A]/10 bg-[#F6F3EC]/90 backdrop-blur-[4px] pointer-events-auto"
+      >
+        <nav
+          aria-label="Primary navigation"
+          className="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 h-14 sm:h-16 md:h-[72px] flex items-center justify-between gap-4"
+        >
+          <a
+            href="#auren"
+            onClick={handleNavClick}
+            className="auren-wordmark text-[22px] sm:text-[25px] text-[#1F1B17] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+          >
+            Auren
+          </a>
+
+          <ul className="hidden md:flex items-center gap-8 lg:gap-10 text-[13px] font-medium tracking-[0.01em] text-[#4C453D]">
+            {NAV_ITEMS.map((item) => (
+              <li key={item}>
+                <a
+                  href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
+                  onClick={handleNavClick}
+                  className="py-1 border-b border-transparent hover:text-[#1F1B17] hover:border-[#1F1B17]/40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+                >
+                  {item}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-4">
+            <a
+              href="#cart"
+              aria-label="Shopping cart"
+              onClick={handleNavClick}
+              className="p-1.5 text-[#221E1A] hover:text-[#6E563B] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+            >
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="20" r="1.25" />
+                <circle cx="17" cy="20" r="1.25" />
+                <path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.48 1.2h8.6a1.5 1.5 0 0 0 1.45-1.12L20.5 7.5H6.2" />
+              </svg>
+            </a>
+
+            <button
+              type="button"
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuId}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden inline-flex items-center justify-center p-1.5 rounded border border-[#221E1A]/15 text-[#221E1A] hover:bg-[#221E1A]/5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D5A36]"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                {mobileMenuOpen ? (
+                  <path d="M6 6l12 12M18 6L6 18" />
+                ) : (
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                )}
+              </svg>
+            </button>
+          </div>
+        </nav>
+
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div
+            id={mobileMenuId}
+            className="md:hidden border-t border-[#221E1A]/10 bg-[#F6F3EC] px-5 py-3 space-y-2.5"
+          >
+            <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] font-medium text-[#4C453D]">
+              {NAV_ITEMS.map((item) => (
+                <li key={item}>
+                  <a
+                    href={`#${item.toLowerCase().replace(/\s+/g, '-')}`}
+                    onClick={handleNavClick}
+                    className="block py-1 hover:text-[#1F1B17] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7D5A36]"
+                  >
+                    {item}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </header>
+
+      {/* Split Hero: Left Editorial & Commercial Content / Right Dome Lamp Studio Presentation */}
+      <section
+        aria-label="Auren Table Lamp"
+        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 grid grid-cols-1 md:grid-cols-12 items-center gap-5 sm:gap-7 md:gap-10 lg:gap-14 py-4 sm:py-6 md:py-8"
+      >
+        {/* Left: Editorial Copy, CTAs, and Product/Credibility Details */}
+        <div className="md:col-span-6 lg:col-span-6 flex flex-col justify-center max-w-[540px] relative z-20">
+          <div
+            data-distort-anchor="0.22,0.28"
+            data-distort-weight="0.95"
+            className="conv-label conv-reveal opacity-0 inline-flex flex-wrap items-center gap-2 mb-3 sm:mb-4"
+          >
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#221E1A]/20 text-[11px] sm:text-xs font-medium tracking-[0.04em] text-[#5C5247]">
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#8C6239]" />
+              <span>Auren Table Lamp</span>
+            </span>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#8C6239] text-[#F7F4EE] text-[11px] sm:text-xs font-semibold tracking-[0.03em]">
+              50% Off
+            </span>
+          </div>
+
+          <div
+            data-distort-anchor="0.28,0.42"
+            data-distort-weight="1.15"
+            className="conv-headline-wrap relative mb-3 sm:mb-5"
+          >
+            <h1 className="font-serif text-[clamp(2.25rem,4.7vw,4.35rem)] leading-[0.98] tracking-[-0.02em] text-[#1F1B17]">
+              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+                <span className="conv-headline-line conv-reveal opacity-0 block">
+                  A little more light
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+                <span className="conv-headline-line conv-reveal opacity-0 block">
+                  for everyday living.
+                </span>
+              </span>
+            </h1>
+
+            <div
+              data-temporal-ghost
+              aria-hidden="true"
+              className="opacity-0 pointer-events-none absolute inset-0 font-serif text-[clamp(2.25rem,4.7vw,4.35rem)] leading-[0.98] tracking-[-0.02em] text-[#9A7142]/40 select-none"
+            >
+              <span className="block pb-0.5">A little more light</span>
+              <span className="block pb-1">for everyday living.</span>
+            </div>
+          </div>
+
+          <p
+            data-distort-anchor="0.26,0.56"
+            data-distort-weight="1.0"
+            className="conv-description conv-reveal opacity-0 text-[13.5px] sm:text-[15px] md:text-[16px] leading-[1.6] text-[#574E44] max-w-[44ch] mb-4 sm:mb-7"
+          >
+            Auren brings warm, comfortable illumination to bedside tables, living spaces, and the
+            corners where everyday moments happen.
+          </p>
+
+          <div
+            data-distort-anchor="0.22,0.68"
+            data-distort-weight="1.05"
+            className="conv-cta conv-reveal opacity-0 relative flex flex-wrap items-center gap-3 pointer-events-auto"
+          >
+            <button
+              type="button"
+              onClick={onTriggerPour}
+              className="group inline-flex items-center px-6 py-3 rounded-full bg-[#221E1A] text-[#F7F4EE] text-[13px] font-medium tracking-[0.03em] hover:bg-[#111111] active:bg-[#0A0A0A] active:scale-[0.985] transition-[background-color,transform] duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+            >
+              <span>Shop the Lamp</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onTriggerPour}
+              className="inline-flex items-center px-5 py-3 rounded-full border border-[#221E1A]/22 text-[#221E1A] text-[13px] font-medium tracking-[0.02em] hover:border-[#221E1A]/55 hover:bg-[#221E1A]/[0.04] active:scale-[0.985] transition-[background-color,border-color,transform] duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7D5A36]"
+            >
+              Learn More
+            </button>
+
+            <div
+              data-temporal-ghost
+              aria-hidden="true"
+              className="opacity-0 pointer-events-none absolute inset-0 rounded-full border border-[#8C6239]/45"
+            />
+          </div>
+
+          {/* Restrained Social Proof */}
+          <div
+            data-distort-anchor="0.24,0.82"
+            data-distort-weight="0.88"
+            className="conv-meta conv-reveal opacity-0 mt-4 sm:mt-7 pt-3.5 sm:pt-4 border-t border-[#221E1A]/10 flex items-center text-[12px] text-[#6A5F53]"
+          >
+            <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5C5247]">
+              <span aria-hidden="true" className="inline-flex items-center gap-0.5 text-[#8C6239]">
+                {[0, 1, 2, 3].map((idx) => (
+                  <svg key={idx} width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.4l2.9 6.1 6.7.9-4.9 4.7 1.2 6.7L12 17.6l-5.9 3.2 1.2-6.7-4.9-4.7 6.7-.9L12 2.4z" />
+                  </svg>
+                ))}
+                <svg width="12" height="12" viewBox="0 0 24 24">
+                  <defs>
+                    <linearGradient id="star-70" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="70%" stopColor="#8C6239" />
+                      <stop offset="70%" stopColor="#221E1A" stopOpacity="0.18" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    fill="url(#star-70)"
+                    d="M12 2.4l2.9 6.1 6.7.9-4.9 4.7 1.2 6.7L12 17.6l-5.9 3.2 1.2-6.7-4.9-4.7 6.7-.9L12 2.4z"
+                  />
+                </svg>
+              </span>
+              <span className="font-medium text-[#221E1A]">4.7</span>
+              <span>Customer Rating</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Dedicated Product Presentation Frame (Photorealistic Auren Lamp) */}
+        <div
+          data-distort-anchor="0.74,0.54"
+          data-distort-weight="1.1"
+          className="conv-lamp-wrap conv-reveal opacity-0 md:col-span-6 lg:col-span-6 flex justify-center md:justify-end items-center w-full"
+        >
+          <div className="relative w-full max-w-[360px] sm:max-w-[420px] md:max-w-[540px] aspect-[5/4] md:aspect-[4/4.2] max-h-[34vh] sm:max-h-[38vh] md:max-h-[68vh] overflow-hidden rounded-[4px] border border-[#221E1A]/10">
+            <img
+              src={ordinaryLampHero}
+              alt="Auren Table Lamp on a wooden side table"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
