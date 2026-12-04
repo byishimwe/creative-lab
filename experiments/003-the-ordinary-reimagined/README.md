@@ -31,6 +31,14 @@
 
 ## Release
 
+- **Live Demo**: [creative-lab-byishimwe.vercel.app/experiments/003-the-ordinary-reimagined/](https://creative-lab-byishimwe.vercel.app/experiments/003-the-ordinary-reimagined/)
+- **X**: [x.com/byishimwe/status/2128888868111818852](https://x.com/byishimwe/status/2128888868111818852)
+- **LinkedIn**: [lnkd.in/p/diTUCNBm](https://lnkd.in/p/diTUCNBm)
+
+---
+
+## Release
+
 - **Live Demo**: https://creative-lab-byishimwe.vercel.app/experiments/003-the-ordinary-reimagined/
 - **X Post**: https://x.com/byishimwe/status/2128888868111818852
 - **LinkedIn Post**: https://lnkd.in/p/diTUCNBm
