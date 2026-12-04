@@ -55,7 +55,6 @@ function ExperienceStage() {
   const ordinaryRevealProgressRef = useRef(0)
   const monologue2ProgressRef = useRef(0)
   const extraRevealProgressRef = useRef(currentState === 'final' ? 1 : 0)
-  const progressBarRef = useRef<HTMLDivElement>(null)
   const scrollProgressRef = useRef(0)
   const outroTriggeredRef = useRef(false)
   const outroTimerRef = useRef<number | null>(null)
@@ -92,10 +91,6 @@ function ExperienceStage() {
       setShowLiquidFlood((prev) => (prev === nextShowLiquid ? prev : nextShowLiquid))
       setShowMonologue2((prev) => (prev === nextShowM2 ? prev : nextShowM2))
       setShowExtraordinary((prev) => (prev === nextShowExtra ? prev : nextShowExtra))
-
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`
-      }
 
       if (p < 0.33) {
         setExperienceState('monologue1')
@@ -148,13 +143,6 @@ function ExperienceStage() {
     }
   }, [setExperienceState, enterOutro])
 
-  const hideChrome = currentState === 'ordinary-stillness' || currentState === 'final'
-  const isLightWorld =
-    currentState === 'monologue1' ||
-    currentState === 'ordinary-reveal' ||
-    currentState === 'ordinary-stillness' ||
-    currentState === 'distortion'
-
   return (
     <>
       <div aria-hidden="true" className="w-full h-[2500vh] pointer-events-none" />
@@ -188,22 +176,6 @@ function ExperienceStage() {
         />
       )}
       {showExtraordinary && <ExtraordinaryWebsite revealProgressRef={extraRevealProgressRef} />}
-      </div>
-
-      {/* Subtle scroll progress hairline (hidden during ordinary-stillness and final) */}
-      <div
-        aria-hidden="true"
-        className={`fixed bottom-0 left-0 right-0 z-40 h-[2px] pointer-events-none transition-[opacity,background-color] duration-500 ${
-          isLightWorld ? 'bg-[#1F1B17]/8' : 'bg-[#E7B775]/10'
-        } ${hideChrome ? 'opacity-0' : 'opacity-100'}`}
-      >
-        <div
-          ref={progressBarRef}
-          className={`h-full w-full origin-left transition-colors duration-500 will-change-transform ${
-            isLightWorld ? 'bg-[#1F1B17]/28' : 'bg-[#E7B775]/55'
-          }`}
-          style={{ transform: 'scaleX(0)' }}
-        />
       </div>
     </>
   )
