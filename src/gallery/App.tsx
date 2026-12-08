@@ -1,88 +1,564 @@
-type Experiment = {
-  id: number
-  slug: string
-  title: string
-  description: string
-  type: 'dom' | 'webgl' | 'hybrid'
-  date: string
-  status: 'draft' | 'published'
-  cover: string | null
-  postUrl: string | null
+import Lenis from 'lenis'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { SoundEngine } from './audio/SoundEngine'
+import { AboutOverlay } from './components/AboutOverlay'
+import { EdgeChrome } from './components/EdgeChrome'
+import { HeroSection } from './components/HeroSection'
+import { IndexOverlay } from './components/IndexOverlay'
+import { StudiesGrid, type StudyFilter } from './components/StudiesGrid'
+import { StudyStage } from './components/StudyStage'
+import {
+  getExperimentHref,
+  visibleExperiments,
+  type ExperimentRecord,
+} from './data/experiments'
+import { getStudyTheme, SANCTUARY_HOME_THEME } from './data/studyThemes'
+import { SanctuaryEngine } from './webgl/SanctuaryEngine'
+
+type BaseRoute =
+  | { kind: 'home' }
+  | { kind: 'studies' }
+  | { kind: 'study'; slug: string }
+
+type OverlayMode = 'none' | 'index' | 'about'
+
+function parseHashRoute(
+  rawHash: string,
+  prevBase: BaseRoute,
+): { base: BaseRoute; overlay: OverlayMode } {
+  const hash = rawHash.replace(/^#/, '')
+  if (hash === '/index') {
+    return { base: prevBase, overlay: 'index' }
+  }
+  if (hash === '/about') {
+    return { base: prevBase, overlay: 'about' }
+  }
+  if (hash === '/studies') {
+    return { base: { kind: 'studies' }, overlay: 'none' }
+  }
+  if (hash.startsWith('/study/')) {
+    const slug = decodeURIComponent(hash.slice('/study/'.length).replace(/\/+$/, ''))
+    const exists = visibleExperiments.some((e) => e.slug === slug)
+    if (exists) {
+      return { base: { kind: 'study', slug }, overlay: 'none' }
+    }
+  }
+  return { base: { kind: 'home' }, overlay: 'none' }
 }
 
-const metadataFiles = import.meta.glob<Experiment>('../../experiments/*/metadata.json', {
-  eager: true,
-  import: 'default',
-})
-
-const allExperiments = Object.values(metadataFiles).sort((a, b) => a.id - b.id)
-const experiments = import.meta.env.DEV
-  ? allExperiments
-  : allExperiments.filter((item) => item.status === 'published')
-
-function ExperimentCard({ item }: { item: Experiment }) {
-  const href = `/experiments/${item.slug}/`
-
-  return (
-    <article className="group">
-      <a className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href={href}>
-        <div className="relative grid aspect-[5/4] place-items-center overflow-hidden bg-[#202225]">
-          {item.cover ? (
-            <img className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" src={item.cover} alt={`Preview of ${item.title}`} loading="lazy" />
-          ) : (
-            <div aria-hidden="true" className="grid size-20 place-items-center rounded-full border border-white/10 text-sm tracking-widest text-white/35 transition-transform duration-700 group-hover:rotate-45">{String(item.id).padStart(3, '0')}</div>
-          )}
-          {item.status === 'draft' && <span className="absolute left-4 top-4 bg-black/60 px-2 py-1 text-[10px] uppercase tracking-[.2em] text-white/70">Local draft</span>}
-          <span className="absolute bottom-4 right-4 grid size-9 translate-y-1 place-items-center border border-white/25 text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:opacity-100" aria-hidden="true">↗</span>
-        </div>
-        <div className="mt-4 flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-medium tracking-tight text-white">{item.title}</h2>
-            <p className="mt-1 max-w-sm text-sm leading-relaxed text-[#92969a]">{item.description}</p>
-          </div>
-          <span className="pt-1 text-[10px] uppercase tracking-[.17em] text-[#90959b]">{item.type}</span>
-        </div>
-      </a>
-    </article>
-  )
+function hashForBase(base: BaseRoute): string {
+  if (base.kind === 'study') return `#/study/${base.slug}`
+  if (base.kind === 'studies') return '#/studies'
+  return '#/'
 }
 
 export default function App() {
-  const published = allExperiments.filter((e) => e.status === 'published').length
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const engineRef = useRef<SanctuaryEngine | null>(null)
+  const pendingPlanesRef = useRef(
+    new Map<string, { el: HTMLElement; cover: string | null }>(),
+  )
+  const lenisRef = useRef<Lenis | null>(null)
+  const studiesSectionRef = useRef<HTMLElement | null>(null)
+  const soundRef = useRef<SoundEngine | null>(null)
+  if (!soundRef.current) {
+    soundRef.current = new SoundEngine()
+  }
+
+  const initialParsed = useMemo(
+    () => parseHashRoute(window.location.hash, { kind: 'home' }),
+    [],
+  )
+  const [baseRoute, setBaseRoute] = useState<BaseRoute>(initialParsed.base)
+  const [overlay, setOverlay] = useState<OverlayMode>(initialParsed.overlay)
+  const baseRouteRef = useRef<BaseRoute>(initialParsed.base)
+  baseRouteRef.current = baseRoute
+
+  const [activeFilter, setActiveFilter] = useState<StudyFilter>('all')
+  const [hoveredExperiment, setHoveredExperiment] = useState<ExperimentRecord | null>(null)
+  const [activeSection, setActiveSection] = useState<'home' | 'studies'>(
+    initialParsed.base.kind === 'studies' ? 'studies' : 'home',
+  )
+  const [scrollFactor, setScrollFactor] = useState(
+    initialParsed.base.kind === 'studies' ? 1 : 0,
+  )
+  const [soundEnabled, setSoundEnabled] = useState(false)
+  const [webglFallback, setWebglFallback] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false,
+  )
+
+  const activeStudy = useMemo(() => {
+    if (baseRoute.kind !== 'study') return null
+    return visibleExperiments.find((e) => e.slug === baseRoute.slug) ?? null
+  }, [baseRoute])
+
+  const activeStudyTheme = useMemo(
+    () => (activeStudy ? getStudyTheme(activeStudy) : null),
+    [activeStudy],
+  )
+
+  const nextExperiment = useMemo(() => {
+    if (!activeStudy || visibleExperiments.length < 2) return null
+    const idx = visibleExperiments.findIndex((e) => e.slug === activeStudy.slug)
+    return visibleExperiments[(idx + 1) % visibleExperiments.length] ?? null
+  }, [activeStudy])
+
+  // Watch prefers-reduced-motion
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  // Initialize persistent WebGL SanctuaryEngine once
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const engine = new SanctuaryEngine(canvas, (fallback) => {
+      setWebglFallback(fallback)
+    })
+    engineRef.current = engine
+    for (const [slug, entry] of pendingPlanesRef.current.entries()) {
+      engine.registerPlane(slug, entry.el, entry.cover)
+    }
+    return () => {
+      engine.dispose()
+      engineRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    engineRef.current?.setReducedMotion(reducedMotion)
+  }, [reducedMotion])
+
+  // Initialize Lenis smooth scrolling for Home & Selected Studies
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: reducedMotion ? 0.01 : 1.15,
+      smoothWheel: !reducedMotion,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.4,
+    })
+    lenisRef.current = lenis
+
+    const updateScrollMetrics = (scrollY: number, velocity: number) => {
+      engineRef.current?.setScrollVelocity(velocity)
+      const heroThreshold = Math.max(window.innerHeight * 0.65, 1)
+      const factor = Math.min(1, Math.max(0, scrollY / heroThreshold))
+      setScrollFactor(factor)
+      setActiveSection(scrollY > window.innerHeight * 0.48 ? 'studies' : 'home')
+    }
+
+    lenis.on('scroll', ({ scroll, velocity }: { scroll: number; velocity: number }) => {
+      updateScrollMetrics(scroll, velocity)
+    })
+
+    let rafId = 0
+    const raf = (time: number) => {
+      lenis.raf(time)
+      rafId = window.requestAnimationFrame(raf)
+    }
+    rafId = window.requestAnimationFrame(raf)
+
+    // If loaded directly onto #/studies, scroll smoothly to the grid
+    if (baseRouteRef.current.kind === 'studies' && studiesSectionRef.current) {
+      lenis.scrollTo(studiesSectionRef.current, { immediate: true })
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      lenis.destroy()
+      lenisRef.current = null
+    }
+  }, [reducedMotion])
+
+  // Pause Lenis vertical scrolling while inside horizontal StudyStage or overlays
+  useEffect(() => {
+    const lenis = lenisRef.current
+    if (!lenis) return
+    if (activeStudy || overlay !== 'none') {
+      lenis.stop()
+    } else {
+      lenis.start()
+    }
+  }, [activeStudy, overlay])
+
+  // Sync URL hash changes
+  useEffect(() => {
+    const handleHashChange = () => {
+      const parsed = parseHashRoute(window.location.hash, baseRouteRef.current)
+      setBaseRoute(parsed.base)
+      setOverlay(parsed.overlay)
+    }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
+
+  // Sync WebGL backdrop & fluid colors + drone harmonic with active view/hover
+  useEffect(() => {
+    const engine = engineRef.current
+    if (activeStudy && activeStudyTheme) {
+      engine?.setHoveredSlug(null)
+      engine?.setVisualTarget({
+        bgHex: activeStudyTheme.bgHex,
+        lightTintHex: activeStudyTheme.lightTintHex,
+        fluidColorA: activeStudyTheme.fluidColorA,
+        fluidColorB: activeStudyTheme.fluidColorB,
+        beamOpacity: 0.42,
+        reflectionOpacity: 0,
+        fluidIntensity: 0.9,
+        stageMode: 1,
+        fluidMode: 'stage',
+        showFoldingPlanes: false,
+      })
+      soundRef.current?.setStudyFrequency(activeStudyTheme.droneFreqHz)
+      return
+    }
+
+    const hoverTheme = hoveredExperiment ? getStudyTheme(hoveredExperiment) : null
+    engine?.setHoveredSlug(hoveredExperiment?.slug ?? null)
+    engine?.setVisualTarget({
+      bgHex: SANCTUARY_HOME_THEME.bgHex,
+      lightTintHex: hoverTheme ? hoverTheme.lightTintHex : SANCTUARY_HOME_THEME.lightTintHex,
+      fluidColorA: hoverTheme ? hoverTheme.fluidColorA : SANCTUARY_HOME_THEME.fluidColorA,
+      fluidColorB: hoverTheme ? hoverTheme.fluidColorB : SANCTUARY_HOME_THEME.fluidColorB,
+      beamOpacity: 0.85 - scrollFactor * 0.42,
+      reflectionOpacity: Math.max(0, 1 - scrollFactor * 1.45),
+      fluidIntensity: 0.95 - scrollFactor * 0.2,
+      stageMode: 0,
+      fluidMode: activeSection === 'studies' ? 'studies' : 'home',
+      showFoldingPlanes: overlay === 'none',
+    })
+    soundRef.current?.setStudyFrequency(
+      hoverTheme ? hoverTheme.droneFreqHz : SANCTUARY_HOME_THEME.droneFreqHz,
+    )
+  }, [activeStudy, activeStudyTheme, hoveredExperiment, scrollFactor, activeSection, overlay])
+
+  const navigateHash = useCallback((nextHash: string) => {
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash
+    } else {
+      const parsed = parseHashRoute(nextHash, baseRouteRef.current)
+      setBaseRoute(parsed.base)
+      setOverlay(parsed.overlay)
+    }
+  }, [])
+
+  const scrollToStudies = useCallback(() => {
+    const target = studiesSectionRef.current
+    if (!target) return
+    if (lenisRef.current) {
+      lenisRef.current.start()
+      lenisRef.current.scrollTo(target, { immediate: reducedMotion, duration: 1.15 })
+    } else {
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
+    }
+  }, [reducedMotion])
+
+  const scrollToTop = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.start()
+      lenisRef.current.scrollTo(0, { immediate: reducedMotion, duration: 1.0 })
+    } else {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
+    }
+  }, [reducedMotion])
+
+  const handleToggleSound = useCallback(() => {
+    const sound = soundRef.current
+    if (!sound) return
+    const next = sound.toggle()
+    setSoundEnabled(next)
+  }, [])
+
+  const handleEnterStudies = useCallback(() => {
+    const sound = soundRef.current
+    if (sound) {
+      sound.unlockIfNotMuted()
+      setSoundEnabled(sound.isEnabled())
+      sound.playAirSwell()
+    }
+    if (baseRoute.kind === 'study') {
+      navigateHash('#/studies')
+    } else {
+      scrollToStudies()
+    }
+  }, [baseRoute.kind, navigateHash, scrollToStudies])
+
+  const handleOpenStudyStage = useCallback(
+    (experiment: ExperimentRecord) => {
+      const theme = getStudyTheme(experiment)
+      soundRef.current?.playApertureCut()
+      setHoveredExperiment(null)
+
+      const commit = () => {
+        setOverlay('none')
+        setBaseRoute({ kind: 'study', slug: experiment.slug })
+        window.location.hash = `#/study/${experiment.slug}`
+      }
+
+      if (engineRef.current && !engineRef.current.isFallback()) {
+        engineRef.current.triggerAperture({
+          destColorHex: theme.bgHex,
+          reducedMotion,
+          onMidpoint: commit,
+        })
+      } else {
+        commit()
+      }
+    },
+    [reducedMotion],
+  )
+
+  const handleBackFromStage = useCallback(() => {
+    soundRef.current?.playApertureCut()
+    const commit = () => {
+      setOverlay('none')
+      setBaseRoute({ kind: 'studies' })
+      window.location.hash = '#/studies'
+      window.requestAnimationFrame(() => {
+        scrollToStudies()
+      })
+    }
+
+    if (engineRef.current && !engineRef.current.isFallback()) {
+      engineRef.current.triggerAperture({
+        destColorHex: SANCTUARY_HOME_THEME.bgHex,
+        reducedMotion,
+        onMidpoint: commit,
+      })
+    } else {
+      commit()
+    }
+  }, [reducedMotion, scrollToStudies])
+
+  const handleGoHome = useCallback(() => {
+    if (baseRoute.kind === 'study') {
+      soundRef.current?.playApertureCut()
+      const commit = () => {
+        setOverlay('none')
+        setBaseRoute({ kind: 'home' })
+        window.location.hash = '#/'
+        window.requestAnimationFrame(() => scrollToTop())
+      }
+      if (engineRef.current && !engineRef.current.isFallback()) {
+        engineRef.current.triggerAperture({
+          destColorHex: SANCTUARY_HOME_THEME.bgHex,
+          reducedMotion,
+          onMidpoint: commit,
+        })
+      } else {
+        commit()
+      }
+      return
+    }
+    setOverlay('none')
+    navigateHash('#/')
+    window.requestAnimationFrame(() => scrollToTop())
+  }, [baseRoute.kind, navigateHash, reducedMotion, scrollToTop])
+
+  const handleGoStudies = useCallback(() => {
+    soundRef.current?.playAirSwell()
+    setOverlay('none')
+    if (baseRoute.kind === 'study') {
+      handleBackFromStage()
+      return
+    }
+    scrollToStudies()
+  }, [baseRoute.kind, handleBackFromStage, scrollToStudies])
+
+  const handleLaunchExperiment = useCallback(
+    (experiment: ExperimentRecord) => {
+      soundRef.current?.playApertureCut()
+      const destination = getExperimentHref(experiment.slug)
+      const commit = () => {
+        window.location.assign(destination)
+      }
+
+      if (engineRef.current && !engineRef.current.isFallback()) {
+        engineRef.current.triggerAperture({
+          destColorHex: '#0A0A0C',
+          reducedMotion,
+          onMidpoint: commit,
+        })
+      } else {
+        commit()
+      }
+    },
+    [reducedMotion],
+  )
+
+  const handleOpenIndex = useCallback(() => {
+    soundRef.current?.playAirSwell()
+    navigateHash('#/index')
+  }, [navigateHash])
+
+  const handleOpenAbout = useCallback(() => {
+    soundRef.current?.playAirSwell()
+    navigateHash('#/about')
+  }, [navigateHash])
+
+  const handleCloseOverlay = useCallback(() => {
+    soundRef.current?.playAirSwell()
+    setOverlay('none')
+    window.location.hash = hashForBase(baseRouteRef.current)
+  }, [])
+
+  const handleFilterChange = useCallback((nextFilter: StudyFilter) => {
+    soundRef.current?.playAirSwell()
+    setActiveFilter(nextFilter)
+  }, [])
+
+  const handleHoverStudy = useCallback((experiment: ExperimentRecord | null) => {
+    setHoveredExperiment(experiment)
+    if (experiment) {
+      soundRef.current?.playHoverTick()
+    }
+  }, [])
+
+  const handleRegisterPlane = useCallback(
+    (slug: string, el: HTMLElement, cover: string | null) => {
+      pendingPlanesRef.current.set(slug, { el, cover })
+      engineRef.current?.registerPlane(slug, el, cover)
+    },
+    [],
+  )
+
+  const handleUnregisterPlane = useCallback((slug: string) => {
+    pendingPlanesRef.current.delete(slug)
+    engineRef.current?.unregisterPlane(slug)
+  }, [])
+
+  // Global keyboard shortcuts (Esc, I, M)
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+
+      if (event.key === 'Escape') {
+        if (overlay !== 'none') {
+          event.preventDefault()
+          handleCloseOverlay()
+        } else if (activeStudy) {
+          event.preventDefault()
+          handleBackFromStage()
+        }
+        return
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+
+      if (event.key === 'm' || event.key === 'M') {
+        event.preventDefault()
+        handleToggleSound()
+      } else if (event.key === 'i' || event.key === 'I') {
+        event.preventDefault()
+        if (overlay === 'index') {
+          handleCloseOverlay()
+        } else {
+          handleOpenIndex()
+        }
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [
+    activeStudy,
+    handleBackFromStage,
+    handleCloseOverlay,
+    handleOpenIndex,
+    handleToggleSound,
+    overlay,
+  ])
+
+  const activeCssTheme = activeStudyTheme ?? SANCTUARY_HOME_THEME
+  const rootStyle = {
+    '--stage-bg': activeCssTheme.bgHex,
+    '--stage-light': activeCssTheme.lightTintHex,
+    '--stage-accent': activeStudyTheme
+      ? activeStudyTheme.accentHex
+      : SANCTUARY_HOME_THEME.fluidColorA,
+    '--stage-accent-ink': activeStudyTheme ? activeStudyTheme.accentInkHex : '#0A0A0C',
+  } as React.CSSProperties
 
   return (
-    <div className="min-h-dvh bg-[#0e0f10] font-sans text-[#f7f3eb] antialiased selection:bg-[#d4c7ad] selection:text-black">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-7 md:px-10">
-        <a href="/" className="text-[13px] font-semibold tracking-[-.015em]">CREATIVE LAB<span className="text-[#888c91]">®</span></a>
-        <span className="text-[11px] tracking-[.16em] text-[#888c91] uppercase">Independent studies / {String(published).padStart(2, '0')} published</span>
-      </header>
+    <div
+      className="sanctuary-root"
+      data-webgl={webglFallback ? 'fallback' : 'live'}
+      style={rootStyle}
+    >
+      <canvas ref={canvasRef} className="sanctuary-canvas" aria-hidden="true" />
+      <div className="sanctuary-fallback-bg" aria-hidden="true" />
 
-      <main className="mx-auto max-w-7xl px-6 pb-24 pt-20 md:px-10 md:pt-32">
-        <div className="mb-16 max-w-4xl">
-          <p className="mb-5 font-mono text-xs tracking-[.18em] text-[#92969a] uppercase">An ongoing collection / 2026</p>
-          <h1 className="text-balance text-[clamp(3rem,8.6vw,7.5rem)] leading-[.99] font-medium tracking-[-.075em]">Experiments<br /><span className="text-[#8b8e91]">in interaction.</span></h1>
-          <p className="mt-8 max-w-md text-base leading-relaxed text-[#9a9da2] md:text-lg">Small, independent explorations of motion, space, material and the feel of digital things.</p>
-        </div>
+      <EdgeChrome
+        inStage={Boolean(activeStudy)}
+        brandAccentColor={activeStudyTheme?.accentHex}
+        activeSection={activeSection}
+        soundEnabled={soundEnabled}
+        onGoHome={handleGoHome}
+        onGoStudies={handleGoStudies}
+        onBackFromStage={handleBackFromStage}
+        onOpenIndex={handleOpenIndex}
+        onOpenAbout={handleOpenAbout}
+        onToggleSound={handleToggleSound}
+      />
 
-        <div className="flex items-center justify-between border-t border-white/15 py-5 text-[11px] uppercase tracking-[.15em] text-[#888c91]">
-          <span>Selected studies</span><span>{String(experiments.length).padStart(2, '0')} / 20</span>
-        </div>
-
-        {experiments.length ? (
-          <div className="grid gap-x-7 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
-            {experiments.map((experiment) => <ExperimentCard key={experiment.slug} item={experiment} />)}
-          </div>
+      <main className="sanctuary-content">
+        {activeStudy && activeStudyTheme ? (
+          <StudyStage
+            experiment={activeStudy}
+            theme={activeStudyTheme}
+            nextExperiment={nextExperiment}
+            reducedMotion={reducedMotion}
+            overlayOpen={overlay !== 'none'}
+            onLaunchExperiment={handleLaunchExperiment}
+            onSelectNextStudy={handleOpenStudyStage}
+            onHoverInteractive={() => soundRef.current?.playHoverTick()}
+          />
         ) : (
-          <div className="grid min-h-72 place-items-center border border-dashed border-white/15 px-5 text-center">
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[.2em] text-[#72777d]">No published pieces yet</span>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#afb1b4]">The first experiment will appear here when it is completed and published.</p>
-              {import.meta.env.DEV && <p className="mt-3 font-mono text-xs text-[#777b80]">Create one with npm run lab:new</p>}
-            </div>
-          </div>
+          <>
+            <HeroSection
+              reducedMotion={reducedMotion}
+              onEnterStudies={handleEnterStudies}
+              onHoverCta={() => soundRef.current?.playHoverTick()}
+            />
+            <StudiesGrid
+              sectionRef={studiesSectionRef}
+              experiments={visibleExperiments}
+              activeFilter={activeFilter}
+              onFilterChange={handleFilterChange}
+              onSelectStudy={handleOpenStudyStage}
+              onHoverStudy={handleHoverStudy}
+              onRegisterPlane={handleRegisterPlane}
+              onUnregisterPlane={handleUnregisterPlane}
+            />
+          </>
         )}
       </main>
-      <footer className="mx-auto flex max-w-7xl justify-between border-t border-white/15 px-6 py-8 text-[11px] text-[#7c8085] md:px-10"><span>Creative Lab</span><span>Code × Motion × Interaction</span></footer>
+
+      {overlay === 'index' && (
+        <IndexOverlay
+          experiments={visibleExperiments}
+          onClose={handleCloseOverlay}
+          onInspectStudy={handleOpenStudyStage}
+          onLaunchExperiment={handleLaunchExperiment}
+          onFilterChangeSound={() => soundRef.current?.playAirSwell()}
+        />
+      )}
+
+      {overlay === 'about' && <AboutOverlay onClose={handleCloseOverlay} />}
     </div>
   )
 }
