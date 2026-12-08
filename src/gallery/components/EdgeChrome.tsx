@@ -17,11 +17,30 @@ export function SoundToggleButton({ enabled, inline = false, onToggle }: SoundTo
       aria-pressed={enabled}
       title={enabled ? 'Mute audio (M)' : 'Enable ambient audio (M)'}
     >
-      <span className="sound-bars" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
+      <svg
+        className="sound-wave-svg"
+        width="16"
+        height="14"
+        viewBox="0 0 16 14"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect className="sound-bar sound-bar--1" x="2.5" y="4" width="1.8" height="6" rx="0.9" fill="currentColor" />
+        <rect className="sound-bar sound-bar--2" x="7.1" y="1.5" width="1.8" height="11" rx="0.9" fill="currentColor" />
+        <rect className="sound-bar sound-bar--3" x="11.7" y="3.5" width="1.8" height="7" rx="0.9" fill="currentColor" />
+        {!enabled && (
+          <line
+            x1="2"
+            y1="12"
+            x2="14"
+            y2="2"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+        )}
+      </svg>
     </button>
   )
 }
@@ -29,6 +48,7 @@ export function SoundToggleButton({ enabled, inline = false, onToggle }: SoundTo
 type EdgeChromeProps = {
   inStage: boolean
   brandAccentColor?: string
+  stageHeaderLabel?: string
   activeSection: 'home' | 'studies'
   soundEnabled: boolean
   onGoHome: () => void
@@ -42,6 +62,7 @@ type EdgeChromeProps = {
 export const EdgeChrome: React.FC<EdgeChromeProps> = ({
   inStage,
   brandAccentColor,
+  stageHeaderLabel,
   activeSection,
   soundEnabled,
   onGoHome,
@@ -63,6 +84,12 @@ export const EdgeChrome: React.FC<EdgeChromeProps> = ({
         >
           CREATIVE LAB®
         </button>
+
+        {inStage && stageHeaderLabel && (
+          <span className="edge-stage-label" aria-hidden="true">
+            {stageHeaderLabel}
+          </span>
+        )}
 
         {inStage ? (
           <div className="edge-stage-actions">

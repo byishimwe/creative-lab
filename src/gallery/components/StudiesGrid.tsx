@@ -32,21 +32,21 @@ const StudyCard: React.FC<StudyCardProps> = ({
   }, [experiment.slug, experiment.cover, onRegisterPlane, onUnregisterPlane])
 
   return (
-    <article className="study-card">
+    <article className="study-monument">
       <button
         type="button"
-        className="study-card__trigger"
+        className="study-monument__trigger"
         onClick={() => onSelect(experiment)}
         onMouseEnter={() => onHover(experiment)}
         onMouseLeave={() => onHover(null)}
         onFocus={() => onHover(experiment)}
         onBlur={() => onHover(null)}
-        aria-label={`Inspect ${experiment.title} — ${theme.subtitle}`}
+        aria-label={`Explore ${experiment.title} — ${theme.subtitle}`}
       >
-        <div ref={mediaRef} className="study-card__media">
+        <div ref={mediaRef} className="study-monument__media">
           {experiment.cover ? (
             <img
-              className="study-card__img"
+              className="study-monument__img"
               src={experiment.cover}
               alt={`${experiment.title} — ${theme.subtitle}`}
               loading="lazy"
@@ -61,8 +61,8 @@ const StudyCard: React.FC<StudyCardProps> = ({
           )}
         </div>
 
-        <div className="study-card__meta">
-          <div className="study-card__label">
+        <div className="study-placard">
+          <div className="study-placard__left">
             <span className="study-card__num">{formatStudyNumber(experiment.id)} /</span>
             <span className="study-card__title">{experiment.title}</span>
             <span className="study-card__sep" aria-hidden="true">
@@ -70,9 +70,18 @@ const StudyCard: React.FC<StudyCardProps> = ({
             </span>
             <span className="study-card__sub">{theme.subtitle}</span>
           </div>
-          <span className="study-card__arrow" aria-hidden="true">
-            ↘
-          </span>
+
+          <div className="study-placard__right">
+            <span className="study-placard__meta">
+              {experiment.type.toUpperCase()} · {theme.year}
+            </span>
+            <span className="study-placard__cta">
+              <span>Explore Study</span>
+              <span className="study-card__arrow" aria-hidden="true">
+                ↘
+              </span>
+            </span>
+          </div>
         </div>
       </button>
     </article>
@@ -150,7 +159,7 @@ export const StudiesGrid: React.FC<StudiesGridProps> = ({
       </div>
 
       {filtered.length > 0 ? (
-        <div className="studies-grid">
+        <div className="studies-showcase">
           {filtered.map((exp) => (
             <StudyCard
               key={exp.slug}

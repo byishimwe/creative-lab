@@ -81,7 +81,7 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
 
       <div className="index-hero">
         <h2 id="index-overlay-title" className="index-title">
-          ALL STUDIES
+          <span>ALL STUDIES</span>
           <sup className="index-sup">({formatStudyNumber(experiments.length)} / 20)</sup>
         </h2>
 
@@ -156,17 +156,14 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
             <div key={`dormant-${slotId}`} className="index-cell index-cell--dormant" aria-hidden="true">
               <div className="index-cell__head">
                 <span>{formatIndexCode(slotId)} / UPCOMING</span>
-                <span>—</span>
+                <span className="index-reg-mark">+</span>
               </div>
-              <div>
-                <h3 className="index-cell__title">Reserved Study</h3>
-                <p className="index-cell__desc">
-                  Ongoing 20-study collection in light, space, and tactile interaction.
-                </p>
+              <div className="index-dormant-cross">
+                <span className="index-reg-mark">+</span>
               </div>
               <div className="index-cell__head">
                 <span>IN PREPARATION</span>
-                <span>2026</span>
+                <span>+</span>
               </div>
             </div>
           ))}

@@ -9,6 +9,7 @@ const FOLDING_VERTEX = /* glsl */ `
   uniform float uFoldAmount;
   uniform float uVelocity;
   uniform float uHover;
+  uniform vec2 uTilt;
 
   void main() {
     vUv = uv;
@@ -16,19 +17,27 @@ const FOLDING_VERTEX = /* glsl */ `
     // Local coordinates in CSS pixels centered at (0, 0)
     vec3 pos = vec3(position.x * uPlaneSize.x, position.y * uPlaneSize.y, 0.0);
 
-    // Cylindrical horizon fold on the upper portion of the plane
-    float t = smoothstep(0.16, 1.0, uv.y);
-    float arc = t * t * uFoldAmount;
+    // Uniform horizontal-axis (X-axis) cylindrical fold across full width uv.x
+    float foldPivot = 0.28;
+    float foldMask = clamp((uv.y - foldPivot) / (1.0 - foldPivot), 0.0, 1.0);
+    float smoothMask = foldMask * foldMask * (3.0 - 2.0 * foldMask);
+    float theta = uFoldAmount * smoothMask * 0.88;
+    float radius = uPlaneSize.y * 0.78;
 
-    pos.z -= arc * uPlaneSize.y * 0.65;
-    pos.y -= arc * uPlaneSize.y * 0.12;
+    // Recede backward along -Z and foreshorten Y uniformly across uv.x
+    pos.z -= (1.0 - cos(theta)) * radius;
+    pos.y -= (theta - sin(theta)) * radius * 0.45;
+
+    // Spring-damped mouse-reactive 3D perspective tilt (capped at ~±3.5 deg)
+    pos.z += (uv.x - 0.5) * uPlaneSize.x * sin(uTilt.y);
+    pos.z -= (uv.y - 0.5) * uPlaneSize.y * sin(uTilt.x);
 
     // Subtle scroll-velocity micro-tilt + hover Z-lift
-    float velTilt = clamp(uVelocity * 0.045, -26.0, 26.0);
+    float velTilt = clamp(uVelocity * 0.035, -20.0, 20.0);
     pos.z += (uv.y - 0.5) * velTilt;
-    pos.z += uHover * 20.0;
+    pos.z += uHover * 18.0;
 
-    vFold = clamp(arc, 0.0, 1.0);
+    vFold = clamp(uFoldAmount * smoothMask, 0.0, 1.0);
     vHover = uHover;
 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -47,7 +56,7 @@ const FOLDING_FRAGMENT = /* glsl */ `
   uniform vec2 uTexSize;
   uniform float uRadius;
   uniform float uOpacity;
-  uniform float uIsFallbackTint;
+  uniform vec2 uLocalPointer;
 
   float roundedBoxSDF(vec2 centerPos, vec2 halfSize, float radius) {
     vec2 q = abs(centerPos) - halfSize + radius;
@@ -76,26 +85,32 @@ const FOLDING_FRAGMENT = /* glsl */ `
 
     if (uHasTexture > 0.5) {
       vec2 baseUv = coverUv(vUv, uPlaneSize, uTexSize);
-      // Slight scale-in on hover for tactile depth
-      baseUv = (baseUv - 0.5) / (1.0 + vHover * 0.025) + 0.5;
 
-      // Subtle RGB chromatic split near folded edges
-      float chroma = vFold * 0.0075;
-      float r = texture2D(uTexture, clamp(baseUv + vec2(chroma, chroma * 0.4), 0.0, 1.0)).r;
-      float g = texture2D(uTexture, clamp(baseUv, 0.0, 1.0)).g;
-      float b = texture2D(uTexture, clamp(baseUv - vec2(chroma, chroma * 0.4), 0.0, 1.0)).b;
+      // Subtle pointer-linked UV parallax (0.96 cover scale + gentle opposite offset)
+      vec2 parallaxOffset = -uLocalPointer * 0.018 * (0.35 + 0.65 * vHover);
+      baseUv = (baseUv - 0.5) * 0.96 + 0.5 + parallaxOffset;
+
+      // Subtle RGB chromatic edge aberration strictly proportional to foldAmount
+      float chroma = vFold * 0.0055;
+      float r = texture2D(uTexture, clamp(baseUv + vec2(chroma, 0.0), 0.001, 0.999)).r;
+      float g = texture2D(uTexture, clamp(baseUv, 0.001, 0.999)).g;
+      float b = texture2D(uTexture, clamp(baseUv - vec2(chroma, 0.0), 0.001, 0.999)).b;
       color = vec3(r, g, b);
+
+      // Soft localized optical light sheen following cursor across the artwork
+      float cursorDist = length((vUv - 0.5) - uLocalPointer);
+      float sheen = exp(-cursorDist * 3.8) * 0.13 * vHover;
+      color += vec3(0.95, 0.94, 0.91) * sheen;
     }
 
-    // Subtle atmospheric shading across the curved fold crest
-    float crestLight = smoothstep(0.12, 0.42, vFold) * (1.0 - smoothstep(0.42, 0.95, vFold));
-    color += vec3(0.075, 0.07, 0.062) * crestLight;
-    color *= mix(1.0, 0.62, smoothstep(0.25, 1.0, vFold));
-    color *= mix(0.95, 1.04, vHover);
+    // Subtle atmospheric shading along the cylindrical fold crest
+    float crestLight = smoothstep(0.10, 0.42, vFold) * (1.0 - smoothstep(0.42, 0.95, vFold));
+    color += vec3(0.055, 0.052, 0.048) * crestLight;
+    color *= mix(1.0, 0.65, smoothstep(0.30, 1.0, vFold));
 
     // Whisper-thin inner rim highlight
     float border = smoothstep(-2.4, -0.5, dist) * (1.0 - smoothstep(-0.5, 1.0, dist));
-    color += vec3(0.95, 0.94, 0.91) * border * (0.06 + vHover * 0.08) * (1.0 - uIsFallbackTint);
+    color += vec3(0.95, 0.94, 0.91) * border * (0.06 + vHover * 0.08);
 
     gl_FragColor = vec4(color, alphaMask * uOpacity);
   }
@@ -109,6 +124,10 @@ type PlaneEntry = {
   texture: THREE.Texture | null
   foldAmount: number
   hoverAmount: number
+  tiltX: number
+  tiltY: number
+  localPointerX: number
+  localPointerY: number
   imageSrc: string | null
 }
 
@@ -158,16 +177,17 @@ export class FoldingPlanes {
       vertexShader: FOLDING_VERTEX,
       fragmentShader: FOLDING_FRAGMENT,
       uniforms: {
-        uPlaneSize: { value: new THREE.Vector2(400, 250) },
+        uPlaneSize: { value: new THREE.Vector2(800, 500) },
         uTexSize: { value: new THREE.Vector2(1600, 1000) },
         uFoldAmount: { value: 0 },
         uVelocity: { value: 0 },
         uHover: { value: 0 },
+        uTilt: { value: new THREE.Vector2(0, 0) },
+        uLocalPointer: { value: new THREE.Vector2(0, 0) },
         uTexture: { value: null },
         uHasTexture: { value: 0 },
-        uRadius: { value: 12 },
+        uRadius: { value: 14 },
         uOpacity: { value: 1 },
-        uIsFallbackTint: { value: 0 },
       },
       transparent: true,
       depthTest: true,
@@ -186,6 +206,10 @@ export class FoldingPlanes {
       texture: null,
       foldAmount: 0,
       hoverAmount: 0,
+      tiltX: 0,
+      tiltY: 0,
+      localPointerX: 0,
+      localPointerY: 0,
       imageSrc,
     }
     this.planes.set(slug, entry)
@@ -203,6 +227,8 @@ export class FoldingPlanes {
   public update(
     scrollVelocity: number,
     hoveredSlug: string | null,
+    pointerClientX: number,
+    pointerClientY: number,
     reducedMotion: boolean,
     width: number,
     height: number,
@@ -211,6 +237,7 @@ export class FoldingPlanes {
 
     this.smoothVelocity += (scrollVelocity - this.smoothVelocity) * 0.16
     const safeVel = reducedMotion ? 0 : this.smoothVelocity
+    const maxTiltRad = (3.5 * Math.PI) / 180
 
     for (const entry of this.planes.values()) {
       if (!entry.element.isConnected) {
@@ -235,21 +262,48 @@ export class FoldingPlanes {
       const worldY = height * 0.5 - (rect.top + rect.height * 0.5)
       entry.mesh.position.set(worldX, worldY, 0)
 
-      // Normalized distance of top edge from viewport bottom (1.0 = top of screen, 0.5 = mid)
-      const topFromBottomNorm = 1 - rect.top / Math.max(height, 1)
-      const horizonProgress = THREE.MathUtils.smoothstep(topFromBottomNorm, 0.5, 0.94)
-      const velBoost = Math.min(0.28, Math.abs(safeVel) * 0.008) * horizonProgress
-      const targetFold = reducedMotion ? 0 : Math.min(1.08, horizonProgress * 0.92 + velBoost)
+      // Begin folding smoothly below the 96px top header safe zone
+      const headerSafeY = 96
+      const foldStart = headerSafeY + height * 0.24
+      const foldEnd = headerSafeY - height * 0.22
+      const horizonProgress = THREE.MathUtils.smoothstep(
+        foldStart - rect.top,
+        0,
+        foldStart - foldEnd,
+      )
+      const velBoost = Math.min(0.24, Math.abs(safeVel) * 0.006) * horizonProgress
+      const targetFold = reducedMotion ? 0 : Math.min(1.05, horizonProgress * 0.92 + velBoost)
 
-      entry.foldAmount += (targetFold - entry.foldAmount) * 0.16
-      const targetHover = !reducedMotion && hoveredSlug === entry.slug ? 1 : 0
-      entry.hoverAmount += (targetHover - entry.hoverAmount) * 0.14
+      entry.foldAmount += (targetFold - entry.foldAmount) * 0.14
+
+      // Fade cleanly near top edge so scrolled artwork never collides behind fixed header
+      const topFade = THREE.MathUtils.smoothstep(rect.bottom, headerSafeY + 20, headerSafeY + 180)
+
+      // Compute pointer position relative to this plane [-0.5..0.5]
+      const isHovered = hoveredSlug === entry.slug
+      const relX = THREE.MathUtils.clamp((pointerClientX - rect.left) / rect.width - 0.5, -0.5, 0.5)
+      const relY = THREE.MathUtils.clamp(0.5 - (pointerClientY - rect.top) / rect.height, -0.5, 0.5)
+
+      const targetHover = !reducedMotion && isHovered ? 1 : 0
+      const targetTiltX = !reducedMotion && isHovered ? relY * 2.0 * maxTiltRad : 0
+      const targetTiltY = !reducedMotion && isHovered ? relX * 2.0 * maxTiltRad : 0
+      const targetLocalX = !reducedMotion && isHovered ? relX : 0
+      const targetLocalY = !reducedMotion && isHovered ? relY : 0
+
+      entry.hoverAmount += (targetHover - entry.hoverAmount) * 0.12
+      entry.tiltX += (targetTiltX - entry.tiltX) * 0.1
+      entry.tiltY += (targetTiltY - entry.tiltY) * 0.1
+      entry.localPointerX += (targetLocalX - entry.localPointerX) * 0.12
+      entry.localPointerY += (targetLocalY - entry.localPointerY) * 0.12
 
       const u = entry.material.uniforms
       u.uPlaneSize.value.set(rect.width, rect.height)
       u.uFoldAmount.value = entry.foldAmount
       u.uVelocity.value = safeVel
       u.uHover.value = entry.hoverAmount
+      u.uTilt.value.set(entry.tiltX, entry.tiltY)
+      u.uLocalPointer.value.set(entry.localPointerX, entry.localPointerY)
+      u.uOpacity.value = topFade
     }
   }
 
@@ -311,7 +365,6 @@ export class FoldingPlanes {
       },
       undefined,
       () => {
-        // Keep subtle solid fallback if cover image fails to load
         const current = this.planes.get(entry.slug)
         if (current) {
           current.material.uniforms.uHasTexture.value = 0

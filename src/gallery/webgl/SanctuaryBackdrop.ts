@@ -34,25 +34,25 @@ const BACKDROP_FRAGMENT = /* glsl */ `
 
   float computeVolumetricBeams(vec2 uv, float time) {
     // Upper-left diagonal light source
-    vec2 origin = mix(vec2(0.06, 1.06), vec2(-0.08, 1.08), uStageMode);
+    vec2 origin = mix(vec2(0.04, 1.08), vec2(-0.08, 1.10), uStageMode);
     vec2 delta = uv - origin;
     float dist = length(delta);
     float angle = atan(delta.y, delta.x);
 
-    // Primary diagonal cone aiming down-right toward center-right
-    float coneCenter = -0.78 + sin(time * 0.14) * 0.025;
-    float cone = exp(-pow((angle - coneCenter) / 0.36, 2.0));
+    // Broadened volumetric diagonal cone aiming down-right
+    float coneCenter = -0.76 + sin(time * 0.14) * 0.022;
+    float cone = exp(-pow((angle - coneCenter) / 0.46, 2.0));
 
-    // Layered soft rays inside the cone
-    float rayA = 0.5 + 0.5 * sin(angle * 22.0 + time * 0.22);
-    float rayB = 0.5 + 0.5 * cos(angle * 37.0 - time * 0.16);
-    float rayC = 0.5 + 0.5 * sin(angle * 13.0 + time * 0.11);
-    float rays = pow(rayA * 0.55 + rayB * 0.3 + rayC * 0.15, 1.85);
+    // Crisp multi-frequency volumetric light rays
+    float rayA = 0.5 + 0.5 * sin(angle * 20.0 + time * 0.18);
+    float rayB = 0.5 + 0.5 * cos(angle * 35.0 - time * 0.14);
+    float rayC = 0.5 + 0.5 * sin(angle * 11.0 + time * 0.09);
+    float rays = pow(rayA * 0.52 + rayB * 0.30 + rayC * 0.18, 1.55);
 
-    float falloff = exp(-dist * 1.38) * smoothstep(0.02, 0.35, dist);
-    float coreGlow = exp(-dist * 2.15) * 0.42;
+    float falloff = exp(-dist * 1.18) * smoothstep(0.02, 0.32, dist);
+    float coreGlow = exp(-dist * 1.95) * 0.52;
 
-    return (cone * (0.48 + 0.72 * rays) * falloff + coreGlow) * uBeamOpacity;
+    return (cone * (0.58 + 0.85 * rays) * falloff + coreGlow) * uBeamOpacity;
   }
 
   void main() {
@@ -70,10 +70,10 @@ const BACKDROP_FRAGMENT = /* glsl */ `
 
     vec2 grad = vec2(dR - dL, dT - dB);
     vec3 normal = normalize(vec3(-grad.x * 2.8, -grad.y * 2.8, 1.0));
-    vec2 refractedUv = uv + normal.xy * (0.032 * uFluidIntensity);
+    vec2 refractedUv = uv + normal.xy * (0.028 * uFluidIntensity);
 
-    // Subtle RGB dispersion along the fluid ribbon
-    vec2 dispOffset = normal.xy * (0.011 * uFluidIntensity);
+    // Gentle warm/alabaster dispersion along fluid normals (no harsh green channel)
+    vec2 dispOffset = normal.xy * (0.006 * uFluidIntensity);
     float beamR = computeVolumetricBeams(refractedUv + dispOffset, uTime);
     float beamG = computeVolumetricBeams(refractedUv, uTime);
     float beamB = computeVolumetricBeams(refractedUv - dispOffset, uTime);
@@ -82,76 +82,77 @@ const BACKDROP_FRAGMENT = /* glsl */ `
     // Base sanctuary obsidian + quiet vignette
     float vig = 1.0 - smoothstep(0.38, 1.32, length((uv - 0.5) * vec2(aspect * 0.68, 1.0)));
     vec3 col = uBgColor * (0.86 + 0.18 * vig);
-    col += refractedBeams * 0.42;
+    col += refractedBeams * 0.58;
 
-    // Ethereal refractive glass ribbon & translucent smoke
-    float density = clamp(dyeC.r, 0.0, 1.6);
+    // Ethereal refractive glass smoke strictly in alabaster / champagne gold / silver
+    float density = clamp(dyeC.r, 0.0, 1.4);
     float phase = clamp(dyeC.g, 0.0, 1.2);
     float gradMag = length(grad);
-    float fresnel = pow(clamp(1.0 - max(normal.z, 0.0) + gradMag * 0.45, 0.0, 1.0), 2.4);
-    float foldContours = pow(0.5 + 0.5 * sin(density * 9.5 + grad.x * 12.0 - grad.y * 9.0), 2.0);
-    vec3 fluidTint = mix(uFluidColorB, uFluidColorA, clamp(phase * 0.75 + fresnel * 0.6, 0.0, 1.0));
+    float fresnel = pow(clamp(1.0 - max(normal.z, 0.0) + gradMag * 0.42, 0.0, 1.0), 2.5);
+    float foldContours = pow(0.5 + 0.5 * sin(density * 8.5 + grad.x * 10.0 - grad.y * 8.0), 2.0);
+
+    vec3 fluidTint = mix(uFluidColorB, uFluidColorA, clamp(phase * 0.72 + fresnel * 0.58, 0.0, 1.0));
+    vec3 silverSheen = vec3(0.796, 0.835, 0.882); // #CBD5E1 pearlescent silver
 
     // Specular highlight from upper-left volumetric source
     vec3 lightDir = normalize(vec3(-0.62, 0.72, 0.35));
-    float spec = pow(max(dot(normal, lightDir), 0.0), 18.0) * smoothstep(0.02, 0.28, density);
-    // Chromatic prism edge on refractive glass folds
-    vec3 prism = vec3(
-      smoothstep(0.06, 0.55, fresnel + grad.x * 0.8),
-      smoothstep(0.06, 0.55, fresnel),
-      smoothstep(0.06, 0.55, fresnel - grad.y * 0.8)
-    ) * 0.28;
+    float spec = pow(max(dot(normal, lightDir), 0.0), 20.0) * smoothstep(0.02, 0.28, density);
 
-    float ribbonAlpha = smoothstep(0.02, 0.62, density) * (0.14 + 0.16 * foldContours) * uFluidIntensity;
+    float ribbonAlpha = smoothstep(0.025, 0.65, density) * (0.12 + 0.14 * foldContours) * uFluidIntensity;
     col += fluidTint * ribbonAlpha;
-    col += (uFluidColorA * 0.65 + prism) * fresnel * smoothstep(0.015, 0.22, density) * (0.42 + 0.38 * foldContours) * uFluidIntensity;
-    col += vec3(1.0, 0.96, 0.9) * spec * 0.72 * uFluidIntensity;
+    col += mix(uFluidColorA, silverSheen, 0.38) * fresnel * smoothstep(0.02, 0.24, density) * (0.36 + 0.34 * foldContours) * uFluidIntensity;
+    col += vec3(0.95, 0.94, 0.91) * spec * 0.62 * uFluidIntensity;
 
-    // Sweeping hero caustic glass ribbon reactive to live fluid velocity & dye
+    // Hero sweeping refractive glass ribbon (strictly alabaster, champagne gold & silver — zero green)
     float heroRibbonMask = (1.0 - uStageMode) * clamp(uReflectionOpacity * 1.15, 0.0, 1.0);
     if (heroRibbonMask > 0.01) {
-      vec2 rUv = uv + velC * 0.08 + normal.xy * 0.045;
-      float curveA = 0.45 + 0.14 * sin(rUv.x * 5.2 - uTime * 0.38) + 0.05 * cos(rUv.x * 11.0 + uTime * 0.24);
-      float curveB = 0.43 + 0.11 * sin(rUv.x * 4.4 - uTime * 0.28 + 1.1) - 0.04 * sin(rUv.x * 9.0 - uTime * 0.4);
-      float xFade = smoothstep(0.18, 0.55, rUv.x) * (1.0 - smoothstep(0.96, 1.05, rUv.x));
+      vec2 rUv = uv + velC * 0.065 + normal.xy * 0.035;
+      float curveA = 0.44 + 0.13 * sin(rUv.x * 4.8 - uTime * 0.34) + 0.045 * cos(rUv.x * 10.2 + uTime * 0.22);
+      float curveB = 0.42 + 0.10 * sin(rUv.x * 4.1 - uTime * 0.25 + 1.05) - 0.035 * sin(rUv.x * 8.4 - uTime * 0.36);
+      float xFade = smoothstep(0.22, 0.56, rUv.x) * (1.0 - smoothstep(0.96, 1.06, rUv.x));
 
       float distA = abs(rUv.y - curveA);
       float distB = abs(rUv.y - curveB);
       float bandA = exp(-distA * 18.0);
       float bandB = exp(-distB * 24.0);
-      float edgeCrest = exp(-abs(distA - 0.038) * 62.0) + exp(-abs(distB - 0.028) * 68.0) * 0.85;
+      float edgeCrest = exp(-abs(distA - 0.034) * 64.0) + exp(-abs(distB - 0.026) * 70.0) * 0.78;
 
-      vec3 glassBody = mix(uFluidColorB, uFluidColorA, 0.65) * (bandA * 0.14 + bandB * 0.11);
-      vec3 glassPrism = vec3(
-        exp(-abs(distA - 0.041) * 58.0),
-        edgeCrest * 0.85,
-        exp(-abs(distA - 0.035) * 58.0)
-      ) * 0.34;
+      vec3 glassBody = mix(uFluidColorB, uFluidColorA, 0.62) * (bandA * 0.13 + bandB * 0.10);
+      vec3 glassEdge = mix(silverSheen, vec3(0.95, 0.94, 0.91), clamp(edgeCrest, 0.0, 1.0)) * edgeCrest * 0.38;
 
-      col += (glassBody + glassPrism + vec3(1.0, 0.97, 0.92) * edgeCrest * 0.26) * xFade * heroRibbonMask;
+      col += (glassBody + glassEdge) * xFade * heroRibbonMask;
     }
 
-    // Dark-mirror water reflection strip along bottom ~22% of hero
-    if (uReflectionOpacity > 0.001 && uv.y < 0.26) {
-      float mirrorMask = smoothstep(0.25, 0.0, uv.y) * uReflectionOpacity;
-      float waveA = sin(uv.x * 16.0 + uv.y * 55.0 - uTime * 1.15);
-      float waveB = cos(uv.x * 29.0 - uv.y * 92.0 + uTime * 0.85);
-      float waveC = sin(uv.x * 7.5 + uv.y * 34.0 + uTime * 0.55);
-      float ripple = (waveA * 0.45 + waveB * 0.35 + waveC * 0.2) * 0.015 * (1.0 - uv.y * 3.2);
-      vec2 mirrorUv = vec2(uv.x + ripple, 0.48 - uv.y * 1.15 + ripple * 0.4);
+    // Sharpened dark-mirror obsidian water floor along bottom ~22% of hero
+    if (uReflectionOpacity > 0.001 && uv.y < 0.24) {
+      float mirrorMask = smoothstep(0.24, 0.0, uv.y) * uReflectionOpacity;
+      float depthFactor = 1.0 - (uv.y / 0.24);
+
+      // Crisp horizontal ripple normals catching specular light
+      float w1 = sin(uv.x * 38.0 + uv.y * 160.0 - uTime * 1.35);
+      float w2 = cos(uv.x * 64.0 - uv.y * 230.0 + uTime * 0.95);
+      float w3 = sin(uv.x * 18.0 + uv.y * 90.0 + uTime * 0.6);
+      float rippleSlope = (w1 * 0.45 + w2 * 0.35 + w3 * 0.20);
+      vec3 waterNormal = normalize(vec3(rippleSlope * 0.08 * (0.4 + depthFactor), 1.0, rippleSlope * 0.26));
+
+      vec2 mirrorUv = vec2(uv.x + waterNormal.x * 0.14, 0.44 - uv.y * 1.1 + waterNormal.z * 0.02);
       float reflectedBeam = computeVolumetricBeams(mirrorUv, uTime);
       float reflectedDye = texture2D(uDyeTex, clamp(mirrorUv, 0.0, 1.0)).r;
 
-      float shimmer = smoothstep(-0.2, 0.85, waveA * 0.55 + waveB * 0.45);
-      vec3 mirrorCol = uLightTint * reflectedBeam * (0.28 + 0.95 * shimmer);
-      mirrorCol += uFluidColorA * reflectedDye * (0.12 + 0.24 * shimmer);
+      vec3 specDir = normalize(vec3(-0.32, 0.78, 0.52));
+      float waterSpec = pow(max(dot(waterNormal, specDir), 0.0), 28.0);
+      float glintMask = smoothstep(0.08, 0.55, reflectedBeam + reflectedDye * 0.45);
 
-      float horizon = smoothstep(0.26, 0.16, uv.y);
-      col = mix(col, col * 0.48 + mirrorCol, mirrorMask * (0.58 + 0.42 * horizon));
+      vec3 mirrorCol = uLightTint * reflectedBeam * 0.52;
+      mirrorCol += mix(uFluidColorB, uFluidColorA, 0.7) * reflectedDye * 0.18;
+      mirrorCol += vec3(0.95, 0.94, 0.91) * waterSpec * glintMask * 0.48;
+
+      float horizon = smoothstep(0.24, 0.16, uv.y);
+      col = mix(col, col * 0.38 + mirrorCol, mirrorMask * (0.62 + 0.38 * horizon));
     }
 
     // Fine analog film grain to eliminate dark-mode banding
-    float grain = (hash12(gl_FragCoord.xy + fract(uTime * 17.3) * 100.0) - 0.5) * 0.021;
+    float grain = (hash12(gl_FragCoord.xy + fract(uTime * 17.3) * 100.0) - 0.5) * 0.023;
     col += grain;
 
     gl_FragColor = vec4(max(col, 0.0), 1.0);
@@ -176,9 +177,9 @@ export class SanctuaryBackdrop {
         uResolution: { value: new THREE.Vector2(width, height) },
         uBgColor: { value: new THREE.Color('#0A0A0C') },
         uLightTint: { value: new THREE.Color('#E8DFD1') },
-        uFluidColorA: { value: new THREE.Color('#E8DFD1') },
+        uFluidColorA: { value: new THREE.Color('#F2EFE9') },
         uFluidColorB: { value: new THREE.Color('#D9B68C') },
-        uBeamOpacity: { value: 0.85 },
+        uBeamOpacity: { value: 0.95 },
         uReflectionOpacity: { value: 1.0 },
         uFluidIntensity: { value: 0.95 },
         uStageMode: { value: 0.0 },

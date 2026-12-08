@@ -14,10 +14,12 @@ const APERTURE_FRAGMENT = /* glsl */ `
   varying vec2 vUv;
 
   uniform sampler2D uDiffuse;
+  uniform sampler2D uMonogramTex;
   uniform float uBlur;
   uniform float uChroma;
   uniform float uContrast;
   uniform float uShutter;
+  uniform float uMonogram;
   uniform vec3 uDestColor;
   uniform vec2 uResolution;
 
@@ -59,6 +61,15 @@ const APERTURE_FRAGMENT = /* glsl */ `
     col = mix(uDestColor, col, clamp(irisClose, 0.0, 1.0));
     col = mix(col, uDestColor, fullVeil);
 
+    // Ultra-minimal centered CL monogram pulse at peak shutter closure (~160ms)
+    if (uMonogram > 0.005) {
+      vec2 monoUv = (vUv - 0.5) * vec2(aspect * 4.8, 4.8) + 0.5;
+      if (monoUv.x >= 0.0 && monoUv.x <= 1.0 && monoUv.y >= 0.0 && monoUv.y <= 1.0) {
+        float monoAlpha = texture2D(uMonogramTex, monoUv).a * uMonogram;
+        col = mix(col, vec3(0.949, 0.937, 0.914), clamp(monoAlpha, 0.0, 1.0));
+      }
+    }
+
     gl_FragColor = vec4(max(col, 0.0), 1.0);
   }
 `
@@ -70,26 +81,50 @@ export type ApertureOptions = {
   onComplete?: () => void
 }
 
+function createMonogramTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.clearRect(0, 0, 256, 256)
+    ctx.fillStyle = '#F2EFE9'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = 'italic 400 76px "Instrument Serif", Georgia, serif'
+    ctx.fillText('CL', 128, 130)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.minFilter = THREE.LinearFilter
+  tex.magFilter = THREE.LinearFilter
+  tex.needsUpdate = true
+  return tex
+}
+
 export class ApertureTransition {
   private scene: THREE.Scene
   private camera: THREE.OrthographicCamera
   private material: THREE.ShaderMaterial
   private mesh: THREE.Mesh
+  private monogramTexture: THREE.CanvasTexture
   private active = false
   private timeline: gsap.core.Timeline | null = null
 
   constructor(width: number, height: number) {
     this.scene = new THREE.Scene()
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+    this.monogramTexture = createMonogramTexture()
     this.material = new THREE.ShaderMaterial({
       vertexShader: APERTURE_VERTEX,
       fragmentShader: APERTURE_FRAGMENT,
       uniforms: {
         uDiffuse: { value: null },
+        uMonogramTex: { value: this.monogramTexture },
         uBlur: { value: 0 },
         uChroma: { value: 0 },
         uContrast: { value: 1 },
         uShutter: { value: 0 },
+        uMonogram: { value: 0 },
         uDestColor: { value: new THREE.Color('#0A0A0C') },
         uResolution: { value: new THREE.Vector2(width, height) },
       },
@@ -133,6 +168,7 @@ export class ApertureTransition {
             u.uBlur.value = 0
             u.uChroma.value = 0
             u.uContrast.value = 1
+            u.uMonogram.value = 0
             u.uShutter.value = state.shutter
           },
         })
@@ -154,6 +190,7 @@ export class ApertureTransition {
       chroma: 0,
       contrast: 1,
       shutter: 0,
+      monogram: 0,
     }
 
     const syncUniforms = () => {
@@ -161,12 +198,10 @@ export class ApertureTransition {
       u.uChroma.value = state.chroma
       u.uContrast.value = state.contrast
       u.uShutter.value = state.shutter
+      u.uMonogram.value = state.monogram
     }
 
-    // Exact 0.65s Optical Aperture Cut:
-    // 0.00-0.10s: crisp 2-frame tactile micro-stutter hold + contrast spike
-    // 0.10-0.38s: radial lens defocus + horizontal RGB chromatic split + aperture close
-    // 0.38-0.65s: clean shutter reveal into destination view
+    // Exact 0.65s Optical Aperture Cut with ~160ms centered CL monogram pulse at closure
     gsap.ticker.lagSmoothing(0)
     this.timeline = gsap
       .timeline({
@@ -176,6 +211,7 @@ export class ApertureTransition {
           u.uChroma.value = 0
           u.uContrast.value = 1
           u.uShutter.value = 0
+          u.uMonogram.value = 0
           options.onComplete?.()
         },
       })
@@ -187,26 +223,50 @@ export class ApertureTransition {
         onUpdate: syncUniforms,
       })
       .to(state, {
-        blur: 0.055,
-        chroma: 0.018,
+        blur: 0.052,
+        chroma: 0.015,
         contrast: 1.08,
         shutter: 1,
-        duration: 0.28,
+        duration: 0.24,
         ease: 'power3.in',
         onUpdate: syncUniforms,
       })
+      .to(
+        state,
+        {
+          monogram: 0.85,
+          duration: 0.08,
+          ease: 'power2.out',
+          onUpdate: syncUniforms,
+        },
+        0.27,
+      )
       .add(() => {
         options.onMidpoint()
-      })
-      .to(state, {
-        blur: 0,
-        chroma: 0,
-        contrast: 1,
-        shutter: 0,
-        duration: 0.27,
-        ease: 'power3.out',
-        onUpdate: syncUniforms,
-      })
+      }, 0.36)
+      .to(
+        state,
+        {
+          monogram: 0,
+          duration: 0.08,
+          ease: 'power2.in',
+          onUpdate: syncUniforms,
+        },
+        0.37,
+      )
+      .to(
+        state,
+        {
+          blur: 0,
+          chroma: 0,
+          contrast: 1,
+          shutter: 0,
+          duration: 0.27,
+          ease: 'power3.out',
+          onUpdate: syncUniforms,
+        },
+        0.38,
+      )
   }
 
   public render(renderer: THREE.WebGLRenderer, sourceTexture: THREE.Texture): void {
@@ -219,5 +279,6 @@ export class ApertureTransition {
     this.timeline?.kill()
     this.mesh.geometry.dispose()
     this.material.dispose()
+    this.monogramTexture.dispose()
   }
 }

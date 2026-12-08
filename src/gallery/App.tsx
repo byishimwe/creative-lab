@@ -176,16 +176,26 @@ export default function App() {
     }
   }, [reducedMotion])
 
-  // Pause Lenis vertical scrolling while inside horizontal StudyStage or overlays
+  // Pause Lenis vertical scrolling only while an overlay is open
   useEffect(() => {
     const lenis = lenisRef.current
     if (!lenis) return
-    if (activeStudy || overlay !== 'none') {
+    if (overlay !== 'none') {
       lenis.stop()
     } else {
       lenis.start()
     }
-  }, [activeStudy, overlay])
+  }, [overlay])
+
+  // Reset vertical scroll to top when entering or switching StudyStage
+  useEffect(() => {
+    if (!activeStudy) return
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true })
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [activeStudy])
 
   // Sync URL hash changes
   useEffect(() => {
@@ -505,6 +515,7 @@ export default function App() {
       <EdgeChrome
         inStage={Boolean(activeStudy)}
         brandAccentColor={activeStudyTheme?.accentHex}
+        stageHeaderLabel={activeStudyTheme?.headerLabel}
         activeSection={activeSection}
         soundEnabled={soundEnabled}
         onGoHome={handleGoHome}

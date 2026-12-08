@@ -20,7 +20,7 @@ export const AboutOverlay: React.FC<AboutOverlayProps> = ({ onClose }) => {
       aria-modal="true"
       aria-labelledby="about-overlay-title"
     >
-      <div className="index-topbar">
+      <div className="index-topbar index-topbar--sticky">
         <span className="edge-brand" style={{ cursor: 'default' }}>
           CREATIVE LAB®
         </span>
@@ -70,7 +70,7 @@ export const AboutOverlay: React.FC<AboutOverlayProps> = ({ onClose }) => {
             <kbd>M</kbd> Toggle Audio
           </span>
           <span>
-            <kbd>←</kbd> <kbd>→</kbd> Stage frames
+            <kbd>↑</kbd> <kbd>↓</kbd> Scroll exhibition
           </span>
         </div>
       </div>

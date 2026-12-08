@@ -51,6 +51,8 @@ export class SanctuaryEngine {
 
   private lastPointerX = -1
   private lastPointerY = -1
+  private pointerClientX = 0
+  private pointerClientY = 0
   private onFallbackChange: (fallback: boolean) => void
 
   constructor(canvas: HTMLCanvasElement, onFallbackChange: (fallback: boolean) => void) {
@@ -237,6 +239,8 @@ export class SanctuaryEngine {
   }
 
   private handlePointerMove(event: PointerEvent): void {
+    this.pointerClientX = event.clientX
+    this.pointerClientY = event.clientY
     if (this.fallbackActive || this.reducedMotion || !this.fluid) return
     const nx = event.clientX / Math.max(this.width, 1)
     const ny = 1 - event.clientY / Math.max(this.height, 1)
@@ -305,7 +309,15 @@ export class SanctuaryEngine {
     u.uFluidTexelSize.value.set(1 / fluid.resolution, 1 / fluid.resolution)
 
     // Sync DOM-anchored folding planes
-    folding.update(this.scrollVelocity, this.hoveredSlug, this.reducedMotion, this.width, this.height)
+    folding.update(
+      this.scrollVelocity,
+      this.hoveredSlug,
+      this.pointerClientX,
+      this.pointerClientY,
+      this.reducedMotion,
+      this.width,
+      this.height,
+    )
 
     // Render either directly to screen or via post-process Aperture Cut target
     if (aperture.isActive && this.sceneTarget) {
