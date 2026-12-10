@@ -16,6 +16,7 @@ export const AboutOverlay: React.FC<AboutOverlayProps> = ({ onClose }) => {
   return (
     <div
       className="about-overlay"
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-labelledby="about-overlay-title"

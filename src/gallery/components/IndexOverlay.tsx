@@ -47,13 +47,6 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
     return experiments.filter((e) => e.type === filter)
   }, [experiments, filter])
 
-  const dormantSlots = useMemo(() => {
-    const maxExistingId = experiments.reduce((max, item) => Math.max(max, item.id), 0)
-    return [1, 2, 3]
-      .map((offset) => maxExistingId + offset)
-      .filter((id) => id <= 20)
-  }, [experiments])
-
   const tabs: Array<{ id: StudyFilter; label: string; count: number }> = [
     { id: 'all', label: 'All', count: counts.all },
     { id: 'webgl', label: 'WebGL', count: counts.webgl },
@@ -72,6 +65,7 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
   return (
     <div
       className="index-overlay"
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-labelledby="index-overlay-title"
@@ -88,7 +82,7 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
       <div className="index-hero">
         <h2 id="index-overlay-title" className="index-title">
           <span>All Studies</span>
-          <sup className="index-sup">({formatStudyNumber(experiments.length)} / 20)</sup>
+          <sup className="index-sup">({formatStudyNumber(experiments.length)})</sup>
         </h2>
 
         <div className="index-tabs" role="group" aria-label="Filter archive by medium">
@@ -157,22 +151,6 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
           )
         })}
 
-        {filter === 'all' &&
-          dormantSlots.map((slotId) => (
-            <div key={`dormant-${slotId}`} className="index-cell index-cell--dormant" aria-hidden="true">
-              <div className="index-cell__head">
-                <span>{formatIndexCode(slotId)} / Upcoming</span>
-                <span className="index-reg-mark">+</span>
-              </div>
-              <div className="index-dormant-cross">
-                <span className="index-reg-mark">+</span>
-              </div>
-              <div className="index-cell__head">
-                <span>In Preparation</span>
-                <span>+</span>
-              </div>
-            </div>
-          ))}
       </div>
     </div>
   )
