@@ -315,38 +315,46 @@ export class FluidSimulation {
     }
     this.pendingSplats.length = 0
 
-    // 2. Whisper-quiet ambient current tailored to the active view
+    // 2. Living ambient currents tailored to the active view (active even when cursor is idle)
     this.ambientSeedPhase += safeDt
     if (this.mode === 'home') {
-      const t = elapsed * 0.62
-      // Sweeping two-strand sinuous flow across right-center for thin glass ribbon folds
-      const px = 0.68 + Math.cos(t * 0.72) * 0.2
-      const py = 0.47 + Math.sin(t * 1.35) * 0.12
-      const vx = -0.48 - Math.sin(t * 0.72) * 0.34
-      const vy = Math.cos(t * 1.35) * 0.36
-      this.applySplat(px, py, vx, vy, 0.11, 0.0021)
+      const t = elapsed * 0.68
+      const px = 0.66 + Math.cos(t * 0.72) * 0.22
+      const py = 0.47 + Math.sin(t * 1.35) * 0.13
+      const vx = -0.52 - Math.sin(t * 0.72) * 0.36
+      const vy = Math.cos(t * 1.35) * 0.38
+      this.applySplat(px, py, vx, vy, 0.13, 0.0022)
 
-      const px2 = 0.94 - ((elapsed * 0.09) % 0.56)
-      const py2 = 0.45 + Math.sin(elapsed * 1.15 + px2 * 7.0) * 0.085
+      const px2 = 0.94 - ((elapsed * 0.1) % 0.58)
+      const py2 = 0.45 + Math.sin(elapsed * 1.2 + px2 * 7.0) * 0.09
       this.applySplat(
         px2,
         py2,
-        -0.44,
-        Math.cos(elapsed * 1.5 + px2 * 6.0) * 0.28,
-        0.085,
-        0.0016,
+        -0.46,
+        Math.cos(elapsed * 1.5 + px2 * 6.0) * 0.3,
+        0.095,
+        0.0018,
       )
     } else if (this.mode === 'stage') {
-      // Soft glowing smoke wisp rising in the bottom-left corner
-      const t = elapsed * 0.72
-      const sx = 0.11 + Math.sin(t * 1.15) * 0.045
-      const sy = 0.11 + Math.cos(t * 0.75) * 0.035
-      this.applySplat(sx, sy, 0.18 + Math.cos(t) * 0.12, 0.44, 0.12, 0.0024)
+      // Soft glowing smoke plumes rising in lower-left and drifting across upper-right
+      const t = elapsed * 0.8
+      const sx = 0.11 + Math.sin(t * 1.15) * 0.05
+      const sy = 0.11 + Math.cos(t * 0.75) * 0.04
+      this.applySplat(sx, sy, 0.2 + Math.cos(t) * 0.14, 0.48, 0.14, 0.0026)
+
+      const sx2 = 0.86 + Math.cos(t * 0.65) * 0.06
+      const sy2 = 0.78 + Math.sin(t * 0.9) * 0.05
+      this.applySplat(sx2, sy2, -0.18, -0.22, 0.075, 0.003)
     } else {
-      const t = elapsed * 0.38
-      const sx = 0.5 + Math.cos(t) * 0.28
-      const sy = 0.52 + Math.sin(t * 1.3) * 0.2
-      this.applySplat(sx, sy, Math.cos(t * 1.5) * 0.14, Math.sin(t) * 0.14, 0.04, 0.0032)
+      // Peripheral luminous smoke framing the monumental study planes
+      const t = elapsed * 0.58
+      const lx = 0.06 + Math.sin(t * 0.9) * 0.04
+      const ly = 0.35 + Math.cos(t * 0.7) * 0.24
+      this.applySplat(lx, ly, 0.16, 0.34 + Math.sin(t) * 0.12, 0.11, 0.0032)
+
+      const rx = 0.94 + Math.cos(t * 0.85) * 0.04
+      const ry = 0.62 + Math.sin(t * 0.65) * 0.24
+      this.applySplat(rx, ry, -0.16, -0.3 + Math.cos(t) * 0.12, 0.11, 0.0032)
     }
 
     // 3. Divergence

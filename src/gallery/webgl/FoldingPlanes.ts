@@ -9,6 +9,8 @@ const FOLDING_VERTEX = /* glsl */ `
   uniform float uFoldAmount;
   uniform float uVelocity;
   uniform float uHover;
+  uniform float uTime;
+  uniform float uPhase;
   uniform vec2 uTilt;
 
   void main() {
@@ -28,9 +30,12 @@ const FOLDING_VERTEX = /* glsl */ `
     pos.z -= (1.0 - cos(theta)) * radius;
     pos.y -= (theta - sin(theta)) * radius * 0.45;
 
-    // Spring-damped mouse-reactive 3D perspective tilt (capped at ~±3.5 deg)
-    pos.z += (uv.x - 0.5) * uPlaneSize.x * sin(uTilt.y);
-    pos.z -= (uv.y - 0.5) * uPlaneSize.y * sin(uTilt.x);
+    // Subtle living ambient breath + mouse-reactive 3D perspective tilt
+    float ambX = sin(uTime * 0.55 + uPhase) * 0.015 * (1.0 - uHover * 0.6);
+    float ambY = cos(uTime * 0.42 + uPhase) * 0.018 * (1.0 - uHover * 0.6);
+    pos.z += (uv.x - 0.5) * uPlaneSize.x * sin(uTilt.y + ambY);
+    pos.z -= (uv.y - 0.5) * uPlaneSize.y * sin(uTilt.x + ambX);
+    pos.z += sin(uTime * 0.68 + uPhase) * 7.0 * (1.0 - uFoldAmount * 0.5);
 
     // Subtle scroll-velocity micro-tilt + hover Z-lift
     float velTilt = clamp(uVelocity * 0.035, -20.0, 20.0);
@@ -56,6 +61,8 @@ const FOLDING_FRAGMENT = /* glsl */ `
   uniform vec2 uTexSize;
   uniform float uRadius;
   uniform float uOpacity;
+  uniform float uTime;
+  uniform float uPhase;
   uniform vec2 uLocalPointer;
 
   float roundedBoxSDF(vec2 centerPos, vec2 halfSize, float radius) {
@@ -86,8 +93,9 @@ const FOLDING_FRAGMENT = /* glsl */ `
     if (uHasTexture > 0.5) {
       vec2 baseUv = coverUv(vUv, uPlaneSize, uTexSize);
 
-      // Subtle pointer-linked UV parallax (0.96 cover scale + gentle opposite offset)
-      vec2 parallaxOffset = -uLocalPointer * 0.018 * (0.35 + 0.65 * vHover);
+      // Subtle living idle UV drift + pointer-linked UV parallax
+      vec2 idleDrift = vec2(sin(uTime * 0.36 + uPhase), cos(uTime * 0.29 + uPhase)) * 0.0075 * (1.0 - vHover * 0.65);
+      vec2 parallaxOffset = -uLocalPointer * 0.018 * (0.35 + 0.65 * vHover) + idleDrift;
       baseUv = (baseUv - 0.5) * 0.96 + 0.5 + parallaxOffset;
 
       // Subtle RGB chromatic edge aberration strictly proportional to foldAmount
@@ -97,9 +105,10 @@ const FOLDING_FRAGMENT = /* glsl */ `
       float b = texture2D(uTexture, clamp(baseUv - vec2(chroma, 0.0), 0.001, 0.999)).b;
       color = vec3(r, g, b);
 
-      // Soft localized optical light sheen following cursor across the artwork
+      // Slow travelling diagonal light sheen when idle + localized cursor sheen on hover
+      float sweep = exp(-abs((vUv.x * 0.65 + vUv.y * 0.45) - fract(uTime * 0.09 + uPhase * 0.15)) * 9.0) * 0.048;
       float cursorDist = length((vUv - 0.5) - uLocalPointer);
-      float sheen = exp(-cursorDist * 3.8) * 0.13 * vHover;
+      float sheen = exp(-cursorDist * 3.8) * 0.13 * vHover + sweep;
       color += vec3(0.95, 0.94, 0.91) * sheen;
     }
 
@@ -182,6 +191,8 @@ export class FoldingPlanes {
         uFoldAmount: { value: 0 },
         uVelocity: { value: 0 },
         uHover: { value: 0 },
+        uTime: { value: 0 },
+        uPhase: { value: this.planes.size * 1.37 },
         uTilt: { value: new THREE.Vector2(0, 0) },
         uLocalPointer: { value: new THREE.Vector2(0, 0) },
         uTexture: { value: null },
@@ -229,6 +240,7 @@ export class FoldingPlanes {
     hoveredSlug: string | null,
     pointerClientX: number,
     pointerClientY: number,
+    elapsed: number,
     reducedMotion: boolean,
     width: number,
     height: number,
@@ -301,6 +313,7 @@ export class FoldingPlanes {
       u.uFoldAmount.value = entry.foldAmount
       u.uVelocity.value = safeVel
       u.uHover.value = entry.hoverAmount
+      u.uTime.value = reducedMotion ? 0 : elapsed
       u.uTilt.value.set(entry.tiltX, entry.tiltY)
       u.uLocalPointer.value.set(entry.localPointerX, entry.localPointerY)
       u.uOpacity.value = topFade

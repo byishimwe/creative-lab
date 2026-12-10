@@ -314,6 +314,7 @@ export class SanctuaryEngine {
       this.hoveredSlug,
       this.pointerClientX,
       this.pointerClientY,
+      this.elapsed,
       this.reducedMotion,
       this.width,
       this.height,

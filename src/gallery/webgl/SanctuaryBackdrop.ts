@@ -39,15 +39,16 @@ const BACKDROP_FRAGMENT = /* glsl */ `
     float dist = length(delta);
     float angle = atan(delta.y, delta.x);
 
-    // Broadened volumetric diagonal cone aiming down-right
-    float coneCenter = -0.76 + sin(time * 0.14) * 0.022;
+    // Broadened volumetric diagonal cone aiming down-right with living drift
+    float coneCenter = -0.76 + sin(time * 0.26) * 0.035;
     float cone = exp(-pow((angle - coneCenter) / 0.46, 2.0));
 
     // Crisp multi-frequency volumetric light rays
-    float rayA = 0.5 + 0.5 * sin(angle * 20.0 + time * 0.18);
-    float rayB = 0.5 + 0.5 * cos(angle * 35.0 - time * 0.14);
-    float rayC = 0.5 + 0.5 * sin(angle * 11.0 + time * 0.09);
-    float rays = pow(rayA * 0.52 + rayB * 0.30 + rayC * 0.18, 1.55);
+    float rayA = 0.5 + 0.5 * sin(angle * 20.0 + time * 0.34);
+    float rayB = 0.5 + 0.5 * cos(angle * 35.0 - time * 0.24);
+    float rayC = 0.5 + 0.5 * sin(angle * 11.0 + time * 0.18);
+    float shimmerWave = 0.88 + 0.12 * sin(dist * 7.5 - time * 0.75);
+    float rays = pow(rayA * 0.52 + rayB * 0.30 + rayC * 0.18, 1.55) * shimmerWave;
 
     float falloff = exp(-dist * 1.18) * smoothstep(0.02, 0.32, dist);
     float coreGlow = exp(-dist * 1.95) * 0.52;
