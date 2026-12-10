@@ -1,12 +1,11 @@
-import gsap from 'gsap'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   formatStudyNumber,
   getExperimentHref,
   getExperimentSourceUrl,
   type ExperimentRecord,
 } from '../data/experiments'
-import { getStudyTheme, type StudyStageFrame, type StudyTheme } from '../data/studyThemes'
+import type { StudyStageFrame, StudyTheme } from '../data/studyThemes'
 
 type StudyStageProps = {
   experiment: ExperimentRecord
@@ -19,14 +18,14 @@ type StudyStageProps = {
   onHoverInteractive: () => void
 }
 
-function CinemaPlate({
+function StagePlate({
   frame,
-  className = '',
   reducedMotion,
+  eager = false,
 }: {
   frame: StudyStageFrame
-  className?: string
   reducedMotion: boolean
+  eager?: boolean
 }) {
   const frameRef = useRef<HTMLDivElement | null>(null)
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
@@ -37,18 +36,18 @@ function CinemaPlate({
     const nx = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5
     const ny = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5
     setTilt({
-      rx: Number((-ny * 3.2).toFixed(2)),
-      ry: Number((nx * 3.2).toFixed(2)),
+      rx: Number((-ny * 2.2).toFixed(2)),
+      ry: Number((nx * 2.2).toFixed(2)),
     })
   }
 
   const handleLeave = () => setTilt({ rx: 0, ry: 0 })
 
   return (
-    <figure className={`editorial-plate ${className}`.trim()}>
+    <figure className="stage-plate">
       <div
         ref={frameRef}
-        className="editorial-plate__frame"
+        className="stage-plate__frame"
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
         style={
@@ -61,14 +60,10 @@ function CinemaPlate({
       >
         {frame.kind === 'image' && frame.src ? (
           <img
-            className="editorial-plate__img"
+            className="stage-plate__img"
             src={frame.src}
             alt={frame.alt}
-            loading="lazy"
-            style={{
-              objectPosition: frame.cropPosition ?? '50% 50%',
-              transform: frame.zoom ? `scale(${frame.zoom})` : undefined,
-            }}
+            loading={eager ? 'eager' : 'lazy'}
           />
         ) : (
           <div className="stage-specimen">
@@ -82,9 +77,9 @@ function CinemaPlate({
           </div>
         )}
       </div>
-      <figcaption className="editorial-plate__caption">
-        <span className="editorial-plate__code">{frame.caption}</span>
-        {frame.detailNote && <span className="editorial-plate__note">{frame.detailNote}</span>}
+      <figcaption className="stage-plate__caption">
+        <span className="stage-plate__code">{frame.caption}</span>
+        {frame.detailNote && <span className="stage-plate__note">{frame.detailNote}</span>}
       </figcaption>
     </figure>
   )
@@ -100,52 +95,25 @@ export const StudyStage: React.FC<StudyStageProps> = ({
   onSelectNextStudy,
   onHoverInteractive,
 }) => {
-  const rootRef = useRef<HTMLElement | null>(null)
-  const portalRef = useRef<HTMLElement | null>(null)
-  const [medallionTilt, setMedallionTilt] = useState({ rx: 0, ry: 0, px: 0, py: 0 })
-  const [portalProgress, setPortalProgress] = useState(0)
+  const [nextProgress, setNextProgress] = useState(0)
   const triggeredNextRef = useRef(false)
-
-  const nextTheme = useMemo(
-    () => (nextExperiment ? getStudyTheme(nextExperiment) : null),
-    [nextExperiment],
-  )
 
   useEffect(() => {
     triggeredNextRef.current = false
-    setPortalProgress(0)
+    setNextProgress(0)
   }, [experiment.slug])
 
-  // Subtle hero entrance choreography
-  useEffect(() => {
-    const el = rootRef.current
-    if (!el || reducedMotion) return
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.from('.stage-hero-eyebrow', { y: 12, opacity: 0, duration: 0.5 }, 0.05)
-        .from('.stage-hero-title', { y: 24, opacity: 0, duration: 0.7 }, 0.12)
-        .from('.stage-medallion', { scale: 0.92, opacity: 0, duration: 0.8 }, 0.16)
-        .from('.stage-hero-accent', { y: 18, opacity: 0, duration: 0.65 }, 0.22)
-        .from('.stage-hero-bottom', { y: 14, opacity: 0, duration: 0.55 }, 0.3)
-    }, el)
-
-    return () => ctx.revert()
-  }, [experiment.slug, reducedMotion])
-
-  // Keep-scrolling portal progression at bottom of StudyStage
   useEffect(() => {
     if (!nextExperiment || overlayOpen) return
 
     let decayTimer: number | null = null
-
     const handleWheel = (event: WheelEvent) => {
       if (triggeredNextRef.current || overlayOpen) return
       const docEl = document.documentElement
       const atBottom = window.scrollY + window.innerHeight >= docEl.scrollHeight - 48
       if (!atBottom || event.deltaY <= 0) return
 
-      setPortalProgress((prev) => {
+      setNextProgress((prev) => {
         const next = Math.min(1, prev + Math.min(0.28, event.deltaY / 520))
         if (next >= 1 && !triggeredNextRef.current) {
           triggeredNextRef.current = true
@@ -156,7 +124,7 @@ export const StudyStage: React.FC<StudyStageProps> = ({
 
       if (decayTimer !== null) window.clearTimeout(decayTimer)
       decayTimer = window.setTimeout(() => {
-        if (!triggeredNextRef.current) setPortalProgress(0)
+        if (!triggeredNextRef.current) setNextProgress(0)
       }, 650)
     }
 
@@ -167,165 +135,79 @@ export const StudyStage: React.FC<StudyStageProps> = ({
     }
   }, [nextExperiment, onSelectNextStudy, overlayOpen])
 
-  const handleHeroMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (reducedMotion) return
-    const nx = event.clientX / Math.max(window.innerWidth, 1) - 0.5
-    const ny = event.clientY / Math.max(window.innerHeight, 1) - 0.5
-    setMedallionTilt({
-      rx: Number((-ny * 8).toFixed(2)),
-      ry: Number((nx * 8).toFixed(2)),
-      px: Number((nx * 18).toFixed(2)),
-      py: Number((ny * 18).toFixed(2)),
-    })
-  }
-
-  const ringCircumference = 2 * Math.PI * 19
-  const ringOffset = ringCircumference * (1 - portalProgress)
+  const hasPair = theme.secondaryPlates.length === 2
 
   return (
     <article
-      ref={rootRef}
       className="stage-vertical"
-      aria-label={`${experiment.title} vertical study`}
+      aria-label={`${experiment.title} study`}
+      style={
+        {
+          '--stage-bg': theme.bgHex,
+          '--stage-accent': theme.accentHex,
+          '--stage-accent-ink': theme.accentInkHex,
+        } as React.CSSProperties
+      }
     >
-      {/* Section A: Full-Viewport Split Editorial Hero (Unseen BlueYard x Lusion) */}
-      <section className="stage-hero" onPointerMove={handleHeroMove}>
-        <div className="stage-hero__grid">
-          <div className="stage-hero__top-left">
-            <p className="stage-hero-eyebrow">
-              Study {formatStudyNumber(experiment.id)} /
-            </p>
-            <h1 className="stage-hero-title">{experiment.title}</h1>
+      {/* 1. Clean Study Hero + Primary Plate */}
+      <section className="stage-hero-band">
+        <div className="stage-hero-header">
+          <div className="stage-hero-meta-row">
+            <span>Study {formatStudyNumber(experiment.id)}</span>
+            <span>·</span>
+            <span>{theme.medium}</span>
+            <span>·</span>
+            <span>{theme.year}</span>
           </div>
-
-          <div className="stage-hero__center">
-            <div
-              className="stage-medallion"
-              style={
-                reducedMotion
-                  ? undefined
-                  : {
-                      transform: `translate3d(${medallionTilt.px}px, ${medallionTilt.py}px, 0) perspective(900px) rotateX(${medallionTilt.rx}deg) rotateY(${medallionTilt.ry}deg)`,
-                    }
-              }
+          <h1 className="stage-hero-heading">{experiment.title}</h1>
+          <p className="stage-hero-overview">{theme.stageDescription}</p>
+          <div className="stage-hero-actions">
+            <a
+              href={getExperimentHref(experiment.slug)}
+              className="stage-launch-btn"
+              onMouseEnter={onHoverInteractive}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                event.preventDefault()
+                onLaunchExperiment(experiment)
+              }}
             >
-              {experiment.cover && (
-                <img
-                  src={experiment.cover}
-                  alt={`${experiment.title} aperture preview`}
-                  className="stage-medallion__img"
-                />
-              )}
-              <div className="stage-medallion__ring" aria-hidden="true" />
-            </div>
-          </div>
-
-          <div className="stage-hero__bottom-right">
-            <div className="stage-hero-accent" aria-hidden="true">
-              <span className="stage-hero-accent__sans">{theme.heroAccentTop}</span>
-              <span className="stage-hero-accent__serif">{theme.heroAccentBottom}</span>
-            </div>
-
-            <div className="stage-actions">
-              <a
-                href={getExperimentHref(experiment.slug)}
-                className="stage-launch-btn"
-                onMouseEnter={onHoverInteractive}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                  event.preventDefault()
-                  onLaunchExperiment(experiment)
-                }}
-              >
-                <span>Launch Experiment</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-              <a
-                href={getExperimentSourceUrl(experiment.slug)}
-                target="_blank"
-                rel="noreferrer"
-                className="stage-source-link"
-              >
-                Source ↗
-              </a>
-            </div>
+              <span>Launch experiment</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href={getExperimentSourceUrl(experiment.slug)}
+              target="_blank"
+              rel="noreferrer"
+              className="stage-source-link"
+            >
+              Source ↗
+            </a>
           </div>
         </div>
 
-        <div className="stage-hero-bottom">
-          <div className="stage-meta-col">
-            <span className="stage-meta-label">Study Overview</span>
-            <p className="stage-meta-copy">{theme.stageDescription}</p>
-          </div>
-          <div className="stage-meta-col">
-            <span className="stage-meta-label">Medium & Craft</span>
-            <ul className="stage-meta-list">
-              {theme.craftList.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="stage-meta-col stage-meta-col--right">
-            <div>
-              <span className="stage-meta-label">Year</span>
-              <p className="stage-meta-value">{theme.year}</p>
-            </div>
-            <span className="stage-scroll-cue" aria-hidden="true">
-              Scroll to Explore ↓
-            </span>
-          </div>
-        </div>
+        <StagePlate frame={theme.primaryPlate} reducedMotion={reducedMotion} eager />
       </section>
 
-      {/* Section B1: 2-Column Editorial Thesis */}
-      <section className="stage-editorial-band">
-        <div className="stage-two-col">
-          <h2 className="stage-editorial-headline">{theme.editorialHeadline}</h2>
-          <div className="stage-editorial-body">
-            {theme.editorialParagraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section B2: Full-Width Unclipped Cinema Plates */}
-      <section className="stage-plates-band" aria-label="Exhibition plates">
-        {theme.frames.map((frame) => (
-          <CinemaPlate key={frame.id} frame={frame} reducedMotion={reducedMotion} />
-        ))}
-      </section>
-
-      {/* Section B3: Staggered 2-Frame Detail Pair */}
-      <section className="stage-pair-band" aria-label="Comparative detail frames">
-        <div className="stage-detail-pair">
-          <CinemaPlate
-            frame={theme.detailPair[0]}
-            className="editorial-plate--pair"
-            reducedMotion={reducedMotion}
-          />
-          <CinemaPlate
-            frame={theme.detailPair[1]}
-            className="editorial-plate--pair editorial-plate--offset"
-            reducedMotion={reducedMotion}
-          />
-        </div>
-      </section>
-
-      {/* Section B4: Technical Craft Swiss Breakdown */}
-      <section className="stage-craft-band" aria-label="Technical craft">
+      {/* 2. Concept & Technical Craft */}
+      <section className="stage-prose-band">
         <div className="stage-two-col">
           <div>
-            <p className="stage-meta-label">Technical Craft</p>
-            <h2 className="stage-editorial-headline stage-editorial-headline--sub">
-              {theme.craftTitle}
-            </h2>
+            <h2 className="stage-section-title">{theme.editorialHeadline}</h2>
+            <div className="stage-section-copy">
+              {theme.editorialParagraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
           </div>
-          <div className="stage-editorial-body">
-            {theme.craftParagraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
 
+          <div>
+            <h2 className="stage-section-title">{theme.craftTitle}</h2>
+            <div className="stage-section-copy">
+              {theme.craftParagraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
             <div className="stage-tech-table">
               {theme.techSpecs.map((spec) => (
                 <div key={spec.label} className="stage-spec-row">
@@ -338,67 +220,49 @@ export const StudyStage: React.FC<StudyStageProps> = ({
         </div>
       </section>
 
-      {/* Section C: Unseen-Style Centered NEXT STUDY Orb Portal */}
-      {nextExperiment && nextTheme && (
-        <section ref={portalRef} className="stage-next-portal" aria-label="Next study portal">
+      {/* 3. Distinct Secondary Plate(s) */}
+      {theme.secondaryPlates.length > 0 && (
+        <section className="stage-secondary-band" aria-label="Additional plates">
+          {hasPair ? (
+            <div className="stage-pair-grid">
+              {theme.secondaryPlates.map((plate) => (
+                <StagePlate key={plate.id} frame={plate} reducedMotion={reducedMotion} />
+              ))}
+            </div>
+          ) : (
+            <StagePlate
+              frame={theme.secondaryPlates[0]}
+              reducedMotion={reducedMotion}
+            />
+          )}
+        </section>
+      )}
+
+      {/* 4. Clean Next Study Footer */}
+      {nextExperiment && (
+        <footer className="stage-next-footer" aria-label="Next study">
           <button
             type="button"
-            className="next-portal-trigger"
+            className="stage-next-btn"
             onMouseEnter={onHoverInteractive}
             onClick={() => {
               if (triggeredNextRef.current) return
               triggeredNextRef.current = true
               onSelectNextStudy(nextExperiment)
             }}
-            style={
-              {
-                '--next-accent': nextTheme.accentHex,
-              } as React.CSSProperties
-            }
           >
-            <div className="next-portal-orb" aria-hidden="true">
-              {nextExperiment.cover && (
-                <img
-                  src={nextExperiment.cover}
-                  alt=""
-                  className="next-portal-orb__img"
-                />
-              )}
-              <div className="next-portal-orb__ring" />
-              <div className="next-portal-orb__glow" />
-            </div>
-
-            <div className="next-portal-copy">
-              <span className="next-portal-kicker">Next</span>
-              <span className="next-portal-title">{nextExperiment.title}</span>
-              <span className="next-portal-hint">
-                <svg className="next-portal-progress" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-                  <circle
-                    cx="22"
-                    cy="22"
-                    r="19"
-                    fill="none"
-                    stroke="rgba(242,239,233,0.18)"
-                    strokeWidth="1.25"
-                  />
-                  <circle
-                    cx="22"
-                    cy="22"
-                    r="19"
-                    fill="none"
-                    stroke="var(--next-accent)"
-                    strokeWidth="1.5"
-                    strokeDasharray={ringCircumference}
-                    strokeDashoffset={ringOffset}
-                    strokeLinecap="round"
-                    transform="rotate(-90 22 22)"
-                  />
-                </svg>
-                <span>(Click or Keep Scrolling)</span>
-              </span>
-            </div>
+            <span className="stage-next-label">
+              Next study · {formatStudyNumber(nextExperiment.id)}
+            </span>
+            <span className="stage-next-title">{nextExperiment.title} →</span>
+            <span className="stage-next-bar" aria-hidden="true">
+              <span
+                className="stage-next-bar__fill"
+                style={{ width: `${Math.round(nextProgress * 100)}%` }}
+              />
+            </span>
           </button>
-        </section>
+        </footer>
       )}
     </article>
   )

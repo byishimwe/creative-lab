@@ -1,20 +1,21 @@
-const STORAGE_KEY = 'creative-lab:sanctuary-sound'
+const STORAGE_KEY = 'creative-lab:horizon-sound'
 
 export class SoundEngine {
   private ctx: AudioContext | null = null
   private masterGain: GainNode | null = null
-  private droneGain: GainNode | null = null
-  private droneFilter: BiquadFilterNode | null = null
+  private padGain: GainNode | null = null
+  private padFilter: BiquadFilterNode | null = null
   private oscPrimary: OscillatorNode | null = null
   private oscDetuned: OscillatorNode | null = null
   private oscFifth: OscillatorNode | null = null
+  private shimmerSource: AudioBufferSourceNode | null = null
+  private shimmerGain: GainNode | null = null
   private noiseBuffer: AudioBuffer | null = null
   private enabled = false
-  private currentFreqHz = 65.41
+  private currentFreqHz = 110.0
   private lastHoverAt = 0
 
   constructor() {
-    // Always begin muted on page load to honor browser autoplay policies cleanly.
     this.enabled = false
   }
 
@@ -22,72 +23,59 @@ export class SoundEngine {
     return this.enabled
   }
 
-  public hasExplicitMutePreference(): boolean {
-    try {
-      return window.localStorage.getItem(STORAGE_KEY) === 'muted'
-    } catch {
-      return false
-    }
-  }
-
   public toggle(): boolean {
     if (this.enabled) {
-      this.mute(true)
+      this.mute()
     } else {
-      this.enableFromGesture(true)
+      this.enableFromGesture()
     }
     return this.enabled
   }
 
-  public enableFromGesture(persistPreference = true): void {
+  public enableFromGesture(): void {
     try {
       this.ensureGraph()
-      if (!this.ctx || !this.masterGain || !this.droneGain) return
+      if (!this.ctx || !this.masterGain || !this.padGain || !this.shimmerGain) return
       if (this.ctx.state === 'suspended') {
         void this.ctx.resume()
       }
       const now = this.ctx.currentTime
       this.masterGain.gain.cancelScheduledValues(now)
       this.masterGain.gain.setTargetAtTime(1, now, 0.08)
-      this.droneGain.gain.cancelScheduledValues(now)
-      this.droneGain.gain.setTargetAtTime(0.042, now, 0.45)
+      this.padGain.gain.cancelScheduledValues(now)
+      this.padGain.gain.setTargetAtTime(0.032, now, 0.55)
+      this.shimmerGain.gain.cancelScheduledValues(now)
+      this.shimmerGain.gain.setTargetAtTime(0.014, now, 0.65)
       this.enabled = true
-      if (persistPreference) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, 'enabled')
-        } catch {
-          // Ignore storage quota / privacy mode blocks
-        }
+      try {
+        window.localStorage.setItem(STORAGE_KEY, 'enabled')
+      } catch {
+        // Ignore storage errors
       }
     } catch {
       this.enabled = false
     }
   }
 
-  public unlockIfNotMuted(): void {
-    if (this.enabled || this.hasExplicitMutePreference()) return
-    this.enableFromGesture(false)
-  }
-
-  public mute(persistPreference = true): void {
+  public mute(): void {
     this.enabled = false
     try {
-      if (this.ctx && this.droneGain && this.masterGain) {
+      if (this.ctx && this.padGain && this.shimmerGain && this.masterGain) {
         const now = this.ctx.currentTime
-        this.droneGain.gain.cancelScheduledValues(now)
-        this.droneGain.gain.setTargetAtTime(0, now, 0.14)
+        this.padGain.gain.cancelScheduledValues(now)
+        this.padGain.gain.setTargetAtTime(0, now, 0.14)
+        this.shimmerGain.gain.cancelScheduledValues(now)
+        this.shimmerGain.gain.setTargetAtTime(0, now, 0.14)
         this.masterGain.gain.cancelScheduledValues(now)
         this.masterGain.gain.setTargetAtTime(0, now, 0.14)
       }
-      if (persistPreference) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, 'muted')
-        } catch {
-          // Ignore storage blocks
-        }
+      try {
+        window.localStorage.setItem(STORAGE_KEY, 'muted')
+      } catch {
+        // Ignore storage errors
       }
     } catch {
-      // Ignore Web Audio teardown edge cases
+      // Ignore Web Audio teardown errors
     }
   }
 
@@ -96,59 +84,70 @@ export class SoundEngine {
     try {
       if (!this.ctx || !this.oscPrimary || !this.oscDetuned || !this.oscFifth) return
       const now = this.ctx.currentTime
-      this.oscPrimary.frequency.cancelScheduledValues(now)
-      this.oscDetuned.frequency.cancelScheduledValues(now)
-      this.oscFifth.frequency.cancelScheduledValues(now)
-
-      this.oscPrimary.frequency.setTargetAtTime(hz, now, 0.35)
-      this.oscDetuned.frequency.setTargetAtTime(hz * 1.0042, now, 0.35)
-      this.oscFifth.frequency.setTargetAtTime(hz * 1.498, now, 0.35)
-      if (this.droneFilter) {
-        const filterCutoff = Math.max(190, Math.min(280, hz * 3.2))
-        this.droneFilter.frequency.setTargetAtTime(filterCutoff, now, 0.45)
+      this.oscPrimary.frequency.setTargetAtTime(hz, now, 0.4)
+      this.oscDetuned.frequency.setTargetAtTime(hz * 1.003, now, 0.4)
+      this.oscFifth.frequency.setTargetAtTime(hz * 1.498, now, 0.4)
+      if (this.padFilter) {
+        this.padFilter.frequency.setTargetAtTime(Math.max(220, Math.min(340, hz * 2.6)), now, 0.45)
       }
     } catch {
       // Ignore audio scheduling errors
     }
   }
 
+  public playWaterRipple(): void {
+    if (!this.enabled || !this.ctx || !this.masterGain) return
+    try {
+      const now = this.ctx.currentTime
+      const osc = this.ctx.createOscillator()
+      const gain = this.ctx.createGain()
+      osc.type = 'sine'
+      const base = 520 + Math.random() * 140
+      osc.frequency.setValueAtTime(base, now)
+      osc.frequency.exponentialRampToValueAtTime(base * 1.24, now + 0.08)
+      osc.frequency.exponentialRampToValueAtTime(base * 0.92, now + 0.28)
+
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.exponentialRampToValueAtTime(0.028, now + 0.015)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3)
+
+      osc.connect(gain)
+      gain.connect(this.masterGain)
+      osc.start(now)
+      osc.stop(now + 0.32)
+    } catch {
+      // Ignore transient errors
+    }
+  }
+
   public playHoverTick(): void {
     if (!this.enabled || !this.ctx || !this.masterGain) return
     const nowMs = performance.now()
-    if (nowMs - this.lastHoverAt < 75) return
+    if (nowMs - this.lastHoverAt < 90) return
     this.lastHoverAt = nowMs
 
     try {
       const now = this.ctx.currentTime
       const osc = this.ctx.createOscillator()
-      const filter = this.ctx.createBiquadFilter()
       const gain = this.ctx.createGain()
-
       osc.type = 'sine'
-      osc.frequency.setValueAtTime(1760, now)
-      osc.frequency.exponentialRampToValueAtTime(980, now + 0.042)
+      osc.frequency.setValueAtTime(880, now)
+      osc.frequency.exponentialRampToValueAtTime(660, now + 0.06)
 
-      filter.type = 'bandpass'
-      filter.frequency.setValueAtTime(1600, now)
-      filter.Q.setValueAtTime(4.5, now)
-
-      // ~ -28dB ultra-soft resonance
       gain.gain.setValueAtTime(0.0001, now)
-      gain.gain.exponentialRampToValueAtTime(0.036, now + 0.005)
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048)
+      gain.gain.exponentialRampToValueAtTime(0.018, now + 0.008)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07)
 
-      osc.connect(filter)
-      filter.connect(gain)
+      osc.connect(gain)
       gain.connect(this.masterGain)
-
       osc.start(now)
-      osc.stop(now + 0.055)
+      osc.stop(now + 0.08)
     } catch {
-      // Ignore transient Web Audio errors
+      // Ignore transient errors
     }
   }
 
-  public playAirSwell(): void {
+  public playTransitionMist(): void {
     if (!this.enabled || !this.ctx || !this.masterGain || !this.noiseBuffer) return
     try {
       const now = this.ctx.currentTime
@@ -156,72 +155,24 @@ export class SoundEngine {
       src.buffer = this.noiseBuffer
 
       const filter = this.ctx.createBiquadFilter()
-      filter.type = 'lowpass'
-      filter.frequency.setValueAtTime(120, now)
-      filter.frequency.exponentialRampToValueAtTime(340, now + 0.11)
-      filter.frequency.exponentialRampToValueAtTime(95, now + 0.24)
-      filter.Q.setValueAtTime(1.1, now)
+      filter.type = 'bandpass'
+      filter.frequency.setValueAtTime(340, now)
+      filter.frequency.exponentialRampToValueAtTime(620, now + 0.18)
+      filter.frequency.exponentialRampToValueAtTime(260, now + 0.42)
+      filter.Q.setValueAtTime(1.2, now)
 
       const gain = this.ctx.createGain()
       gain.gain.setValueAtTime(0.0001, now)
-      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.08)
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25)
+      gain.gain.exponentialRampToValueAtTime(0.03, now + 0.14)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.44)
 
       src.connect(filter)
       filter.connect(gain)
       gain.connect(this.masterGain)
-
       src.start(now)
-      src.stop(now + 0.27)
+      src.stop(now + 0.46)
     } catch {
-      // Ignore transient Web Audio errors
-    }
-  }
-
-  public playApertureCut(): void {
-    if (!this.enabled || !this.ctx || !this.masterGain || !this.noiseBuffer) return
-    try {
-      const now = this.ctx.currentTime
-
-      // Crisp 180ms analog shutter noise sweep
-      const noise = this.ctx.createBufferSource()
-      noise.buffer = this.noiseBuffer
-
-      const filter = this.ctx.createBiquadFilter()
-      filter.type = 'bandpass'
-      filter.frequency.setValueAtTime(1400, now)
-      filter.frequency.exponentialRampToValueAtTime(190, now + 0.18)
-      filter.Q.setValueAtTime(1.6, now)
-
-      const noiseGain = this.ctx.createGain()
-      noiseGain.gain.setValueAtTime(0.0001, now)
-      noiseGain.gain.exponentialRampToValueAtTime(0.06, now + 0.015)
-      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.185)
-
-      noise.connect(filter)
-      filter.connect(noiseGain)
-      noiseGain.connect(this.masterGain)
-
-      noise.start(now)
-      noise.stop(now + 0.2)
-
-      // Subtle low optical thump
-      const sub = this.ctx.createOscillator()
-      const subGain = this.ctx.createGain()
-      sub.type = 'sine'
-      sub.frequency.setValueAtTime(115, now)
-      sub.frequency.exponentialRampToValueAtTime(48, now + 0.14)
-
-      subGain.gain.setValueAtTime(0.0001, now)
-      subGain.gain.exponentialRampToValueAtTime(0.05, now + 0.012)
-      subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16)
-
-      sub.connect(subGain)
-      subGain.connect(this.masterGain)
-      sub.start(now)
-      sub.stop(now + 0.17)
-    } catch {
-      // Ignore transient Web Audio errors
+      // Ignore transient errors
     }
   }
 
@@ -230,17 +181,20 @@ export class SoundEngine {
       this.oscPrimary?.stop()
       this.oscDetuned?.stop()
       this.oscFifth?.stop()
+      this.shimmerSource?.stop()
       void this.ctx?.close()
     } catch {
       // Ignore cleanup errors
     } finally {
       this.ctx = null
       this.masterGain = null
-      this.droneGain = null
-      this.droneFilter = null
+      this.padGain = null
+      this.padFilter = null
       this.oscPrimary = null
       this.oscDetuned = null
       this.oscFifth = null
+      this.shimmerSource = null
+      this.shimmerGain = null
       this.noiseBuffer = null
     }
   }
@@ -257,13 +211,13 @@ export class SoundEngine {
     masterGain.gain.value = 0
     masterGain.connect(ctx.destination)
 
-    const droneFilter = ctx.createBiquadFilter()
-    droneFilter.type = 'lowpass'
-    droneFilter.frequency.value = 235
-    droneFilter.Q.value = 0.85
+    const padFilter = ctx.createBiquadFilter()
+    padFilter.type = 'lowpass'
+    padFilter.frequency.value = 280
+    padFilter.Q.value = 0.7
 
-    const droneGain = ctx.createGain()
-    droneGain.gain.value = 0
+    const padGain = ctx.createGain()
+    padGain.gain.value = 0
 
     const oscPrimary = ctx.createOscillator()
     oscPrimary.type = 'sine'
@@ -271,46 +225,67 @@ export class SoundEngine {
 
     const oscDetuned = ctx.createOscillator()
     oscDetuned.type = 'triangle'
-    oscDetuned.frequency.value = this.currentFreqHz * 1.0042
+    oscDetuned.frequency.value = this.currentFreqHz * 1.003
 
     const oscFifth = ctx.createOscillator()
     oscFifth.type = 'sine'
     oscFifth.frequency.value = this.currentFreqHz * 1.498
 
-    const fifthGain = ctx.createGain()
-    fifthGain.gain.value = 0.28
-
     const detunedGain = ctx.createGain()
-    detunedGain.gain.value = 0.42
+    detunedGain.gain.value = 0.25
 
-    oscPrimary.connect(droneFilter)
+    const fifthGain = ctx.createGain()
+    fifthGain.gain.value = 0.22
+
+    oscPrimary.connect(padFilter)
     oscDetuned.connect(detunedGain)
-    detunedGain.connect(droneFilter)
+    detunedGain.connect(padFilter)
     oscFifth.connect(fifthGain)
-    fifthGain.connect(droneFilter)
-
-    droneFilter.connect(droneGain)
-    droneGain.connect(masterGain)
+    fifthGain.connect(padFilter)
+    padFilter.connect(padGain)
+    padGain.connect(masterGain)
 
     oscPrimary.start()
     oscDetuned.start()
     oscFifth.start()
 
-    // Reusable 0.5s soft noise buffer for swells and shutter cuts
-    const sampleCount = Math.floor(ctx.sampleRate * 0.5)
+    // Soft filtered water-shimmer loop
+    const sampleCount = Math.floor(ctx.sampleRate * 2.0)
     const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate)
     const data = buffer.getChannelData(0)
+    let last = 0
     for (let i = 0; i < sampleCount; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * 0.65
+      const white = Math.random() * 2 - 1
+      last = (last + 0.03 * white) / 1.03
+      data[i] = last * 1.6
     }
+
+    const shimmerSource = ctx.createBufferSource()
+    shimmerSource.buffer = buffer
+    shimmerSource.loop = true
+
+    const shimmerFilter = ctx.createBiquadFilter()
+    shimmerFilter.type = 'bandpass'
+    shimmerFilter.frequency.value = 540
+    shimmerFilter.Q.value = 0.9
+
+    const shimmerGain = ctx.createGain()
+    shimmerGain.gain.value = 0
+
+    shimmerSource.connect(shimmerFilter)
+    shimmerFilter.connect(shimmerGain)
+    shimmerGain.connect(masterGain)
+    shimmerSource.start()
 
     this.ctx = ctx
     this.masterGain = masterGain
-    this.droneFilter = droneFilter
-    this.droneGain = droneGain
+    this.padFilter = padFilter
+    this.padGain = padGain
     this.oscPrimary = oscPrimary
     this.oscDetuned = oscDetuned
     this.oscFifth = oscFifth
+    this.shimmerSource = shimmerSource
+    this.shimmerGain = shimmerGain
     this.noiseBuffer = buffer
   }
 }

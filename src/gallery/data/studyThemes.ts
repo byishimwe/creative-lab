@@ -1,7 +1,7 @@
 import firelightReferenceUrl from '../../../experiments/001-by-firelight/assets/shadow-theatre-reference.png'
 import ordinaryDaylightUrl from '../../../experiments/003-the-ordinary-reimagined/assets/ordinary-lamp-hero.webp'
 import ordinaryNocturnalUrl from '../../../experiments/003-the-ordinary-reimagined/assets/extraordinary-lamp-hero.jpg'
-import { formatIndexCode, type ExperimentRecord } from './experiments'
+import type { ExperimentRecord } from './experiments'
 
 export type StudyStageFrame = {
   id: string
@@ -10,59 +10,41 @@ export type StudyStageFrame = {
   alt: string
   caption: string
   detailNote?: string
-  cropPosition?: string
-  zoom?: number
   specimenWords?: string[]
 }
 
 export type StudyTheme = {
   slug: string
-  subtitle: string
-  tagLabel: string
-  headerLabel: string
+  premise: string
   medium: string
-  craftList: string[]
   year: string
   stageDescription: string
-  heroAccentTop: string
-  heroAccentBottom: string
   editorialHeadline: string
   editorialParagraphs: string[]
   craftTitle: string
   craftParagraphs: string[]
   techSpecs: Array<{ label: string; value: string }>
-  detailPair: [StudyStageFrame, StudyStageFrame]
+  primaryPlate: StudyStageFrame
+  secondaryPlates: StudyStageFrame[]
   bgHex: string
   accentHex: string
   accentInkHex: string
-  lightTintHex: string
-  fluidColorA: string
-  fluidColorB: string
   droneFreqHz: number
-  frames: StudyStageFrame[]
 }
 
-export const SANCTUARY_HOME_THEME = {
-  bgHex: '#0A0A0C',
-  lightTintHex: '#E8DFD1',
-  fluidColorA: '#F2EFE9',
-  fluidColorB: '#D9B68C',
-  droneFreqHz: 65.41, // C2
+export const HORIZON_HOME_THEME = {
+  bgHex: '#EDE9E2',
+  droneFreqHz: 110.0, // A2 warm dawn harmonic
 } as const
 
 const CUSTOM_THEMES: Record<string, StudyTheme> = {
   '001-by-firelight': {
     slug: '001-by-firelight',
-    subtitle: 'Interactive Diorama',
-    tagLabel: 'Study 001 • WebGL',
-    headerLabel: 'Study 001 • By Firelight',
+    premise: 'Interactive shadow theatre',
     medium: 'WebGL / GLSL',
-    craftList: ['WebGL & Custom GLSL', 'Real-Time Point Lighting', 'Procedural Web Audio'],
     year: '2026',
     stageDescription:
       'Strike a match and reveal a garden hidden inside a layered paper shadow theatre. Built with real-time WebGL lighting and custom depth shaders.',
-    heroAccentTop: 'Interactive',
-    heroAccentBottom: 'Diorama',
     editorialHeadline: 'Attention becomes the only light source in the theatre',
     editorialParagraphs: [
       'By Firelight begins in near-total darkness with three wooden matches and a silent paper stage. Instead of presenting an illuminated 3D scene upfront, the work asks the visitor to strike a flame and carry it slowly across layered archival silhouettes.',
@@ -71,73 +53,43 @@ const CUSTOM_THEMES: Record<string, StudyTheme> = {
     craftTitle: 'Layered paper depth and flame physics',
     craftParagraphs: [
       'Each cutout plane samples a unified radial light falloff and subtle warm scatter, while a procedural strike-and-burn audio engine synthesizes flint friction, crackle, and harmonic shimmer in real time.',
-      'Raycasting remains aligned across offset viewports and DPI scales so every discovery landmark responds accurately to deliberate pointer movement.',
+      'Raycasting remains aligned across offset viewports and pixel-density scales so every discovery landmark responds accurately to deliberate pointer movement.',
     ],
     techSpecs: [
       { label: 'Renderer', value: 'Three.js / R3F + Custom GLSL' },
-      { label: 'Audio', value: 'Procedural Web Audio Synthesis' },
-      { label: 'Interaction', value: 'Strike Gesture & Flame Carry' },
+      { label: 'Audio', value: 'Procedural Web Audio synthesis' },
+      { label: 'Interaction', value: 'Strike gesture & flame carry' },
     ],
-    bgHex: '#140D08',
-    accentHex: '#E89D48',
-    accentInkHex: '#140D08',
-    lightTintHex: '#F2B872',
-    fluidColorA: '#E89D48',
-    fluidColorB: '#8F4A1C',
-    droneFreqHz: 73.42, // D2
-    frames: [
-      {
-        id: 'firelight-cover',
-        kind: 'image',
-        src: '/covers/001-by-firelight.webp',
-        alt: 'By Firelight — illuminated paper shadow theatre',
-        caption: 'Plate 01 / The Matchbox & Paper Theatre',
-        detailNote: 'Real-time warm point-light falloff across layered archival card.',
-      },
+    primaryPlate: {
+      id: 'firelight-cover',
+      kind: 'image',
+      src: '/covers/001-by-firelight.webp',
+      alt: 'By Firelight — illuminated paper shadow theatre',
+      caption: 'Plate 01 · The matchbox and paper theatre',
+      detailNote: 'Real-time warm point-light falloff across layered archival card.',
+    },
+    secondaryPlates: [
       {
         id: 'firelight-reference',
         kind: 'image',
         src: firelightReferenceUrl,
         alt: 'By Firelight — architectural paper cut depth study',
-        caption: 'Plate 02 / Cut-Paper Depth Architecture',
+        caption: 'Plate 02 · Cut-paper depth architecture',
         detailNote: 'Multi-plane silhouette framing, flora cutouts, and ember atmosphere.',
       },
     ],
-    detailPair: [
-      {
-        id: 'firelight-pair-left',
-        kind: 'image',
-        src: firelightReferenceUrl,
-        alt: 'By Firelight — matchbox striker detail',
-        caption: 'Detail A / Strike & Ignition',
-        detailNote: 'Deliberate friction across the striker ignites one of three finite matches.',
-        cropPosition: '22% 55%',
-        zoom: 1.24,
-      },
-      {
-        id: 'firelight-pair-right',
-        kind: 'image',
-        src: '/covers/001-by-firelight.webp',
-        alt: 'By Firelight — bridge and lantern glow',
-        caption: 'Detail B / Persistent Discovery',
-        detailNote: 'Landmarks illuminated by sustained attention remain lit across matches.',
-        cropPosition: '54% 58%',
-        zoom: 1.32,
-      },
-    ],
+    bgHex: '#140D08',
+    accentHex: '#E89D48',
+    accentInkHex: '#140D08',
+    droneFreqHz: 146.83, // D3 warm ember resonance
   },
   '002-aftertype': {
     slug: '002-aftertype',
-    subtitle: 'Luminous Particle Physics',
-    tagLabel: 'Study 002 • Hybrid',
-    headerLabel: 'Study 002 • Aftertype',
+    premise: 'Living particle typography',
     medium: 'Canvas / Physics / Hybrid',
-    craftList: ['Particle Physics Simulation', 'Gesture Recognition', 'Grapheme Typography'],
     year: '2026',
     stageDescription:
       'Words become tactile matter suspended in dark space. Type freely, then push, drag, gather, swirl, and flick thousands of luminous grains before they reform.',
-    heroAccentTop: 'Luminous',
-    heroAccentBottom: 'Particles',
     editorialHeadline: 'Typography treated as responsive physical matter',
     editorialParagraphs: [
       'Aftertype strips away static font rendering and samples any typed phrase—including accents and emojis—into thousands of autonomous luminous particles anchored by spring-return targets.',
@@ -149,70 +101,40 @@ const CUSTOM_THEMES: Record<string, StudyTheme> = {
       'Motion forces scale smoothly under reduced-motion settings while keeping full keyboard typing and pointer gestures intact.',
     ],
     techSpecs: [
-      { label: 'Simulation', value: 'Typed-Array Spring & Force Solver' },
+      { label: 'Simulation', value: 'Typed-array spring & force solver' },
       { label: 'Gestures', value: 'Push · Drag · Gather · Swirl · Flick' },
-      { label: 'Typography', value: 'Grapheme-Aware Canvas Sampling' },
+      { label: 'Typography', value: 'Grapheme-aware canvas sampling' },
     ],
-    bgHex: '#07080B',
-    accentHex: '#F1F5F9',
-    accentInkHex: '#07080B',
-    lightTintHex: '#CBD5E1',
-    fluidColorA: '#F1F5F9',
-    fluidColorB: '#64748B',
-    droneFreqHz: 82.41, // E2
-    frames: [
-      {
-        id: 'aftertype-cover',
-        kind: 'image',
-        src: '/covers/002-aftertype.webp',
-        alt: 'Aftertype — luminous particle typography suspended in dark void',
-        caption: 'Plate 01 / Luminous Typographic Field',
-        detailNote: 'Grapheme-aware particle sampling with spring-return cohesion.',
-      },
+    primaryPlate: {
+      id: 'aftertype-cover',
+      kind: 'image',
+      src: '/covers/002-aftertype.webp',
+      alt: 'Aftertype — luminous particle typography suspended in dark void',
+      caption: 'Plate 01 · Luminous typographic field',
+      detailNote: 'Grapheme-aware particle sampling with spring-return cohesion.',
+    },
+    secondaryPlates: [
       {
         id: 'aftertype-specimen',
         kind: 'specimen',
         alt: 'Aftertype — kinetic gesture vocabulary specimen',
-        caption: 'Plate 02 / Gesture Vocabulary Specimen',
+        caption: 'Plate 02 · Gesture vocabulary specimen',
         detailNote: 'Six direct physical forces acting on every character particle.',
         specimenWords: ['Push', 'Drag', 'Gather', 'Swirl', 'Flick', 'Reform'],
       },
     ],
-    detailPair: [
-      {
-        id: 'aftertype-pair-left',
-        kind: 'image',
-        src: '/covers/002-aftertype.webp',
-        alt: 'Aftertype — dense glyph contour',
-        caption: 'Detail A / Equilibrium & Cohesion',
-        detailNote: 'Particles settle into crisp typographic contours when forces subside.',
-        cropPosition: '48% 36%',
-        zoom: 1.38,
-      },
-      {
-        id: 'aftertype-pair-right',
-        kind: 'image',
-        src: '/covers/002-aftertype.webp',
-        alt: 'Aftertype — particle dispersion trails',
-        caption: 'Detail B / Ribbon & Swirl Trajectories',
-        detailNote: 'Rotational curl and pointer drag stretch glyphs into luminous ribbons.',
-        cropPosition: '60% 68%',
-        zoom: 1.45,
-      },
-    ],
+    bgHex: '#07080B',
+    accentHex: '#F1F5F9',
+    accentInkHex: '#07080B',
+    droneFreqHz: 164.81, // E3 crisp silver resonance
   },
   '003-the-ordinary-reimagined': {
     slug: '003-the-ordinary-reimagined',
-    subtitle: 'Architectural Chiaroscuro',
-    tagLabel: 'Study 003 • Hybrid',
-    headerLabel: 'Study 003 • The Ordinary, Reimagined',
+    premise: 'Light as space',
     medium: 'Three.js / GSAP / Hybrid',
-    craftList: ['Viscous GLSL Pour', 'Scroll Choreography', 'Editorial Chiaroscuro'],
     year: '2026',
     stageDescription:
       'One everyday lamp presented first through sterile e-commerce tropes, then dissolved by a viscous GLSL umber pour and rebuilt through Light as Space.',
-    heroAccentTop: 'Architectural',
-    heroAccentBottom: 'Chiaroscuro',
     editorialHeadline: 'Letting the character of an object dictate its digital stage',
     editorialParagraphs: [
       'The Ordinary, Reimagined opens as a deliberately generic daylight product page—complete with sterile badges, clinical grid cards, and retail boilerplate—for a quiet architectural lamp.',
@@ -224,45 +146,40 @@ const CUSTOM_THEMES: Record<string, StudyTheme> = {
       'Typography, contrast ratios, and spatial pacing shift dynamically as the lamp’s glow replaces flat ambient light.',
     ],
     techSpecs: [
-      { label: 'Dissolution', value: 'Custom Viscous GLSL Shader Pour' },
-      { label: 'Choreography', value: 'GSAP Scroll & State Transitions' },
-      { label: 'Thesis', value: 'AUREN Table Lamp — Light as Space' },
+      { label: 'Dissolution', value: 'Custom viscous GLSL shader pour' },
+      { label: 'Choreography', value: 'GSAP scroll & state transitions' },
+      { label: 'Thesis', value: 'Auren Table Lamp — Light as Space' },
+    ],
+    primaryPlate: {
+      id: 'ordinary-cover',
+      kind: 'image',
+      src: '/covers/003-the-ordinary-reimagined.jpg',
+      alt: 'The Ordinary, Reimagined — Auren table lamp in architectural concrete chiaroscuro',
+      caption: 'Plate 01 · The viscous dissolution',
+      detailNote: 'Umber GLSL pour parting generic daylight conventions into nocturnal warmth.',
+    },
+    secondaryPlates: [
+      {
+        id: 'ordinary-before',
+        kind: 'image',
+        src: ordinaryDaylightUrl,
+        alt: 'The Ordinary, Reimagined — generic daylight retail presentation before dissolution',
+        caption: 'Before · Generic retail template',
+        detailNote: 'Flat daylight studio presentation prior to the GLSL pour.',
+      },
+      {
+        id: 'ordinary-after',
+        kind: 'image',
+        src: ordinaryNocturnalUrl,
+        alt: 'The Ordinary, Reimagined — nocturnal warm brass illumination of the Auren lamp',
+        caption: 'After · Light as space',
+        detailNote: 'Chiaroscuro atmosphere calibrated to the lamp’s own brass glow.',
+      },
     ],
     bgHex: '#14100D',
     accentHex: '#E5C392',
     accentInkHex: '#14100D',
-    lightTintHex: '#D4A76A',
-    fluidColorA: '#D4A76A',
-    fluidColorB: '#3D2B1F',
-    droneFreqHz: 65.41, // C2
-    frames: [
-      {
-        id: 'ordinary-cover',
-        kind: 'image',
-        src: '/covers/003-the-ordinary-reimagined.jpg',
-        alt: 'The Ordinary, Reimagined — AUREN table lamp in architectural concrete chiaroscuro',
-        caption: 'Plate 01 / The Viscous Dissolution',
-        detailNote: 'Umber GLSL pour parting generic daylight conventions into nocturnal warmth.',
-      },
-    ],
-    detailPair: [
-      {
-        id: 'ordinary-pair-left',
-        kind: 'image',
-        src: ordinaryDaylightUrl,
-        alt: 'The Ordinary, Reimagined — generic daylight retail presentation before dissolution',
-        caption: 'Detail A / Before — Generic Retail Template',
-        detailNote: 'Flat daylight studio presentation prior to the GLSL pour.',
-      },
-      {
-        id: 'ordinary-pair-right',
-        kind: 'image',
-        src: ordinaryNocturnalUrl,
-        alt: 'The Ordinary, Reimagined — nocturnal warm brass illumination of the AUREN lamp',
-        caption: 'Detail B / After — Light as Space',
-        detailNote: 'Chiaroscuro atmosphere calibrated to the lamp’s own brass glow.',
-      },
-    ],
+    droneFreqHz: 130.81, // C3 warm umber resonance
   },
 }
 
@@ -276,55 +193,32 @@ export function getStudyTheme(experiment: ExperimentRecord): StudyTheme {
   const custom = CUSTOM_THEMES[experiment.slug]
   if (custom) return custom
 
-  const code = formatIndexCode(experiment.id)
-  const typeLabel = experiment.type.toUpperCase()
+  const typeLabel = experiment.type === 'webgl' ? 'WebGL' : experiment.type === 'hybrid' ? 'Hybrid' : 'DOM'
   const year = experiment.date.slice(0, 4) || '2026'
-  const primaryFrame: StudyStageFrame = experiment.cover
+  const primaryPlate: StudyStageFrame = experiment.cover
     ? {
         id: `${experiment.slug}-cover`,
         kind: 'image',
         src: experiment.cover,
         alt: `${experiment.title} — primary exhibition plate`,
-        caption: 'Plate 01 / Exhibition Capture',
+        caption: 'Plate 01 · Exhibition capture',
         detailNote: experiment.notes ?? experiment.description,
       }
     : {
         id: `${experiment.slug}-specimen`,
         kind: 'specimen',
         alt: `${experiment.title} — architectural study specimen`,
-        caption: 'Plate 01 / Study Specimen',
+        caption: 'Plate 01 · Study specimen',
         detailNote: experiment.notes ?? experiment.description,
-        specimenWords: (experiment.tags ?? [experiment.type, 'STUDY', code])
-          .slice(0, 6)
-          .map((t) => t.toUpperCase()),
+        specimenWords: (experiment.tags ?? [typeLabel, 'Study']).slice(0, 6),
       }
-
-  const secondaryFrame: StudyStageFrame = experiment.cover
-    ? {
-        id: `${experiment.slug}-detail`,
-        kind: 'image',
-        src: experiment.cover,
-        alt: `${experiment.title} — atmospheric detail study`,
-        caption: 'Detail B / Surface Study',
-        detailNote: 'Interactive study preserved in its autonomous runtime.',
-        cropPosition: '50% 45%',
-        zoom: 1.28,
-      }
-    : primaryFrame
 
   return {
     slug: experiment.slug,
-    subtitle: experiment.tags?.[0]
-      ? experiment.tags[0].replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-      : `${typeLabel} Study`,
-    tagLabel: `Study ${code} • ${typeLabel}`,
-    headerLabel: `Study ${code} • ${experiment.title}`,
+    premise: experiment.description,
     medium: DEFAULT_MEDIUM_BY_TYPE[experiment.type],
-    craftList: [DEFAULT_MEDIUM_BY_TYPE[experiment.type], 'Interactive Motion'],
     year,
     stageDescription: experiment.notes || experiment.description,
-    heroAccentTop: typeLabel,
-    heroAccentBottom: 'Study',
     editorialHeadline: experiment.description,
     editorialParagraphs: [experiment.notes || experiment.description],
     craftTitle: 'Autonomous study architecture',
@@ -335,14 +229,11 @@ export function getStudyTheme(experiment: ExperimentRecord): StudyTheme {
       { label: 'Medium', value: DEFAULT_MEDIUM_BY_TYPE[experiment.type] },
       { label: 'Year', value: year },
     ],
-    detailPair: [primaryFrame, secondaryFrame],
+    primaryPlate,
+    secondaryPlates: [],
     bgHex: '#0F0F13',
     accentHex: '#E8DFD1',
     accentInkHex: '#0A0A0C',
-    lightTintHex: '#D9C8B2',
-    fluidColorA: '#E8DFD1',
-    fluidColorB: '#8E8A84',
-    droneFreqHz: 69.3,
-    frames: [primaryFrame],
+    droneFreqHz: 116.54,
   }
 }

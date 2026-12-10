@@ -1,54 +1,53 @@
 import React from 'react'
 
-type SoundToggleButtonProps = {
+type SpeakerIconProps = {
   enabled: boolean
-  inline?: boolean
-  onToggle: () => void
 }
 
-export function SoundToggleButton({ enabled, inline = false, onToggle }: SoundToggleButtonProps) {
+function SpeakerIcon({ enabled }: SpeakerIconProps) {
   return (
-    <button
-      type="button"
-      className={inline ? 'sound-toggle sound-toggle--inline' : 'sound-toggle'}
-      data-active={enabled ? 'true' : 'false'}
-      onClick={onToggle}
-      aria-label={enabled ? 'Mute sanctuary soundscape' : 'Enable sanctuary soundscape'}
-      aria-pressed={enabled}
-      title={enabled ? 'Mute audio (M)' : 'Enable ambient audio (M)'}
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
     >
-      <svg
-        className="sound-wave-svg"
-        width="16"
-        height="14"
-        viewBox="0 0 16 14"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect className="sound-bar sound-bar--1" x="2.5" y="4" width="1.8" height="6" rx="0.9" fill="currentColor" />
-        <rect className="sound-bar sound-bar--2" x="7.1" y="1.5" width="1.8" height="11" rx="0.9" fill="currentColor" />
-        <rect className="sound-bar sound-bar--3" x="11.7" y="3.5" width="1.8" height="7" rx="0.9" fill="currentColor" />
-        {!enabled && (
-          <line
-            x1="2"
-            y1="12"
-            x2="14"
-            y2="2"
+      <path
+        d="M3 6.2H5.8L9.2 3.4V12.6L5.8 9.8H3V6.2Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      {enabled ? (
+        <>
+          <path
+            d="M11.6 5.6C12.3 6.3 12.7 7.1 12.7 8C12.7 8.9 12.3 9.7 11.6 10.4"
             stroke="currentColor"
-            strokeWidth="1.25"
+            strokeWidth="1.3"
             strokeLinecap="round"
-            opacity="0.8"
           />
-        )}
-      </svg>
-    </button>
+          <path
+            d="M13.5 3.9C14.6 5 15.2 6.4 15.2 8C15.2 9.6 14.6 11 13.5 12.1"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <path
+          d="M11.6 6L14.6 10M14.6 6L11.6 10"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
   )
 }
 
 type EdgeChromeProps = {
   inStage: boolean
-  brandAccentColor?: string
-  stageHeaderLabel?: string
   activeSection: 'home' | 'studies'
   soundEnabled: boolean
   onGoHome: () => void
@@ -61,8 +60,6 @@ type EdgeChromeProps = {
 
 export const EdgeChrome: React.FC<EdgeChromeProps> = ({
   inStage,
-  brandAccentColor,
-  stageHeaderLabel,
   activeSection,
   soundEnabled,
   onGoHome,
@@ -73,85 +70,62 @@ export const EdgeChrome: React.FC<EdgeChromeProps> = ({
   onToggleSound,
 }) => {
   return (
-    <>
-      <header className={inStage ? 'edge-top edge-top--stage' : 'edge-top'}>
-        <button
-          type="button"
-          className="edge-brand"
-          style={inStage && brandAccentColor ? { color: brandAccentColor } : undefined}
-          onClick={onGoHome}
-          aria-label="Creative Lab home"
-        >
-          Creative Lab®
-        </button>
+    <header className={inStage ? 'edge-top edge-top--stage' : 'edge-top'}>
+      <button
+        type="button"
+        className="edge-brand"
+        onClick={onGoHome}
+      >
+        Creative Lab
+      </button>
 
-        {inStage && stageHeaderLabel && (
-          <span className="edge-stage-label" aria-hidden="true">
-            {stageHeaderLabel}
-          </span>
-        )}
-
-        {inStage ? (
-          <div className="edge-stage-actions">
-            <button type="button" className="pill-light" onClick={onBackFromStage}>
-              <span aria-hidden="true">←</span> Back
-            </button>
-            <SoundToggleButton enabled={soundEnabled} inline onToggle={onToggleSound} />
-            <button type="button" className="pill-frosted" onClick={onOpenIndex}>
-              Index
-            </button>
-          </div>
-        ) : (
-          <nav className="edge-nav" aria-label="Primary gallery navigation">
-            <button
-              type="button"
-              className="edge-nav-link"
-              data-hide-mobile="true"
-              onClick={onOpenIndex}
-            >
-              Index
-            </button>
-            <button
-              type="button"
-              className="edge-nav-link"
-              data-active={activeSection === 'studies' ? 'true' : 'false'}
-              data-hide-mobile="true"
-              onClick={onGoStudies}
-            >
-              Studies
-            </button>
-            <button
-              type="button"
-              className="edge-nav-link"
-              data-hide-mobile="true"
-              onClick={onOpenAbout}
-            >
-              About
-            </button>
-            <button
-              type="button"
-              className="edge-dots-btn"
-              onClick={onOpenIndex}
-              aria-label="Open full studies index"
-              title="Open Index (I)"
-            >
-              <span className="edge-dots-pair" aria-hidden="true">
-                <span />
-                <span />
-              </span>
-            </button>
-          </nav>
-        )}
-      </header>
-
-      {!inStage && (
-        <>
-          <SoundToggleButton enabled={soundEnabled} onToggle={onToggleSound} />
-          <div className="edge-year" aria-hidden="true">
-            ©2026
-          </div>
-        </>
+      {inStage ? (
+        <nav className="edge-nav" aria-label="Study navigation">
+          <button type="button" className="edge-nav-link" onClick={onBackFromStage}>
+            ← Back
+          </button>
+          <button type="button" className="edge-nav-link" onClick={onOpenIndex}>
+            Index
+          </button>
+          <button
+            type="button"
+            className="edge-sound-link"
+            onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? 'Mute sound (M)' : 'Enable ambient sound (M)'}
+          >
+            <span>{soundEnabled ? 'Sound on' : 'Sound off'}</span>
+            <SpeakerIcon enabled={soundEnabled} />
+          </button>
+        </nav>
+      ) : (
+        <nav className="edge-nav" aria-label="Primary navigation">
+          <button
+            type="button"
+            className="edge-nav-link"
+            data-active={activeSection === 'studies' ? 'true' : 'false'}
+            onClick={onGoStudies}
+          >
+            Studies
+          </button>
+          <button type="button" className="edge-nav-link" onClick={onOpenIndex}>
+            Index
+          </button>
+          <button type="button" className="edge-nav-link" onClick={onOpenAbout}>
+            About
+          </button>
+          <button
+            type="button"
+            className="edge-sound-link"
+            onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? 'Mute sound (M)' : 'Enable ambient sound (M)'}
+          >
+            <span>{soundEnabled ? 'Sound on' : 'Sound off'}</span>
+            <SpeakerIcon enabled={soundEnabled} />
+          </button>
+        </nav>
       )}
-    </>
+    </header>
   )
 }

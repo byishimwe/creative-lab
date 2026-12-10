@@ -1,29 +1,35 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
-  formatIndexCode,
   formatStudyNumber,
-  getExperimentHref,
+  getExperimentSourceUrl,
   type ExperimentRecord,
 } from '../data/experiments'
 import { getStudyTheme } from '../data/studyThemes'
-import type { StudyFilter } from './StudiesGrid'
 
 type IndexOverlayProps = {
   experiments: ExperimentRecord[]
   onClose: () => void
   onInspectStudy: (experiment: ExperimentRecord) => void
-  onLaunchExperiment: (experiment: ExperimentRecord) => void
-  onFilterChangeSound: () => void
+  onHoverRow: () => void
 }
 
 export const IndexOverlay: React.FC<IndexOverlayProps> = ({
   experiments,
   onClose,
   onInspectStudy,
-  onLaunchExperiment,
-  onFilterChangeSound,
+  onHoverRow,
 }) => {
-  const [filter, setFilter] = useState<StudyFilter>('all')
+  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null)
+  const activeSlug = hoveredSlug ?? experiments[0]?.slug ?? null
+
+  const activeExperiment = useMemo(
+    () => experiments.find((e) => e.slug === activeSlug) ?? experiments[0] ?? null,
+    [experiments, activeSlug],
+  )
+  const activeTheme = useMemo(
+    () => (activeExperiment ? getStudyTheme(activeExperiment) : null),
+    [activeExperiment],
+  )
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow
@@ -33,124 +39,97 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
     }
   }, [])
 
-  const counts = useMemo(() => {
-    return {
-      all: experiments.length,
-      webgl: experiments.filter((e) => e.type === 'webgl').length,
-      hybrid: experiments.filter((e) => e.type === 'hybrid').length,
-      dom: experiments.filter((e) => e.type === 'dom').length,
-    }
-  }, [experiments])
-
-  const filtered = useMemo(() => {
-    if (filter === 'all') return experiments
-    return experiments.filter((e) => e.type === filter)
-  }, [experiments, filter])
-
-  const tabs: Array<{ id: StudyFilter; label: string; count: number }> = [
-    { id: 'all', label: 'All', count: counts.all },
-    { id: 'webgl', label: 'WebGL', count: counts.webgl },
-    { id: 'hybrid', label: 'Hybrid', count: counts.hybrid },
-  ]
-  if (counts.dom > 0) {
-    tabs.push({ id: 'dom', label: 'DOM', count: counts.dom })
-  }
-
-  const typeLabels: Record<ExperimentRecord['type'], string> = {
-    webgl: 'WebGL',
-    hybrid: 'Hybrid',
-    dom: 'DOM',
-  }
-
   return (
     <div
       className="index-overlay"
       data-lenis-prevent
       role="dialog"
       aria-modal="true"
-      aria-labelledby="index-overlay-title"
+      aria-label="Studies index"
     >
-      <div className="index-topbar">
-        <span className="edge-brand" style={{ cursor: 'default' }}>
-          Creative Lab®
-        </span>
-        <button type="button" className="pill-frosted" onClick={onClose}>
-          Close <span aria-hidden="true">×</span>
+      <div className="overlay-topbar">
+        <span className="overlay-brand">Creative Lab / Index</span>
+        <button type="button" className="overlay-close-btn" onClick={onClose}>
+          Close
         </button>
       </div>
 
-      <div className="index-hero">
-        <h2 id="index-overlay-title" className="index-title">
-          <span>All Studies</span>
-          <sup className="index-sup">({formatStudyNumber(experiments.length)})</sup>
-        </h2>
-
-        <div className="index-tabs" role="group" aria-label="Filter archive by medium">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className="index-tab"
-              data-active={filter === tab.id ? 'true' : 'false'}
-              aria-pressed={filter === tab.id}
-              onClick={() => {
-                setFilter(tab.id)
-                onFilterChangeSound()
-              }}
-            >
-              {tab.label} ({formatStudyNumber(tab.count)})
-            </button>
-          ))}
+      <div className="index-split">
+        <div
+          className="index-list"
+          data-has-hover={hoveredSlug ? 'true' : 'false'}
+          onMouseLeave={() => setHoveredSlug(null)}
+        >
+          {experiments.map((exp) => {
+            const theme = getStudyTheme(exp)
+            const isHighlighted = hoveredSlug === exp.slug
+            return (
+              <button
+                key={exp.slug}
+                type="button"
+                className="index-row"
+                data-highlighted={isHighlighted ? 'true' : 'false'}
+                onMouseEnter={() => {
+                  setHoveredSlug(exp.slug)
+                  onHoverRow()
+                }}
+                onFocus={() => setHoveredSlug(exp.slug)}
+                onClick={() => onInspectStudy(exp)}
+              >
+                <div className="index-row__main">
+                  <span className="index-row__num">{formatStudyNumber(exp.id)}</span>
+                  <span className="index-row__title">{exp.title}</span>
+                  <span className="index-row__premise">— {theme.premise}</span>
+                </div>
+                {exp.cover && (
+                  <img
+                    className="index-row__mobile-thumb"
+                    src={exp.cover}
+                    alt=""
+                    loading="lazy"
+                  />
+                )}
+              </button>
+            )
+          })}
         </div>
-      </div>
 
-      <div className="index-grid">
-        {filtered.map((exp) => {
-          const theme = getStudyTheme(exp)
-          return (
-            <article key={exp.slug} className="index-cell">
-              <div className="index-cell__head">
-                <span>
-                  {formatIndexCode(exp.id)} / {typeLabels[exp.type]}
-                </span>
-                <span>{theme.year}</span>
-              </div>
-
-              {exp.cover && (
-                <div className="index-cell__thumb">
-                  <img src={exp.cover} alt={`${exp.title} thumbnail`} loading="lazy" />
+        {activeExperiment && activeTheme && (
+          <div className="index-preview" aria-live="polite">
+            <div className="index-preview__frame">
+              {activeExperiment.cover ? (
+                <img
+                  key={activeExperiment.slug}
+                  src={activeExperiment.cover}
+                  alt={`${activeExperiment.title} — ${activeTheme.premise}`}
+                  className="index-preview__img"
+                />
+              ) : (
+                <div className="index-preview__empty">
+                  {formatStudyNumber(activeExperiment.id)}
                 </div>
               )}
+            </div>
 
-              <div>
-                <h3 className="index-cell__title">{exp.title}</h3>
-                <p className="index-cell__desc">{exp.description}</p>
-              </div>
-
-              <div className="index-cell__actions">
-                <button
-                  type="button"
-                  className="index-action-btn"
-                  onClick={() => onInspectStudy(exp)}
-                >
-                  Inspect
-                </button>
-                <a
-                  href={getExperimentHref(exp.slug)}
-                  className="index-action-btn index-action-btn--primary"
-                  onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                    event.preventDefault()
-                    onLaunchExperiment(exp)
-                  }}
-                >
-                  Launch <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </article>
-          )
-        })}
-
+            <div className="index-preview__actions">
+              <button
+                type="button"
+                className="index-preview__link"
+                onClick={() => onInspectStudy(activeExperiment)}
+              >
+                Open study →
+              </button>
+              <a
+                href={getExperimentSourceUrl(activeExperiment.slug)}
+                target="_blank"
+                rel="noreferrer"
+                className="index-preview__link index-preview__link--muted"
+              >
+                Source ↗
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

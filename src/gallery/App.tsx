@@ -5,15 +5,16 @@ import { AboutOverlay } from './components/AboutOverlay'
 import { EdgeChrome } from './components/EdgeChrome'
 import { HeroSection } from './components/HeroSection'
 import { IndexOverlay } from './components/IndexOverlay'
-import { StudiesGrid, type StudyFilter } from './components/StudiesGrid'
+import { StudiesGrid } from './components/StudiesGrid'
 import { StudyStage } from './components/StudyStage'
 import {
   getExperimentHref,
+  publishedCount,
   visibleExperiments,
   type ExperimentRecord,
 } from './data/experiments'
-import { getStudyTheme, SANCTUARY_HOME_THEME } from './data/studyThemes'
-import { SanctuaryEngine } from './webgl/SanctuaryEngine'
+import { getStudyTheme, HORIZON_HOME_THEME } from './data/studyThemes'
+import { HorizonEngine } from './webgl/HorizonEngine'
 
 type BaseRoute =
   | { kind: 'home' }
@@ -54,7 +55,7 @@ function hashForBase(base: BaseRoute): string {
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const engineRef = useRef<SanctuaryEngine | null>(null)
+  const engineRef = useRef<HorizonEngine | null>(null)
   const pendingPlanesRef = useRef(
     new Map<string, { el: HTMLElement; cover: string | null }>(),
   )
@@ -74,7 +75,6 @@ export default function App() {
   const baseRouteRef = useRef<BaseRoute>(initialParsed.base)
   baseRouteRef.current = baseRoute
 
-  const [activeFilter, setActiveFilter] = useState<StudyFilter>('all')
   const [hoveredExperiment, setHoveredExperiment] = useState<ExperimentRecord | null>(null)
   const [activeSection, setActiveSection] = useState<'home' | 'studies'>(
     initialParsed.base.kind === 'studies' ? 'studies' : 'home',
@@ -114,13 +114,15 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Initialize persistent WebGL SanctuaryEngine once
+  // Initialize persistent 3D Water & Stone HorizonEngine once
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const engine = new SanctuaryEngine(canvas, (fallback) => {
-      setWebglFallback(fallback)
-    })
+    const engine = new HorizonEngine(
+      canvas,
+      (fallback) => setWebglFallback(fallback),
+      () => soundRef.current?.playWaterRipple(),
+    )
     engineRef.current = engine
     for (const [slug, entry] of pendingPlanesRef.current.entries()) {
       engine.registerPlane(slug, entry.el, entry.cover)
@@ -135,7 +137,7 @@ export default function App() {
     engineRef.current?.setReducedMotion(reducedMotion)
   }, [reducedMotion])
 
-  // Initialize Lenis smooth scrolling for Home & Selected Studies
+  // Initialize Lenis smooth scrolling
   useEffect(() => {
     const lenis = new Lenis({
       duration: reducedMotion ? 0.01 : 1.15,
@@ -145,16 +147,15 @@ export default function App() {
     })
     lenisRef.current = lenis
 
-    const updateScrollMetrics = (scrollY: number, velocity: number) => {
-      engineRef.current?.setScrollVelocity(velocity)
-      const heroThreshold = Math.max(window.innerHeight * 0.65, 1)
+    const updateScrollMetrics = (scrollY: number) => {
+      const heroThreshold = Math.max(window.innerHeight * 0.85, 1)
       const factor = Math.min(1, Math.max(0, scrollY / heroThreshold))
       setScrollFactor(factor)
       setActiveSection(scrollY > window.innerHeight * 0.48 ? 'studies' : 'home')
     }
 
-    lenis.on('scroll', ({ scroll, velocity }: { scroll: number; velocity: number }) => {
-      updateScrollMetrics(scroll, velocity)
+    lenis.on('scroll', ({ scroll }: { scroll: number }) => {
+      updateScrollMetrics(scroll)
     })
 
     let rafId = 0
@@ -164,7 +165,6 @@ export default function App() {
     }
     rafId = window.requestAnimationFrame(raf)
 
-    // If loaded directly onto #/studies, scroll smoothly to the grid
     if (baseRouteRef.current.kind === 'studies' && studiesSectionRef.current) {
       lenis.scrollTo(studiesSectionRef.current, { immediate: true })
     }
@@ -187,7 +187,7 @@ export default function App() {
     }
   }, [overlay])
 
-  // Reset vertical scroll to top when entering or switching StudyStage
+  // Reset scroll to top when entering or switching StudyStage
   useEffect(() => {
     if (!activeStudy) return
     if (lenisRef.current) {
@@ -208,22 +208,16 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
-  // Sync WebGL backdrop & fluid colors + drone harmonic with active view/hover
+  // Sync HorizonEngine view state + harmonic soundscape
   useEffect(() => {
     const engine = engineRef.current
     if (activeStudy && activeStudyTheme) {
       engine?.setHoveredSlug(null)
-      engine?.setVisualTarget({
-        bgHex: activeStudyTheme.bgHex,
-        lightTintHex: activeStudyTheme.lightTintHex,
-        fluidColorA: activeStudyTheme.fluidColorA,
-        fluidColorB: activeStudyTheme.fluidColorB,
-        beamOpacity: 0.42,
-        reflectionOpacity: 0,
-        fluidIntensity: 0.9,
-        stageMode: 1,
-        fluidMode: 'stage',
-        showFoldingPlanes: false,
+      engine?.setViewState({
+        inStage: true,
+        stageBgHex: activeStudyTheme.bgHex,
+        scrollFactor: 0,
+        showStudyPlanes: false,
       })
       soundRef.current?.setStudyFrequency(activeStudyTheme.droneFreqHz)
       return
@@ -231,22 +225,16 @@ export default function App() {
 
     const hoverTheme = hoveredExperiment ? getStudyTheme(hoveredExperiment) : null
     engine?.setHoveredSlug(hoveredExperiment?.slug ?? null)
-    engine?.setVisualTarget({
-      bgHex: SANCTUARY_HOME_THEME.bgHex,
-      lightTintHex: hoverTheme ? hoverTheme.lightTintHex : SANCTUARY_HOME_THEME.lightTintHex,
-      fluidColorA: hoverTheme ? hoverTheme.fluidColorA : SANCTUARY_HOME_THEME.fluidColorA,
-      fluidColorB: hoverTheme ? hoverTheme.fluidColorB : SANCTUARY_HOME_THEME.fluidColorB,
-      beamOpacity: 0.85 - scrollFactor * 0.42,
-      reflectionOpacity: Math.max(0, 1 - scrollFactor * 1.45),
-      fluidIntensity: 0.95 - scrollFactor * 0.2,
-      stageMode: 0,
-      fluidMode: activeSection === 'studies' ? 'studies' : 'home',
-      showFoldingPlanes: overlay === 'none',
+    engine?.setViewState({
+      inStage: false,
+      stageBgHex: HORIZON_HOME_THEME.bgHex,
+      scrollFactor,
+      showStudyPlanes: overlay === 'none',
     })
     soundRef.current?.setStudyFrequency(
-      hoverTheme ? hoverTheme.droneFreqHz : SANCTUARY_HOME_THEME.droneFreqHz,
+      hoverTheme ? hoverTheme.droneFreqHz : HORIZON_HOME_THEME.droneFreqHz,
     )
-  }, [activeStudy, activeStudyTheme, hoveredExperiment, scrollFactor, activeSection, overlay])
+  }, [activeStudy, activeStudyTheme, hoveredExperiment, scrollFactor, overlay])
 
   const navigateHash = useCallback((nextHash: string) => {
     if (window.location.hash !== nextHash) {
@@ -283,15 +271,13 @@ export default function App() {
     if (!sound) return
     const next = sound.toggle()
     setSoundEnabled(next)
+    if (next) {
+      sound.playWaterRipple()
+    }
   }, [])
 
-  const handleEnterStudies = useCallback(() => {
-    const sound = soundRef.current
-    if (sound) {
-      sound.unlockIfNotMuted()
-      setSoundEnabled(sound.isEnabled())
-      sound.playAirSwell()
-    }
+  const handleExploreStudies = useCallback(() => {
+    soundRef.current?.playWaterRipple()
     if (baseRoute.kind === 'study') {
       navigateHash('#/studies')
     } else {
@@ -302,7 +288,7 @@ export default function App() {
   const handleOpenStudyStage = useCallback(
     (experiment: ExperimentRecord) => {
       const theme = getStudyTheme(experiment)
-      soundRef.current?.playApertureCut()
+      soundRef.current?.playTransitionMist()
       setHoveredExperiment(null)
 
       const commit = () => {
@@ -312,7 +298,7 @@ export default function App() {
       }
 
       if (engineRef.current && !engineRef.current.isFallback()) {
-        engineRef.current.triggerAperture({
+        engineRef.current.triggerTransition({
           destColorHex: theme.bgHex,
           reducedMotion,
           onMidpoint: commit,
@@ -325,7 +311,7 @@ export default function App() {
   )
 
   const handleBackFromStage = useCallback(() => {
-    soundRef.current?.playApertureCut()
+    soundRef.current?.playTransitionMist()
     const commit = () => {
       setOverlay('none')
       setBaseRoute({ kind: 'studies' })
@@ -336,8 +322,8 @@ export default function App() {
     }
 
     if (engineRef.current && !engineRef.current.isFallback()) {
-      engineRef.current.triggerAperture({
-        destColorHex: SANCTUARY_HOME_THEME.bgHex,
+      engineRef.current.triggerTransition({
+        destColorHex: HORIZON_HOME_THEME.bgHex,
         reducedMotion,
         onMidpoint: commit,
       })
@@ -348,7 +334,7 @@ export default function App() {
 
   const handleGoHome = useCallback(() => {
     if (baseRoute.kind === 'study') {
-      soundRef.current?.playApertureCut()
+      soundRef.current?.playTransitionMist()
       const commit = () => {
         setOverlay('none')
         setBaseRoute({ kind: 'home' })
@@ -356,8 +342,8 @@ export default function App() {
         window.requestAnimationFrame(() => scrollToTop())
       }
       if (engineRef.current && !engineRef.current.isFallback()) {
-        engineRef.current.triggerAperture({
-          destColorHex: SANCTUARY_HOME_THEME.bgHex,
+        engineRef.current.triggerTransition({
+          destColorHex: HORIZON_HOME_THEME.bgHex,
           reducedMotion,
           onMidpoint: commit,
         })
@@ -372,7 +358,7 @@ export default function App() {
   }, [baseRoute.kind, navigateHash, reducedMotion, scrollToTop])
 
   const handleGoStudies = useCallback(() => {
-    soundRef.current?.playAirSwell()
+    soundRef.current?.playWaterRipple()
     setOverlay('none')
     if (baseRoute.kind === 'study') {
       handleBackFromStage()
@@ -383,14 +369,14 @@ export default function App() {
 
   const handleLaunchExperiment = useCallback(
     (experiment: ExperimentRecord) => {
-      soundRef.current?.playApertureCut()
+      soundRef.current?.playTransitionMist()
       const destination = getExperimentHref(experiment.slug)
       const commit = () => {
         window.location.assign(destination)
       }
 
       if (engineRef.current && !engineRef.current.isFallback()) {
-        engineRef.current.triggerAperture({
+        engineRef.current.triggerTransition({
           destColorHex: '#0A0A0C',
           reducedMotion,
           onMidpoint: commit,
@@ -403,24 +389,19 @@ export default function App() {
   )
 
   const handleOpenIndex = useCallback(() => {
-    soundRef.current?.playAirSwell()
+    soundRef.current?.playHoverTick()
     navigateHash('#/index')
   }, [navigateHash])
 
   const handleOpenAbout = useCallback(() => {
-    soundRef.current?.playAirSwell()
+    soundRef.current?.playHoverTick()
     navigateHash('#/about')
   }, [navigateHash])
 
   const handleCloseOverlay = useCallback(() => {
-    soundRef.current?.playAirSwell()
+    soundRef.current?.playHoverTick()
     setOverlay('none')
     window.location.hash = hashForBase(baseRouteRef.current)
-  }, [])
-
-  const handleFilterChange = useCallback((nextFilter: StudyFilter) => {
-    soundRef.current?.playAirSwell()
-    setActiveFilter(nextFilter)
   }, [])
 
   const handleHoverStudy = useCallback((experiment: ExperimentRecord | null) => {
@@ -493,29 +474,22 @@ export default function App() {
     overlay,
   ])
 
-  const activeCssTheme = activeStudyTheme ?? SANCTUARY_HOME_THEME
   const rootStyle = {
-    '--stage-bg': activeCssTheme.bgHex,
-    '--stage-light': activeCssTheme.lightTintHex,
-    '--stage-accent': activeStudyTheme
-      ? activeStudyTheme.accentHex
-      : SANCTUARY_HOME_THEME.fluidColorA,
-    '--stage-accent-ink': activeStudyTheme ? activeStudyTheme.accentInkHex : '#0A0A0C',
+    '--stage-bg': activeStudyTheme ? activeStudyTheme.bgHex : HORIZON_HOME_THEME.bgHex,
   } as React.CSSProperties
 
   return (
     <div
-      className="sanctuary-root"
+      className="horizon-root"
       data-webgl={webglFallback ? 'fallback' : 'live'}
+      data-in-stage={activeStudy ? 'true' : 'false'}
       style={rootStyle}
     >
-      <canvas ref={canvasRef} className="sanctuary-canvas" aria-hidden="true" />
-      <div className="sanctuary-fallback-bg" aria-hidden="true" />
+      <canvas ref={canvasRef} className="horizon-canvas" aria-hidden="true" />
+      <div className="horizon-fallback-bg" aria-hidden="true" />
 
       <EdgeChrome
         inStage={Boolean(activeStudy)}
-        brandAccentColor={activeStudyTheme?.accentHex}
-        stageHeaderLabel={activeStudyTheme?.headerLabel}
         activeSection={activeSection}
         soundEnabled={soundEnabled}
         onGoHome={handleGoHome}
@@ -526,7 +500,7 @@ export default function App() {
         onToggleSound={handleToggleSound}
       />
 
-      <main className="sanctuary-content">
+      <main className="horizon-content">
         {activeStudy && activeStudyTheme ? (
           <StudyStage
             experiment={activeStudy}
@@ -541,19 +515,20 @@ export default function App() {
         ) : (
           <>
             <HeroSection
+              publishedCount={publishedCount}
+              scrollFactor={scrollFactor}
               reducedMotion={reducedMotion}
-              onEnterStudies={handleEnterStudies}
+              onExploreStudies={handleExploreStudies}
               onHoverCta={() => soundRef.current?.playHoverTick()}
             />
             <StudiesGrid
               sectionRef={studiesSectionRef}
               experiments={visibleExperiments}
-              activeFilter={activeFilter}
-              onFilterChange={handleFilterChange}
               onSelectStudy={handleOpenStudyStage}
               onHoverStudy={handleHoverStudy}
               onRegisterPlane={handleRegisterPlane}
               onUnregisterPlane={handleUnregisterPlane}
+              onBackToTop={scrollToTop}
             />
           </>
         )}
@@ -564,8 +539,7 @@ export default function App() {
           experiments={visibleExperiments}
           onClose={handleCloseOverlay}
           onInspectStudy={handleOpenStudyStage}
-          onLaunchExperiment={handleLaunchExperiment}
-          onFilterChangeSound={() => soundRef.current?.playAirSwell()}
+          onHoverRow={() => soundRef.current?.playHoverTick()}
         />
       )}
 
