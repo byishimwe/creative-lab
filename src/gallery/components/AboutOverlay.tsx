@@ -22,15 +22,15 @@ export const AboutOverlay: React.FC<AboutOverlayProps> = ({ onClose }) => {
     >
       <div className="index-topbar index-topbar--sticky">
         <span className="edge-brand" style={{ cursor: 'default' }}>
-          CREATIVE LAB®
+          Creative Lab®
         </span>
         <button type="button" className="pill-frosted" onClick={onClose}>
-          CLOSE <span aria-hidden="true">×</span>
+          Close <span aria-hidden="true">×</span>
         </button>
       </div>
 
       <div className="about-body">
-        <p className="stage-tag">ABOUT THE EXHIBITION</p>
+        <p className="stage-tag">About the Exhibition</p>
         <h2 id="about-overlay-title" className="about-statement">
           Independent explorations of light, motion, space, and tactile interaction.
         </h2>
@@ -47,7 +47,7 @@ export const AboutOverlay: React.FC<AboutOverlayProps> = ({ onClose }) => {
             rel="noreferrer"
             className="index-action-btn index-action-btn--primary"
           >
-            GITHUB REPOSITORY <span aria-hidden="true">↗</span>
+            GitHub Repository <span aria-hidden="true">↗</span>
           </a>
           <a
             href="https://x.com/byishimwe"
@@ -55,7 +55,7 @@ export const AboutOverlay: React.FC<AboutOverlayProps> = ({ onClose }) => {
             rel="noreferrer"
             className="index-action-btn"
           >
-            @BYISHIMWE <span aria-hidden="true">↗</span>
+            @byishimwe <span aria-hidden="true">↗</span>
           </a>
         </div>
 
@@ -76,8 +76,8 @@ export const AboutOverlay: React.FC<AboutOverlayProps> = ({ onClose }) => {
       </div>
 
       <div className="index-cell__head">
-        <span>THE OPTICAL SANCTUARY</span>
-        <span>CODE × MOTION × INTERACTION</span>
+        <span>The Optical Sanctuary</span>
+        <span>Code × Motion × Interaction</span>
       </div>
     </div>
   )

@@ -82,7 +82,7 @@ export const EdgeChrome: React.FC<EdgeChromeProps> = ({
           onClick={onGoHome}
           aria-label="Creative Lab home"
         >
-          CREATIVE LAB®
+          Creative Lab®
         </button>
 
         {inStage && stageHeaderLabel && (
@@ -94,11 +94,11 @@ export const EdgeChrome: React.FC<EdgeChromeProps> = ({
         {inStage ? (
           <div className="edge-stage-actions">
             <button type="button" className="pill-light" onClick={onBackFromStage}>
-              <span aria-hidden="true">←</span> BACK
+              <span aria-hidden="true">←</span> Back
             </button>
             <SoundToggleButton enabled={soundEnabled} inline onToggle={onToggleSound} />
             <button type="button" className="pill-frosted" onClick={onOpenIndex}>
-              INDEX
+              Index
             </button>
           </div>
         ) : (

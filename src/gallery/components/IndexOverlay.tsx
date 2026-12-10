@@ -55,12 +55,18 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
   }, [experiments])
 
   const tabs: Array<{ id: StudyFilter; label: string; count: number }> = [
-    { id: 'all', label: 'ALL', count: counts.all },
-    { id: 'webgl', label: 'WEBGL', count: counts.webgl },
-    { id: 'hybrid', label: 'HYBRID', count: counts.hybrid },
+    { id: 'all', label: 'All', count: counts.all },
+    { id: 'webgl', label: 'WebGL', count: counts.webgl },
+    { id: 'hybrid', label: 'Hybrid', count: counts.hybrid },
   ]
   if (counts.dom > 0) {
     tabs.push({ id: 'dom', label: 'DOM', count: counts.dom })
+  }
+
+  const typeLabels: Record<ExperimentRecord['type'], string> = {
+    webgl: 'WebGL',
+    hybrid: 'Hybrid',
+    dom: 'DOM',
   }
 
   return (
@@ -72,16 +78,16 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
     >
       <div className="index-topbar">
         <span className="edge-brand" style={{ cursor: 'default' }}>
-          CREATIVE LAB®
+          Creative Lab®
         </span>
         <button type="button" className="pill-frosted" onClick={onClose}>
-          CLOSE <span aria-hidden="true">×</span>
+          Close <span aria-hidden="true">×</span>
         </button>
       </div>
 
       <div className="index-hero">
         <h2 id="index-overlay-title" className="index-title">
-          <span>ALL STUDIES</span>
+          <span>All Studies</span>
           <sup className="index-sup">({formatStudyNumber(experiments.length)} / 20)</sup>
         </h2>
 
@@ -111,7 +117,7 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
             <article key={exp.slug} className="index-cell">
               <div className="index-cell__head">
                 <span>
-                  {formatIndexCode(exp.id)} / {exp.type.toUpperCase()}
+                  {formatIndexCode(exp.id)} / {typeLabels[exp.type]}
                 </span>
                 <span>{theme.year}</span>
               </div>
@@ -133,7 +139,7 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
                   className="index-action-btn"
                   onClick={() => onInspectStudy(exp)}
                 >
-                  INSPECT
+                  Inspect
                 </button>
                 <a
                   href={getExperimentHref(exp.slug)}
@@ -144,7 +150,7 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
                     onLaunchExperiment(exp)
                   }}
                 >
-                  LAUNCH <span aria-hidden="true">↗</span>
+                  Launch <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </article>
@@ -155,14 +161,14 @@ export const IndexOverlay: React.FC<IndexOverlayProps> = ({
           dormantSlots.map((slotId) => (
             <div key={`dormant-${slotId}`} className="index-cell index-cell--dormant" aria-hidden="true">
               <div className="index-cell__head">
-                <span>{formatIndexCode(slotId)} / UPCOMING</span>
+                <span>{formatIndexCode(slotId)} / Upcoming</span>
                 <span className="index-reg-mark">+</span>
               </div>
               <div className="index-dormant-cross">
                 <span className="index-reg-mark">+</span>
               </div>
               <div className="index-cell__head">
-                <span>IN PREPARATION</span>
+                <span>In Preparation</span>
                 <span>+</span>
               </div>
             </div>

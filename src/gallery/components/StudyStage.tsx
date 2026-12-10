@@ -193,7 +193,7 @@ export const StudyStage: React.FC<StudyStageProps> = ({
         <div className="stage-hero__grid">
           <div className="stage-hero__top-left">
             <p className="stage-hero-eyebrow">
-              STUDY {formatStudyNumber(experiment.id)} /
+              Study {formatStudyNumber(experiment.id)} /
             </p>
             <h1 className="stage-hero-title">{experiment.title}</h1>
           </div>
@@ -237,7 +237,7 @@ export const StudyStage: React.FC<StudyStageProps> = ({
                   onLaunchExperiment(experiment)
                 }}
               >
-                <span>LAUNCH EXPERIMENT</span>
+                <span>Launch Experiment</span>
                 <span aria-hidden="true">↗</span>
               </a>
               <a
@@ -246,7 +246,7 @@ export const StudyStage: React.FC<StudyStageProps> = ({
                 rel="noreferrer"
                 className="stage-source-link"
               >
-                SOURCE ↗
+                Source ↗
               </a>
             </div>
           </div>
@@ -254,11 +254,11 @@ export const StudyStage: React.FC<StudyStageProps> = ({
 
         <div className="stage-hero-bottom">
           <div className="stage-meta-col">
-            <span className="stage-meta-label">STUDY OVERVIEW</span>
+            <span className="stage-meta-label">Study Overview</span>
             <p className="stage-meta-copy">{theme.stageDescription}</p>
           </div>
           <div className="stage-meta-col">
-            <span className="stage-meta-label">MEDIUM & CRAFT</span>
+            <span className="stage-meta-label">Medium & Craft</span>
             <ul className="stage-meta-list">
               {theme.craftList.map((item) => (
                 <li key={item}>{item}</li>
@@ -267,11 +267,11 @@ export const StudyStage: React.FC<StudyStageProps> = ({
           </div>
           <div className="stage-meta-col stage-meta-col--right">
             <div>
-              <span className="stage-meta-label">YEAR</span>
+              <span className="stage-meta-label">Year</span>
               <p className="stage-meta-value">{theme.year}</p>
             </div>
             <span className="stage-scroll-cue" aria-hidden="true">
-              SCROLL TO EXPLORE ↓
+              Scroll to Explore ↓
             </span>
           </div>
         </div>
@@ -316,7 +316,7 @@ export const StudyStage: React.FC<StudyStageProps> = ({
       <section className="stage-craft-band" aria-label="Technical craft">
         <div className="stage-two-col">
           <div>
-            <p className="stage-meta-label">TECHNICAL CRAFT</p>
+            <p className="stage-meta-label">Technical Craft</p>
             <h2 className="stage-editorial-headline stage-editorial-headline--sub">
               {theme.craftTitle}
             </h2>
@@ -369,8 +369,8 @@ export const StudyStage: React.FC<StudyStageProps> = ({
             </div>
 
             <div className="next-portal-copy">
-              <span className="next-portal-kicker">NEXT</span>
-              <span className="next-portal-title">{nextExperiment.title.toUpperCase()}</span>
+              <span className="next-portal-kicker">Next</span>
+              <span className="next-portal-title">{nextExperiment.title}</span>
               <span className="next-portal-hint">
                 <svg className="next-portal-progress" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
                   <circle
@@ -394,7 +394,7 @@ export const StudyStage: React.FC<StudyStageProps> = ({
                     transform="rotate(-90 22 22)"
                   />
                 </svg>
-                <span>(CLICK OR KEEP SCROLLING)</span>
+                <span>(Click or Keep Scrolling)</span>
               </span>
             </div>
           </button>

@@ -127,8 +127,7 @@ body {
   transform: translateX(-50%);
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.14em;
   color: var(--ink-secondary);
   white-space: nowrap;
 }
@@ -145,8 +144,7 @@ body {
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--ink-primary);
   transition: color 0.45s ease, opacity 0.25s ease;
 }
@@ -230,8 +228,7 @@ body {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
@@ -256,8 +253,7 @@ body {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
   transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
 }
@@ -351,10 +347,9 @@ body {
 
 .hero-eyebrow {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
+  letter-spacing: 0.14em;
   color: rgba(242, 239, 233, 0.66);
   margin: 0 0 22px;
 }
@@ -508,7 +503,8 @@ body {
 .study-monument__media {
   position: relative;
   width: 100%;
-  height: clamp(320px, 72vh, 760px);
+  height: calc(100dvh - 104px);
+  min-height: 540px;
   border-radius: 14px;
   overflow: hidden;
   background: transparent;
@@ -560,8 +556,7 @@ body {
   border: 1px solid var(--hairline-strong);
   font-family: var(--font-mono);
   font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.1em;
   color: var(--ink-primary);
 }
 
@@ -690,7 +685,6 @@ body {
   font-size: clamp(2.5rem, 4.8vw, 4.4rem);
   line-height: 0.96;
   letter-spacing: -0.035em;
-  text-transform: uppercase;
   color: var(--ink-primary);
 }
 
@@ -779,8 +773,7 @@ body {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
   text-decoration: none;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
@@ -794,8 +787,7 @@ body {
 .stage-source-link {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--ink-secondary);
   text-decoration: none;
   border-bottom: 1px solid transparent;
@@ -820,9 +812,8 @@ body {
   display: block;
   margin-bottom: 8px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
   color: var(--ink-secondary);
 }
 
@@ -1208,7 +1199,6 @@ body {
   font-size: clamp(2.4rem, 5.2vw, 4.4rem);
   font-weight: 500;
   letter-spacing: -0.04em;
-  text-transform: uppercase;
   display: inline-flex;
   align-items: flex-start;
   line-height: 1;
@@ -1242,8 +1232,7 @@ body {
   color: var(--ink-secondary);
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
   transition: all 0.22s ease;
 }
@@ -1305,9 +1294,8 @@ body {
   justify-content: space-between;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.1em;
   color: var(--ink-secondary);
-  text-transform: uppercase;
 }
 
 .index-cell__thumb {
@@ -1365,8 +1353,7 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   text-decoration: none;
   cursor: pointer;
   transition: all 0.22s ease;
@@ -1457,8 +1444,7 @@ body {
 .stage-tag {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0.12em;
   color: var(--ink-secondary);
   margin: 0 0 12px;
 }

@@ -31,7 +31,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section ref={rootRef} className="hero-section" aria-label="The Optical Sanctuary">
-      <p className="hero-eyebrow">INDEPENDENT INTERACTIVE STUDIES</p>
+      <p className="hero-eyebrow">Independent Interactive Studies</p>
       <h1 className="hero-title">
         <span className="hero-line-wrap">
           <span className="hero-line-serif">Studies in</span>

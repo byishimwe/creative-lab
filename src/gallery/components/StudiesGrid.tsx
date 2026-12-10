@@ -4,6 +4,12 @@ import { getStudyTheme } from '../data/studyThemes'
 
 export type StudyFilter = 'all' | ExperimentType
 
+const TYPE_LABELS: Record<ExperimentType, string> = {
+  webgl: 'WebGL',
+  hybrid: 'Hybrid',
+  dom: 'DOM',
+}
+
 type StudyCardProps = {
   experiment: ExperimentRecord
   onSelect: (experiment: ExperimentRecord) => void
@@ -73,7 +79,7 @@ const StudyCard: React.FC<StudyCardProps> = ({
 
           <div className="study-placard__right">
             <span className="study-placard__meta">
-              {experiment.type.toUpperCase()} · {theme.year}
+              {TYPE_LABELS[experiment.type]} · {theme.year}
             </span>
             <span className="study-placard__cta">
               <span>Explore Study</span>
@@ -173,7 +179,7 @@ export const StudiesGrid: React.FC<StudiesGridProps> = ({
         </div>
       ) : (
         <div className="study-card__placeholder" style={{ minHeight: '220px' }}>
-          NO STUDIES IN THIS MEDIUM YET
+          No studies in this medium yet
         </div>
       )}
     </section>
