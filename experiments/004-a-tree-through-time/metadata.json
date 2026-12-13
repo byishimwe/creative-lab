@@ -1,0 +1,23 @@
+{
+  "id": 4,
+  "slug": "004-a-tree-through-time",
+  "title": "A Tree Through Time",
+  "type": "webgl",
+  "date": "2026-12-13",
+  "description": "A scroll-driven 3D study of one monumental Japanese maple growing from sapling to maturity, turning scarlet in autumn, and shedding its leaves onto a quiet clearing.",
+  "status": "draft",
+  "cover": null,
+  "demoUrl": null,
+  "postUrl": null,
+  "publishedAt": null,
+  "tags": [
+    "webgl",
+    "threejs",
+    "r3f",
+    "gsap",
+    "scroll",
+    "nature",
+    "shaders"
+  ],
+  "notes": "Built around a single normalized timeline (0..1) controlling hierarchical GPU wood growth, 7,200 instanced 7-lobe palmate leaves, autumn pigment progression, and deterministic reversible leaf fall."
+}

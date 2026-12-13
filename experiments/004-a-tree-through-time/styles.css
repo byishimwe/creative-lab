@@ -1,0 +1,12 @@
+@import "../../src/styles/global.css";
+
+html,
+body {
+  background-color: #dce3e4;
+  color: #1f221c;
+  overscroll-behavior-y: none;
+}
+
+.tree-title-shadow {
+  text-shadow: 0 1px 18px rgba(255, 255, 255, 0.45);
+}
